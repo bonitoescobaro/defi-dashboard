@@ -13,12 +13,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
 from src.config import AAVE_PARAMS, APP_VERSION, THRESHOLDS
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
+from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
@@ -140,6 +142,7 @@ NAV_ITEMS = (
     ("Портфель", "nav-portfolio"),
     ("Отчёт", "nav-report"),
     ("Бенчмарк", "nav-bench"),
+    ("Вклад", "nav-attrib"),
 )
 
 
@@ -848,6 +851,86 @@ if len(hist) >= 2:
         st.caption(
             f"Портфель против 50/50 BTC+ETH: {diff:+.2f} п.п. за период "
             f"({last['days']} дн.). Стейблы посчитаны по {bench_apr:.1f}% годовых."
+        )
+else:
+    st.info(f"Нужно минимум два снимка истории — сейчас {len(hist)}.")
+
+# ------------------------------------------------------------------ вклад по активам
+anchor("nav-attrib")
+st.subheader("Вклад по активам")
+st.caption(
+    "Кто дал плюс, а кто минус за период с первого снимка. Взносы вычтены: "
+    "покупка не считается ростом."
+)
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def cached_closes_ids(ids: tuple[int, ...], start_iso: str, end_iso: str) -> dict:
+    return daily_closes(ids, start_iso, end_iso)
+
+
+if len(hist) >= 2:
+    start_day = hist[0]["date"]
+    base_total = float(hist[0]["total"])
+    attr_rows: list[dict] = []
+    attr_sum: dict = {}
+    try:
+        df_attr, _, _, _ = cached_portfolio()
+        now_iso = datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%dT%H:%M:%SZ")
+        closes_all = cached_closes_ids(
+            tuple(int(x) for x in df_attr["cmc_id"].tolist()),
+            f"{start_day}T00:00:00Z",
+            now_iso,
+        )
+        attr_rows = attribute(df_attr, load_flows(), start_day, closes_all, base_total)
+        attr_sum = attr_totals(attr_rows)
+    except Exception as exc:
+        st.error(f"Вклад не посчитался: {exc}")
+
+    if attr_rows and attr_sum:
+        a1, a2, a3 = st.columns(3)
+        a1.metric("Было", f"${attr_sum['value_start']:,.0f}", start_day, delta_color="off")
+        a2.metric("Стало", f"${attr_sum['value_now']:,.0f}", f"взносы ${attr_sum['deposit']:,.0f}", delta_color="off")
+        a3.metric("Результат рынка", f"${attr_sum['contrib']:+,.0f}",
+                  f"{(attr_sum['contrib'] / base_total * 100):+.2f}% к старту")
+
+        table = pd.DataFrame(
+            [
+                {
+                    "Токен": r["token"],
+                    "Было": f"${r['value_start']:,.0f}",
+                    "Стало": f"${r['value_now']:,.0f}",
+                    "Взнос": f"${r['deposit']:,.0f}" if r["deposit"] else "—",
+                    "Вклад": f"${r['contrib']:+,.0f}",
+                    "Вклад, %": f"{(r['contrib'] / base_total * 100):+.2f}",
+                }
+                for r in attr_rows
+            ]
+        )
+        st.dataframe(table, hide_index=True, width="stretch", height=420)
+
+        bar_df = pd.DataFrame(
+            [{"Токен": r["token"], "Вклад": r["contrib"]} for r in attr_rows]
+        )
+        bar = (
+            alt.Chart(bar_df)
+            .mark_bar()
+            .encode(
+                x=alt.X("Вклад:Q", title="$ за период"),
+                y=alt.Y("Токен:N", sort="-x", title=None),
+                color=alt.Color(
+                    "Вклад:Q",
+                    scale=alt.Scale(scheme="redblue", domainMid=0),
+                    legend=None,
+                ),
+                tooltip=[alt.Tooltip("Токен:N"), alt.Tooltip("Вклад:Q", format=",.0f")],
+            )
+            .properties(height=400)
+        )
+        st.altair_chart(bar, width="stretch")
+        st.caption(
+            "Положительный вклад — актив принёс больше, чем стоил в начале периода. "
+            "Отрицательный — просел. Сумма вкладов равна результату рынка за период."
         )
 else:
     st.info(f"Нужно минимум два снимка истории — сейчас {len(hist)}.")

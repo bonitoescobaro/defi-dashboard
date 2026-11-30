@@ -1,0 +1,9 @@
+{
+  "flows": [
+    {"date": "2026-11-30", "token": "BTC", "qty": 0.000251, "usd": 14.94, "kind": "buy"},
+    {"date": "2026-11-30", "token": "ETH", "qty": 0.004224, "usd": 7.00, "kind": "buy"},
+    {"date": "2026-11-30", "token": "AERO", "qty": 4.54, "usd": 1.72, "kind": "buy"},
+    {"date": "2026-11-30", "token": "CRV", "qty": 13.07, "usd": 2.22, "kind": "buy"},
+    {"date": "2026-11-30", "token": "USDT", "qty": 19.0, "usd": 19.00, "kind": "buy"}
+  ]
+}
