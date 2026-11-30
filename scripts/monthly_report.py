@@ -49,9 +49,10 @@ def build_text(day: str, total: float, deposits: float) -> str:
 
     if months:
         cur = next((m for m in reversed(months) if m["points"] >= 2), months[-1])
+        cur_label = f"{MONTHS_RU[int(cur['month'][5:7]) - 1]} {cur['month'][:4]}"
         sign = "🟢" if cur["return_pct"] >= 0 else "🔴"
         lines.append(
-            f"Доходность месяца ({cur['month']}): {sign} {cur['return_pct']:+.2f}% "
+            f"Доходность месяца ({cur_label}): {sign} {cur['return_pct']:+.2f}% "
             f"({cur['growth_usd']:+,.0f}$)"
         )
     lines.append(f"Взносы за месяц: {money(deposits)}")
