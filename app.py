@@ -21,6 +21,7 @@ from src.env import get
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
+from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.metrics import (
     allocations,
     carry_report,
@@ -136,6 +137,7 @@ NAV_ITEMS = (
     ("GM", "nav-gm"),
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
+    ("Отчёт", "nav-report"),
 )
 
 
@@ -709,6 +711,65 @@ def render_portfolio() -> None:
 
 
 render_portfolio()
+
+# ------------------------------------------------------------------ отчёт за месяц
+anchor("nav-report")
+st.subheader("Отчёт за месяц")
+st.caption(
+    "Доходность месяца = (стоимость в конце − стоимость в начале − взносы за месяц) / "
+    "стоимость в начале. Взносы вычитаются, иначе любая докупка выглядела бы ростом."
+)
+
+hist = load_history()
+months = monthly_report(hist)
+summ = summary(hist, months)
+
+rp1, rp2, rp3 = st.columns(3)
+rp1.metric("Портфель", f"${summ['total']:,.0f}", f"с {summ.get('start_date', '—')}", delta_color="off")
+if months:
+    cur = months[-1]
+    rp2.metric(
+        f"{cur['month']} — доходность",
+        f"{cur['return_pct']:+.2f}%",
+        f"рост ${cur['growth_usd']:+,.0f}",
+    )
+rp3.metric(
+    "С начала учёта",
+    f"{summ['cum_return_pct']:+.2f}%",
+    f"взносы ${summ['deposits']:,.0f}",
+    delta_color="off",
+)
+
+if months:
+    report_table = pd.DataFrame(
+        [
+            {
+                "Месяц": m["month"],
+                "Начало": f"${m['start']:,.0f}",
+                "Конец": f"${m['end']:,.0f}",
+                "Взносы": f"${m['deposits']:,.0f}",
+                "Рост": f"${m['growth_usd']:+,.0f}",
+                "Доходность": f"{m['return_pct']:+.2f}%",
+                "Точек": m["points"],
+            }
+            for m in months
+        ]
+    )
+    st.dataframe(report_table, hide_index=True, width="stretch")
+else:
+    st.info("Пока нет снимков — нажми «Снять снимок сейчас», чтобы начать историю.")
+
+if st.button("Снять снимок сейчас"):
+    snap = cached_portfolio()
+    add_snapshot(
+        datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%d"),
+        float(snap[1]),
+        deposits=0.0,
+        note="снимок из дашборда",
+    )
+    st.rerun()
+
+st.caption("Снимки копятся в data/history.json. Первый отчёт частичный — история с 23.11.")
 
 st.divider()
 st.caption(
