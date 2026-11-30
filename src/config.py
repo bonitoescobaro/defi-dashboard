@@ -9,7 +9,7 @@ from __future__ import annotations
 # Версия приложения: меняется при правках, чтобы Streamlit Cloud точно
 # перезапустил процесс, а не только перечитал скрипт (иначе в sys.modules
 # остаются старые модули из src/ и падает с TypeError).
-APP_VERSION = "1.10.2"
+APP_VERSION = "1.10.3"
 
 # Портфель: количества из снимка CoinMarketCap + id монет в CMC.
 # Цены подтягиваются по id (а не по тикеру) — тикеры в CMC не уникальны.
@@ -22,7 +22,7 @@ PORTFOLIO: list[dict] = [
     {"token": "CVX",   "cluster": "veTokenomics",    "chain": "Ethereum",        "cmc_id": 9903,  "qty": 241.38,      "value": 291.41},
     {"token": "CRV",   "cluster": "veTokenomics",    "chain": "Ethereum",        "cmc_id": 6538,  "qty": 1298.9983,   "value": 240.34},
     {"token": "JUP",   "cluster": "Solana DeFi",     "chain": "Solana",          "cmc_id": 29210, "qty": 621.0824,    "value": 153.78},
-    {"token": "USDT",  "cluster": "Стейблкоины",     "chain": "Arbitrum",        "cmc_id": 825,   "qty": 100.1602,    "value": 100.05},
+    {"token": "USDT",  "cluster": "Стейблкоины",     "chain": "Arbitrum",        "cmc_id": 825,   "qty": 119.1602,    "value": 100.05},
     {"token": "LDO",   "cluster": "Стейкинг",        "chain": "Ethereum",        "cmc_id": 8000,  "qty": 399.7976,    "value": 98.75},
     {"token": "PONS",  "cluster": "Robinhood Chain", "chain": "Robinhood Chain", "cmc_id": 40938, "qty": 1014.8225,   "value": 97.22},
     {"token": "INDEX", "cluster": "Robinhood Chain", "chain": "Robinhood Chain", "cmc_id": 40859, "qty": 19418.8862,  "value": 88.22},
