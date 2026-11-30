@@ -141,8 +141,6 @@ NAV_ITEMS = (
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
     ("Отчёт", "nav-report"),
-    ("Бенчмарк", "nav-bench"),
-    ("Вклад", "nav-attrib"),
 )
 
 
