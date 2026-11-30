@@ -13,6 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
 from src.config import AAVE_PARAMS, APP_VERSION, THRESHOLDS
 from src.data import portfolio_snapshot
@@ -138,6 +139,7 @@ NAV_ITEMS = (
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
     ("Отчёт", "nav-report"),
+    ("Бенчмарк", "nav-bench"),
 )
 
 
@@ -770,6 +772,85 @@ if st.button("Снять снимок сейчас"):
     st.rerun()
 
 st.caption("Снимки копятся в data/history.json. Первый отчёт частичный — история с 23.11.")
+
+# ------------------------------------------------------------------ бенчмарк
+anchor("nav-bench")
+st.subheader("Бенчмарк: портфель против простого холда")
+st.caption(
+    "Те же деньги в дату первого снимка: что было бы, если держать BTC, 50/50 BTC+ETH "
+    "или сидеть в стейблах. Все ряды нормированы к 100 на старте."
+)
+
+bench_apr = st.slider(
+    "Ставка по стейблам, % годовых", min_value=0.0, max_value=20.0,
+    value=0.0, step=0.5, key="bench_apr",
+)
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def cached_closes(start_iso: str, end_iso: str) -> dict:
+    return daily_closes((1, 1027), start_iso, end_iso)
+
+
+BENCH_NAMES = {
+    "portfolio": "Портфель",
+    "btc": "Холд BTC",
+    "mix": "50/50 BTC+ETH",
+    "stables": "Холд стейблов",
+}
+
+if len(hist) >= 2:
+    try:
+        now_iso = datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%dT%H:%M:%SZ")
+        closes = cached_closes(f"{hist[0]['date']}T00:00:00Z", now_iso)
+        bench = build_series(hist, closes, bench_apr)
+    except Exception as exc:
+        st.error(f"Бенчмарк не посчитался: {exc}")
+        bench = []
+
+    if bench:
+        long_df = pd.DataFrame(bench)[["date", "portfolio", "btc", "mix", "stables"]]
+        long_df = long_df.melt("date", var_name="series", value_name="value")
+        long_df["series"] = long_df["series"].map(BENCH_NAMES)
+
+        chart = (
+            alt.Chart(long_df)
+            .mark_line(point=True)
+            .encode(
+                x=alt.X("date:N", title=None),
+                y=alt.Y("value:Q", title="Старт = 100", scale=alt.Scale(zero=False)),
+                color=alt.Color("series:N", title=None, legend=alt.Legend(orient="bottom", columns=2)),
+                tooltip=[
+                    alt.Tooltip("date:N", title="Дата"),
+                    alt.Tooltip("series:N", title="Ряд"),
+                    alt.Tooltip("value:Q", title="Индекс", format=".1f"),
+                ],
+            )
+            .properties(height=340)
+        )
+        st.altair_chart(chart, width="stretch")
+
+        base_total = float(hist[0]["total"])
+        last = bench[-1]
+        rows = []
+        for key, label in BENCH_NAMES.items():
+            value_usd = last[f"{key}_usd"]
+            rows.append(
+                {
+                    "Бенчмарк": label,
+                    "Сейчас": f"${value_usd:,.0f}",
+                    "За период": f"{(value_usd / base_total - 1) * 100:+.2f}%",
+                }
+            )
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+        diff = (last["portfolio_usd"] - last["mix_usd"]) / base_total * 100
+        st.caption(
+            f"Портфель против 50/50 BTC+ETH: {diff:+.2f} п.п. за период "
+            f"({last['days']} дн.). Стейблы посчитаны по {bench_apr:.1f}% годовых."
+        )
+else:
+    st.info(f"Нужно минимум два снимка истории — сейчас {len(hist)}.")
 
 st.divider()
 st.caption(
