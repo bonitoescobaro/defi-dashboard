@@ -727,7 +727,7 @@ summ = summary(hist, months)
 rp1, rp2, rp3 = st.columns(3)
 rp1.metric("Портфель", f"${summ['total']:,.0f}", f"с {summ.get('start_date', '—')}", delta_color="off")
 if months:
-    cur = months[-1]
+    cur = next((m for m in reversed(months) if m["points"] >= 2), months[-1])
     rp2.metric(
         f"{cur['month']} — доходность",
         f"{cur['return_pct']:+.2f}%",
