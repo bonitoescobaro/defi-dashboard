@@ -9,7 +9,7 @@ from __future__ import annotations
 # Версия приложения: меняется при правках, чтобы Streamlit Cloud точно
 # перезапустил процесс, а не только перечитал скрипт (иначе в sys.modules
 # остаются старые модули из src/ и падает с TypeError).
-APP_VERSION = "1.10.0"
+APP_VERSION = "1.10.1"
 
 # Портфель: количества из снимка CoinMarketCap + id монет в CMC.
 # Цены подтягиваются по id (а не по тикеру) — тикеры в CMC не уникальны.
@@ -44,8 +44,9 @@ AAVE_PARAMS: dict = {
     "debt_asset": "USDT/USDC",
     "hf": 1.65,
     "lt": 0.80,
-    # Ставка займа по стейблам на Aave v3 Arbitrum ≈4,25% (LlamaRisk, ноябрь 2026).
-    "borrow_apy": 4.25,
+    # Ставка займа по стейблам на Aave v3 Arbitrum: USDC ~5,90% при утилизации 93,1%
+    # (Risk Stewards 26.11.2026, Slope1 4,40→4,50%).
+    "borrow_apy": 5.9,
     "farm_apy": 11.0,
 }
 
