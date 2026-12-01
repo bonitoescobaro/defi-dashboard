@@ -32,6 +32,8 @@ from src.metrics import (
     health_factor_report,
 )
 from src.prices import get_quotes_by_ids
+from src.savings import load as load_savings
+from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
 from src.wallet import RPC, aave_account, is_address
 
@@ -141,6 +143,7 @@ NAV_ITEMS = (
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
     ("Отчёт", "nav-report"),
+    ("Отпуск", "nav-trip"),
 )
 
 
@@ -932,6 +935,62 @@ if len(hist) >= 2:
         )
 else:
     st.info(f"Нужно минимум два снимка истории — сейчас {len(hist)}.")
+
+# ------------------------------------------------------------------ отпуск
+anchor("nav-trip")
+st.subheader("Отпуск: прогресс к цели")
+st.caption(
+    "Отдельная копилка, не связанная с крипто-портфелем. Купоны и проценты по вкладу "
+    "сюда не разношу по месяцам — на дату цели они влияют в пределах нескольких дней."
+)
+
+
+def rub(value: float) -> str:
+    return f"{value:,.0f}".replace(",", " ") + " ₽"
+
+
+sav = load_savings()
+prog = savings_progress(sav)
+
+st.progress(
+    min(prog["share"] / 100, 1.0),
+    text=f"{rub(prog['saved'])} из {rub(prog['goal'])} — {prog['share']:.1f}%",
+)
+
+t1, t2, t3, t4 = st.columns(4)
+t1.metric("Накоплено", rub(prog["saved"]))
+t2.metric("Осталось", rub(prog["remaining"]))
+t3.metric("Взнос в месяц", rub(prog["monthly"]))
+if prog["months"] is not None:
+    t4.metric(
+        "Цель закроется",
+        prog["eta"].strftime("%m.%Y") if prog["eta"] else "—",
+        f"через {prog['months']:.1f} мес",
+        delta_color="off",
+    )
+
+acc = pd.DataFrame(
+    [
+        {"Счёт": a.get("name"), "Сумма": rub(float(a.get("amount", 0))),
+         "Комментарий": a.get("note", "")}
+        for a in sav.get("accounts", [])
+    ]
+)
+if not acc.empty:
+    st.dataframe(acc, hide_index=True, width="stretch")
+
+hist_rows = prog["history"]
+if len(hist_rows) >= 2:
+    hist_df = pd.DataFrame(
+        [
+            {"Дата": r["date"], "Баланс": rub(float(r.get("total", 0))),
+             "Взнос": rub(float(r.get("contribution", 0)))}
+            for r in hist_rows
+        ]
+    )
+    st.dataframe(hist_df, hide_index=True, width="stretch")
+else:
+    st.caption("История только начата — движение будет видно после следующих взносов.")
 
 st.divider()
 st.caption(
