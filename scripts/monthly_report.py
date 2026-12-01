@@ -59,9 +59,16 @@ def build_text(day: str, total: float, deposits: float) -> str:
 
     if len(months) > 1:
         lines += ["", "📑 По месяцам:"]
+        shown = 0
         for m in months:
+            if m["points"] < 2:  # месяц только начался — показывать нечего
+                continue
             mark = "🟢" if m["return_pct"] >= 0 else "🔴"
             lines.append(f"{mark} {m['month']}: {m['return_pct']:+.2f}%")
+            shown += 1
+        if not shown:
+            lines.pop()
+            lines.pop()
 
     lines += [
         "",
