@@ -52,14 +52,19 @@ def daily_closes(ids: tuple[int, ...], start: str, end: str, attempts: int = 3) 
         raise RuntimeError(f"CoinMarketCap: {last_error}")
 
     out: dict[int, dict[str, float]] = {}
-    for coin_id, item in (payload.get("data") or {}).items():
+    data = payload.get("data") or {}
+    # форма ответа зависит от числа запрошенных монет: бывает dict по id, бывает список
+    items = data.values() if isinstance(data, dict) else data
+    for item in items:
+        if not isinstance(item, dict) or "id" not in item:
+            continue
         series: dict[str, float] = {}
         for point in item.get("quotes") or []:
             stamp = str(point.get("timestamp", ""))[:10]
             price = ((point.get("quote") or {}).get("USD") or {}).get("price")
             if stamp and price:
                 series[stamp] = float(price)
-        out[int(coin_id)] = dict(sorted(series.items()))
+        out[int(item["id"])] = dict(sorted(series.items()))
     return out
 
 
