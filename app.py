@@ -16,7 +16,7 @@ import streamlit as st
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
-from src.config import AAVE_PARAMS, APP_VERSION, COST_BASIS, THRESHOLDS
+from src.config import AAVE_PARAMS, APP_VERSION, BALANCES_MAX_AGE_H, COST_BASIS, THRESHOLDS
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
@@ -725,6 +725,13 @@ def render_portfolio() -> None:
         f"Количества: {int((df['source'] == 'он-чейн').sum())} позиций — он-чейн "
         f"(Zerion, срез {_srez_age()}), {int((df['source'] == 'вручную').sum())} — вручную из config.py."
     )
+
+    _srez_hours = zerion_age_hours()
+    if _srez_hours is not None and _srez_hours > BALANCES_MAX_AGE_H:
+        st.warning(
+            f"Срез балансов устарел ({_srez_age()}) — в колонке «Источник» числа с последнего "
+            "известного состояния сети. Нажми «Обновить балансы»."
+        )
 
     _excluded = zerion_load().get("excluded") or []
     if _excluded:

@@ -11,16 +11,17 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .config import BALANCES_MAX_AGE_H, PORTFOLIO
+from .config import PORTFOLIO
 from .prices import get_quotes_by_ids
 from .zerion import age_hours as balances_age_hours
 from .zerion import load as load_balances
 
 
 def balances_are_fresh() -> bool:
-    """Свежий ли он-чейн срез. Если нет — работаем на ручных количествах."""
-    age = balances_age_hours()
-    return age is not None and age <= BALANCES_MAX_AGE_H
+    """Есть ли он-чейн срез. Устаревший срез лучше ручных количеств: страница
+    показывает возраст среза и просит обновить, но не откатывается к базе,
+    которая заведомо расходится с сетью."""
+    return balances_age_hours() is not None
 
 
 def load_portfolio() -> pd.DataFrame:
