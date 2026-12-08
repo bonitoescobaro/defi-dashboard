@@ -79,7 +79,12 @@ def summary(rows: list[dict], months: list[dict]) -> dict:
     first = sorted(rows, key=lambda r: r["date"])[0]
     last = sorted(rows, key=lambda r: r["date"])[-1]
     deposits = sum(r.get("deposits", 0.0) for r in rows)
-    cum = (last["total"] - first["total"] - deposits) / first["total"] * 100 if first["total"] else 0.0
+    adjust = sum(r.get("adjustment", 0.0) for r in rows)
+    cum = (
+        (last["total"] - first["total"] - deposits - adjust) / first["total"] * 100
+        if first["total"]
+        else 0.0
+    )
     best = max(months, key=lambda m: m["return_pct"])
     worst = min(months, key=lambda m: m["return_pct"])
     return {
