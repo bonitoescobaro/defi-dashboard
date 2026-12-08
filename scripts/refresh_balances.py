@@ -48,6 +48,10 @@ def main() -> int:
         print("Вне конфига: " + ", ".join(
             f"{r['symbol']} ({r['protocol']}) ${r['usd']:,.0f}" for r in data["extras"]
         ))
+    if data.get("excluded"):
+        print("Исключено (не нетто-позиция): " + ", ".join(
+            f"{r['symbol']} ({r['protocol']}) ${r['usd']:,.0f}" for r in data["excluded"]
+        ))
     for err in data["errors"]:
         print(f"ОШИБКА {err}")
 

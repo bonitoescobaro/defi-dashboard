@@ -38,7 +38,9 @@ from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
 from src.wallet import RPC, aave_account, is_address
 from src.zerion import age_hours as zerion_age_hours
-from src.zerion import load as load_balances
+from src.zerion import load as zerion_load
+from src.zerion import save as zerion_save
+from src.zerion import snapshot as zerion_snapshot
 
 MAIN_ASSETS = ("BTC", "ETH", "HYPE")
 MAIN_ASSET_IDS = (1, 1027, 32196)  # id монет в CoinMarketCap
@@ -315,7 +317,7 @@ if aave_rows:
         width="stretch",
     )
 
-_accounts = load_balances()
+_accounts = zerion_load()
 other_loans = [
     r
     for r in (_accounts.get("loans") or [])
@@ -694,15 +696,43 @@ def render_portfolio() -> None:
     df, total = allocations(raw)
 
     anchor("nav-portfolio")
-    head, btn = st.columns([5, 1])
+    head, b_price, b_bal = st.columns([4, 1, 1])
     head.subheader(f"Портфель по CoinMarketCap — ${total:,.0f}")
-    btn.button("Обновить", on_click=cached_portfolio.clear, width="stretch")
+    b_price.button(
+        "Обновить цены", on_click=cached_portfolio.clear, width="stretch",
+        help="Перечитать цены CoinMarketCap и историю",
+    )
+    if b_bal.button(
+        "Обновить балансы", width="stretch",
+        help="Прочитать позиции с сети (Zerion), обновить количества и записать срез",
+    ):
+        try:
+            fresh = zerion_snapshot(list(addresses))
+            zerion_save(fresh)
+            cached_portfolio.clear()
+            st.rerun()
+        except Exception as exc:
+            st.error(f"Балансы не обновились: {exc}")
+            if not get("ZERION_API_KEY"):
+                st.info(
+                    "Ключа Zerion в этом окружении нет: срез обновляется на компьютере "
+                    "командой `python scripts/refresh_balances.py`, а сюда приезжает готовым файлом."
+                )
+
     st.caption(
         f"Считается как количество × цена CMC, цены обновляются раз в 3 часа. "
         f"Данные на {_msk_stamp(stamp)}. "
         f"Количества: {int((df['source'] == 'он-чейн').sum())} позиций — он-чейн "
         f"(Zerion, срез {_srez_age()}), {int((df['source'] == 'вручную').sum())} — вручную из config.py."
     )
+
+    _excluded = zerion_load().get("excluded") or []
+    if _excluded:
+        st.caption(
+            "Не входит в нетто-портфель: "
+            + ", ".join(f"{e['symbol']} ({e['protocol']}) ${float(e['usd']):,.0f}" for e in _excluded)
+            + " — пул с плечом, стоимость депозита не равна чистому активу."
+        )
 
     left, right = st.columns([3, 2])
     with left:

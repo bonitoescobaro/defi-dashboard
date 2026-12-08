@@ -30,6 +30,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .config import EXCLUDED_PROTOCOLS
 from .env import get
 
 API = "https://api.zerion.io/v1"
@@ -173,11 +174,18 @@ def _dedupe(rows: list[dict]) -> list[dict]:
     return kept
 
 
+def is_excluded(protocol: str) -> bool:
+    """Протокол из чёрного списка: его позиции в нетто-портфель не идут."""
+    low = str(protocol or "").lower()
+    return any(marker in low for marker in EXCLUDED_PROTOCOLS)
+
+
 def snapshot(addresses: list[str], extra_min_usd: float = 15.0) -> dict:
     """Собирает срез: группы-семьи, займы, внеконфиговые позиции и чистый итог."""
     rows: list[dict] = []
     net_worth = 0.0
     errors: list[str] = []
+    excluded: list[dict] = []
 
     for address in addresses:
         try:
@@ -186,6 +194,15 @@ def snapshot(addresses: list[str], extra_min_usd: float = 15.0) -> dict:
             errors.append(f"{address[:10]}: {exc}")
 
     clean = _dedupe(rows)
+
+    # Позиции исключённых протоколов (GMX и т.п.) — в сторону, с пометкой.
+    kept: list[dict] = []
+    for row in clean:
+        if is_excluded(row["protocol"]):
+            excluded.append(row)
+        else:
+            kept.append(row)
+    clean = kept
 
     group_usd: dict[str, float] = defaultdict(float)
     group_items: dict[str, list[dict]] = defaultdict(list)
@@ -236,6 +253,7 @@ def snapshot(addresses: list[str], extra_min_usd: float = 15.0) -> dict:
         "loans": loans,
         "locks": locks,
         "extras": sorted(extras.values(), key=lambda r: -r["usd"]),
+        "excluded": sorted(excluded, key=lambda r: -r["usd"]),
         "errors": errors,
         "positions_seen": len(clean),
     }
