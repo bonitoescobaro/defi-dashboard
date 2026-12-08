@@ -9,20 +9,20 @@ from __future__ import annotations
 # Версия приложения: меняется при правках, чтобы Streamlit Cloud точно
 # перезапустил процесс, а не только перечитал скрипт (иначе в sys.modules
 # остаются старые модули из src/ и падает с TypeError).
-APP_VERSION = "1.14.0"
+APP_VERSION = "1.15.0"
 
 # Портфель: количества из снимка CoinMarketCap + id монет в CMC.
 # Цены подтягиваются по id (а не по тикеру) — тикеры в CMC не уникальны.
 # value — стоимость на момент снимка, нужна только если цену получить не удалось.
 PORTFOLIO: list[dict] = [
-    {"token": "ETH",   "cluster": "Мейджоры",        "chain": "Ethereum",        "cmc_id": 1027,  "qty": 1.300524,    "value": 2283.15},
-    {"token": "BTC",   "cluster": "Мейджоры",        "chain": "Ethereum",        "cmc_id": 1,     "qty": 0.012951,    "value": 787.64},
-    {"token": "AERO",  "cluster": "veTokenomics",    "chain": "Base",            "cmc_id": 29270, "qty": 899.4256,    "value": 383.19},
+    {"token": "ETH",   "cluster": "Мейджоры",        "chain": "Ethereum",        "cmc_id": 1027,  "qty": 1.5737,      "value": 2283.15},
+    {"token": "BTC",   "cluster": "Мейджоры",        "chain": "Ethereum",        "cmc_id": 1,     "qty": 0.0167692,   "value": 787.64},
+    {"token": "AERO",  "cluster": "veTokenomics",    "chain": "Base",            "cmc_id": 29270, "qty": 905.0056,    "value": 383.19},
     {"token": "HYPE",  "cluster": "DeFi-инфра",      "chain": "Hyperliquid",     "cmc_id": 32196, "qty": 4.7675,      "value": 312.51},
     {"token": "CVX",   "cluster": "veTokenomics",    "chain": "Ethereum",        "cmc_id": 9903,  "qty": 241.38,      "value": 291.41},
     {"token": "CRV",   "cluster": "veTokenomics",    "chain": "Ethereum",        "cmc_id": 6538,  "qty": 1298.9983,   "value": 240.34},
     {"token": "JUP",   "cluster": "Solana DeFi",     "chain": "Solana",          "cmc_id": 29210, "qty": 621.0824,    "value": 153.78},
-    {"token": "USDT",  "cluster": "Стейблкоины",     "chain": "Arbitrum",        "cmc_id": 825,   "qty": 119.1602,    "value": 100.05},
+    {"token": "USDT",  "cluster": "Стейблкоины",     "chain": "Arbitrum",        "cmc_id": 825,   "qty": 34.1602,     "value": 100.05},
     {"token": "LDO",   "cluster": "Стейкинг",        "chain": "Ethereum",        "cmc_id": 8000,  "qty": 399.7976,    "value": 98.75},
     {"token": "PONS",  "cluster": "Robinhood Chain", "chain": "Robinhood Chain", "cmc_id": 40938, "qty": 1014.8225,   "value": 97.22},
     {"token": "INDEX", "cluster": "Robinhood Chain", "chain": "Robinhood Chain", "cmc_id": 40859, "qty": 19418.8862,  "value": 88.22},
@@ -51,9 +51,10 @@ AAVE_PARAMS: dict = {
 }
 
 # Себестоимость позиции ETH — из личного учёта, правится руками.
-# Крупный вход: $1 500 по $2 700 (≈0,5556 ETH), остальное — докупки ниже.
+# История: крупный вход $1 500 по $2 700 (≈0,5556 ETH), остальное — докупки ниже.
+# 08.12.2026: +0,273176 ETH за $388,34 (средняя $1 421,56) → средняя $2 267,61.
 COST_BASIS: dict[str, dict] = {
-    "ETH": {"qty": 1.2963, "avg": 2445.32},
+    "ETH": {"qty": 1.5737, "avg": 2267.61},
 }
 
 # Пороги, при которых дашборд ругается.
