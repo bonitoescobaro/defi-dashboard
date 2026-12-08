@@ -696,7 +696,7 @@ def render_portfolio() -> None:
     df, total = allocations(raw)
 
     anchor("nav-portfolio")
-    head, b_price, b_bal = st.columns([4, 1, 1])
+    head, b_price, b_bal = st.columns([3, 1.4, 1.4])
     head.subheader(f"Портфель по CoinMarketCap — ${total:,.0f}")
     b_price.button(
         "Обновить цены", on_click=cached_portfolio.clear, width="stretch",
