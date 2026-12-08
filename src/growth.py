@@ -41,6 +41,10 @@ def asset_growth(
 
         base = basis.get(token) or {}
         avg_now = base.get("avg")
+        # База учёта может отличаться от он-чейн количества (например, ETH-часть
+        # включает wstETH, а средняя ведётся на своём числе монет): среднюю цену
+        # считаем на базовом количестве, чтобы не смешивать две разные базы.
+        basis_qty = float(base.get("qty") or qty_now)
 
         if abs(added_qty) < 1e-12 and avg_now is None:
             continue
@@ -49,8 +53,10 @@ def asset_growth(
 
         # Средняя цена на начало периода: текущая база минус деньги докупок.
         avg_start = None
-        if avg_now and qty_now > 0 and qty_start > 0:
-            avg_start = (avg_now * qty_now - added_usd) / qty_start
+        if avg_now and basis_qty > 0:
+            start_qty = basis_qty - added_qty
+            if start_qty > 0:
+                avg_start = (avg_now * basis_qty - added_usd) / start_qty
 
         rows.append(
             {

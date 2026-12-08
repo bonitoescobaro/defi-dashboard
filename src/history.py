@@ -39,7 +39,12 @@ def add_snapshot(day: str, total: float, deposits: float = 0.0, note: str = "") 
 
 
 def monthly_report(rows: list[dict]) -> list[dict]:
-    """Доходность по месяцам: (конец − начало − взносы) / начало."""
+    """Доходность по месяцам: (конец − начало − взносы − корректировки) / начало.
+
+    adjustment — разовая правка базы учёта (например, когда в портфель впервые
+    попали позиции, которых раньше не было в учёте: wstETH, veAERO, LP). Без
+    вычета такой правки месяц показал бы фальшивый рост.
+    """
     by_month: dict[str, list[dict]] = {}
     for row in rows:
         by_month.setdefault(row["date"][:7], []).append(row)
@@ -50,15 +55,17 @@ def monthly_report(rows: list[dict]) -> list[dict]:
         start = items[0]["total"]
         end = items[-1]["total"]
         deposits = sum(r.get("deposits", 0.0) for r in items)
-        ret = (end - start - deposits) / start * 100 if start else 0.0
+        adjust = sum(r.get("adjustment", 0.0) for r in items)
+        ret = (end - start - deposits - adjust) / start * 100 if start else 0.0
         out.append(
             {
                 "month": month,
                 "start": start,
                 "end": end,
                 "deposits": deposits,
+                "adjustment": adjust,
                 "return_pct": ret,
-                "growth_usd": end - start - deposits,
+                "growth_usd": end - start - deposits - adjust,
                 "points": len(items),
             }
         )

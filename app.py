@@ -37,6 +37,8 @@ from src.savings import load as load_savings
 from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
 from src.wallet import RPC, aave_account, is_address
+from src.zerion import age_hours as zerion_age_hours
+from src.zerion import load as load_balances
 
 MAIN_ASSETS = ("BTC", "ETH", "HYPE")
 MAIN_ASSET_IDS = (1, 1027, 32196)  # id монет в CoinMarketCap
@@ -313,6 +315,33 @@ if aave_rows:
         width="stretch",
     )
 
+_accounts = load_balances()
+other_loans = [
+    r
+    for r in (_accounts.get("loans") or [])
+    if float(r.get("usd") or 0) >= 1 and "aave" not in str(r.get("protocol", "")).lower()
+]
+if other_loans:
+    st.markdown("**Вторая заёмная позиция (вне Aave)**")
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "Протокол": r["protocol"],
+                    "Сеть": r["chain"],
+                    "Долг": f"{r['symbol']} ${float(r['usd']):,.0f}",
+                }
+                for r in other_loans
+            ]
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        "Залог этой позиции — kHYPE и WHYPE (HyperEVM), займ в USDT0. "
+        "В HF выше она не входит: это другой банк, свой уровень здоровья смотри в интерфейсе HyperLend."
+    )
+
 if hf < THRESHOLDS["hf_watch"]:
     st.error(
         f"HF {hf:.2f} ниже рабочего уровня {THRESHOLDS['hf_watch']}: "
@@ -361,8 +390,9 @@ with sc1:
         help="В таблице BTC падает на тот же процент, что и ETH.",
     )
     eth_share_pct = st.slider(
-        "Доля крипто-части в залоге, %", min_value=10, max_value=100, value=100, step=5,
-        help="Если в залоге только ETH и WBTC — 100%. Если половина залога в стейблах — ~50%.",
+        "Доля крипто-части в залоге, %", min_value=10, max_value=100, value=80, step=5,
+        help="По факту в залоге Aave: wstETH + WETH ≈ 79%, WBTC ≈ 21% — отсюда 80%. "
+             "Если половина залога в стейблах — поставь ~50%.",
     )
 
 with sc2:
@@ -643,6 +673,18 @@ def _msk_stamp(value: str | None) -> str:
         return str(value)
 
 
+def _srez_age() -> str:
+    """Насколько свежий он-чейн срез балансов."""
+    hours = zerion_age_hours()
+    if hours is None:
+        return "нет среза"
+    if hours < 1:
+        return f"{int(hours * 60)} мин назад"
+    if hours < 48:
+        return f"{hours:.0f} ч назад"
+    return f"{hours / 24:.0f} дн назад"
+
+
 @st.fragment(run_every="3h")
 def render_portfolio() -> None:
     raw, total, stamp, err = cached_portfolio()
@@ -656,8 +698,10 @@ def render_portfolio() -> None:
     head.subheader(f"Портфель по CoinMarketCap — ${total:,.0f}")
     btn.button("Обновить", on_click=cached_portfolio.clear, width="stretch")
     st.caption(
-        f"Считается как количество × цена CMC, обновление раз в 3 часа. "
-        f"Данные на {_msk_stamp(stamp)}."
+        f"Считается как количество × цена CMC, цены обновляются раз в 3 часа. "
+        f"Данные на {_msk_stamp(stamp)}. "
+        f"Количества: {int((df['source'] == 'он-чейн').sum())} позиций — он-чейн "
+        f"(Zerion, срез {_srez_age()}), {int((df['source'] == 'вручную').sum())} — вручную из config.py."
     )
 
     left, right = st.columns([3, 2])
@@ -667,8 +711,9 @@ def render_portfolio() -> None:
             Δ24ч=df["change_24h"].map(lambda x: f"{x:+.1f}%"),
             Стоимость=df["value"].map(lambda x: f"${x:,.2f}"),
             Доля=df["share_pct"].map(lambda x: f"{x:.1f}%"),
-        )[["token", "cluster", "chain", "Цена", "Δ24ч", "Стоимость", "Доля"]]
-        view.columns = ["Токен", "Кластер", "Сеть", "Цена", "Δ24ч", "Стоимость", "Доля"]
+            Источник=df["source"],
+        )[["token", "cluster", "chain", "Цена", "Δ24ч", "Стоимость", "Доля", "Источник"]]
+        view.columns = ["Токен", "Кластер", "Сеть", "Цена", "Δ24ч", "Стоимость", "Доля", "Источник"]
         st.dataframe(view, hide_index=True, width="stretch", height=430)
 
     with right:
@@ -755,6 +800,7 @@ if months:
                 "Начало": f"${m['start']:,.0f}",
                 "Конец": f"${m['end']:,.0f}",
                 "Взносы": f"${m['deposits']:,.0f}",
+                "Правка базы": f"${m['adjustment']:,.0f}" if m.get("adjustment") else "—",
                 "Рост": f"${m['growth_usd']:+,.0f}",
                 "Доходность": f"{m['return_pct']:+.2f}%",
                 "Точек": m["points"],
@@ -763,6 +809,13 @@ if months:
         ]
     )
     st.dataframe(report_table, hide_index=True, width="stretch")
+    if any(m.get("adjustment") for m in months):
+        st.caption(
+            "«Правка базы» — разовая корректировка, а не результат рынка: в декабре "
+            "учёт переведён на он-чейн (Zerion), поэтому впервые появились wstETH, "
+            "залоченный veAERO, LP-позиции и вторая заёмная позиция. Из доходности "
+            "эта сумма вычтена, иначе месяц показал бы фальшивый рост."
+        )
 else:
     st.info("Пока нет снимков — нажми «Снять снимок сейчас», чтобы начать историю.")
 

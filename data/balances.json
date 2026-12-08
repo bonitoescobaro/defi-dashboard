@@ -1,0 +1,1193 @@
+{
+  "updated_at": "2026-12-08T15:07:45+00:00",
+  "source": "zerion",
+  "addresses": [
+    "0x64688f4adc3f72cdb44d07e4879c724cd7025696",
+    "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+  ],
+  "net_worth": 3758.62,
+  "groups": {
+    "ETH": {
+      "usd": 3114.26,
+      "items": [
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0005486490982133,
+          "usd": 0.7788293408776553,
+          "protocol": "кошелёк",
+          "chain": "robinhood",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0002611047043638,
+          "usd": 0.3706485720325957,
+          "protocol": "кошелёк",
+          "chain": "arbitrum",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0002380661663647,
+          "usd": 0.33794444580129085,
+          "protocol": "кошелёк",
+          "chain": "ethereum",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0001800674455688,
+          "usd": 0.25561294168279397,
+          "protocol": "кошелёк",
+          "chain": "zksync-era",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0001535059369359,
+          "usd": 0.21790781771796194,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0001199425428879,
+          "usd": 0.17026323733105692,
+          "protocol": "кошелёк",
+          "chain": "katana",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 7.99627902969e-05,
+          "usd": 0.1135103793380245,
+          "protocol": "кошелёк",
+          "chain": "unichain",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 7.68382653361e-05,
+          "usd": 0.10907499117516622,
+          "protocol": "кошелёк",
+          "chain": "linea",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 5.44650310847e-05,
+          "usd": 0.07731529022596793,
+          "protocol": "кошелёк",
+          "chain": "zora",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 6.1111202742e-06,
+          "usd": 0.008674979674073357,
+          "protocol": "кошелёк",
+          "chain": "optimism",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0008242956322385,
+          "usd": 1.171579625056894,
+          "protocol": "кошелёк",
+          "chain": "arbitrum",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0002419526715492,
+          "usd": 0.34388975159956503,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.000179942399979,
+          "usd": 0.2557539325141582,
+          "protocol": "кошелёк",
+          "chain": "optimism",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 0.0001029970950392,
+          "usd": 0.14639080115011419,
+          "protocol": "кошелёк",
+          "chain": "ethereum",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 5.46633855e-06,
+          "usd": 0.0077693616445005,
+          "protocol": "кошелёк",
+          "chain": "zksync-era",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "qty": 5.1519972e-07,
+          "usd": 0.0007322585140332,
+          "protocol": "кошелёк",
+          "chain": "robinhood",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 5.056415212e-07,
+          "usd": 0.0007162590219957767,
+          "protocol": "кошелёк",
+          "chain": "mantle",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 0.0378528425465867,
+          "usd": 53.68674224581191,
+          "protocol": "GMX V2",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 0.000132071695938,
+          "usd": 0.18731748055815572,
+          "protocol": "Aero",
+          "chain": "base",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 3.72841629167e-05,
+          "usd": 0.052880183090517965,
+          "protocol": "Aero",
+          "chain": "base",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 8.6534429441e-06,
+          "usd": 0.012273190852419144,
+          "protocol": "DeltaPrime",
+          "chain": "arbitrum",
+          "kind": "staked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 7.2399904748e-06,
+          "usd": 0.010268489136729442,
+          "protocol": "lendle.xyz",
+          "chain": "mantle",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 1.052458003e-07,
+          "usd": 0.00014927027334899837,
+          "protocol": "Aave V3",
+          "chain": "linea",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 1.09637125e-08,
+          "usd": 1.554984962169749e-05,
+          "protocol": "Aave V3",
+          "chain": "optimism",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 4.16e-09,
+          "usd": 5.9001341172121915e-06,
+          "protocol": "DeltaPrime",
+          "chain": "arbitrum",
+          "kind": "staked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 1.9899309e-09,
+          "usd": 2.8223218989381293e-06,
+          "protocol": "DeltaPrime",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WETH",
+          "name": "WETH",
+          "qty": 2.97629998e-08,
+          "usd": 4.2402062587454376e-05,
+          "protocol": "кошелёк",
+          "chain": "plasma",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "WETH",
+          "name": "Wrapped Ether",
+          "qty": 0.76204859146583,
+          "usd": 1079.4686669495982,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "wstETH",
+          "name": "Lido Wrapped Staked ETH",
+          "qty": 2.6240748643e-06,
+          "usd": 0.004661433066978588,
+          "protocol": "Vesper",
+          "chain": "optimism",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "wstETH",
+          "name": "Lido Wrapped Staked ETH",
+          "qty": 1.1126198733029673,
+          "usd": 1976.4691697149606,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "BTC": {
+      "usd": 850.7,
+      "items": [
+        {
+          "symbol": "WBTC",
+          "name": "Wrapped BTC",
+          "qty": 0.00103735,
+          "usd": 48.56549461344769,
+          "protocol": "GMX V2",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WBTC",
+          "name": "Wrapped BTC",
+          "qty": 0.0001705,
+          "usd": 7.982278721350394,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WBTC",
+          "name": "Wrapped BTC",
+          "qty": 0.01697171,
+          "usd": 794.147690967595,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "HYPE": {
+      "usd": 418.51,
+      "items": [
+        {
+          "symbol": "HYPE",
+          "name": "Hyperliquid",
+          "qty": 0.0223642470624828,
+          "usd": 1.3164203027527974,
+          "protocol": "кошелёк",
+          "chain": "hyperevm",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "kHYPE",
+          "name": "Kinetiq Staked HYPE",
+          "qty": 0.0144860385749753,
+          "usd": 0.8787394958793632,
+          "protocol": "кошелёк",
+          "chain": "hyperevm",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "kHYPE",
+          "name": "Kinetiq Staked HYPE",
+          "qty": 3.8741485274313625,
+          "usd": 235.01023460187815,
+          "protocol": "HyperLend",
+          "chain": "hyperevm",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WHYPE",
+          "name": "WHYPE",
+          "qty": 3.0707613933849913,
+          "usd": 180.42518592214049,
+          "protocol": "HyperLend",
+          "chain": "hyperevm",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WHYPE",
+          "name": "WHYPE",
+          "qty": 0.0149122327840387,
+          "usd": 0.8761808645798314,
+          "protocol": "Kinetiq",
+          "chain": "hyperevm",
+          "kind": "staked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WHYPE",
+          "name": "WHYPE",
+          "qty": 7.75540507975e-05,
+          "usd": 0.00455675392568947,
+          "protocol": "Hyperbeat",
+          "chain": "hyperevm",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WHYPE",
+          "name": "WHYPE",
+          "qty": 1.8818e-11,
+          "usd": 1.1056680534747886e-09,
+          "protocol": "Felix",
+          "chain": "hyperevm",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "WHYPE",
+          "name": "Wrapped HYPE",
+          "qty": 3.28574361933e-05,
+          "usd": 0.0019305664864998394,
+          "protocol": "кошелёк",
+          "chain": "hyperevm",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "AERO": {
+      "usd": 300.19,
+      "items": [
+        {
+          "symbol": "AERO",
+          "name": "Aerodrome",
+          "qty": 0.9521188647208404,
+          "usd": 0.28412964311689465,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "AERO",
+          "name": "Aero",
+          "qty": 785.6920903219548,
+          "usd": 233.88416649411303,
+          "protocol": "Aero",
+          "chain": "base",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "AERO",
+          "name": "Aero",
+          "qty": 221.8027995315613,
+          "usd": 66.02607246974148,
+          "protocol": "Aero",
+          "chain": "base",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "CRV": {
+      "usd": 241.94,
+      "items": [
+        {
+          "symbol": "asdCRV",
+          "name": "Aladdin sdCRV",
+          "qty": 544.0003600559132,
+          "usd": 79.05857963575733,
+          "protocol": "кошелёк",
+          "chain": "ethereum",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 0.0113698788847823,
+          "usd": 0.0014725103674603573,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 3.55353328314e-05,
+          "usd": 0.0,
+          "protocol": "кошелёк",
+          "chain": "sonic",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 7.434839784665659,
+          "usd": 0.9616852608772611,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 0.2302918441620449,
+          "usd": 0.02982504312548511,
+          "protocol": "кошелёк",
+          "chain": "ethereum",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 0.001875673665375,
+          "usd": 0.00024291805974588213,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO Token",
+          "qty": 6.98212315e-08,
+          "usd": 9.042531434333092e-09,
+          "protocol": "Curve",
+          "chain": "base",
+          "kind": "reward",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        },
+        {
+          "symbol": "cvxCRV",
+          "name": "Convex CRV",
+          "qty": 1560.6124479058692,
+          "usd": 84.06652356882415,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "staked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "sdCRV",
+          "name": "Stake DAO CRV",
+          "qty": 1171.7373951460863,
+          "usd": 77.81781641846926,
+          "protocol": "Concentrator",
+          "chain": "ethereum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "CVX": {
+      "usd": 207.94,
+      "items": [
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 141.73943914321967,
+          "usd": 124.26793759507946,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 36.622538178896995,
+          "usd": 32.10826370203181,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 26.46915042516861,
+          "usd": 23.206432543492756,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 12.9245534423404,
+          "usd": 11.331409312224988,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 8.70485871632577,
+          "usd": 7.631854946464989,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 7.430412088465501,
+          "usd": 6.514502888516089,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 3.282057580723053,
+          "usd": 2.8774949942664585,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "locked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "CVX",
+          "name": "Convex Token",
+          "qty": 7.292797e-10,
+          "usd": 6.393850580656251e-10,
+          "protocol": "Convex",
+          "chain": "ethereum",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "USDC": {
+      "usd": 138.74,
+      "items": [
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 0.007526,
+          "usd": 0.007524893677999999,
+          "protocol": "кошелёк",
+          "chain": "katana",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 0.000589,
+          "usd": 0.000588913417,
+          "protocol": "кошелёк",
+          "chain": "optimism",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 53.635714,
+          "usd": 53.624879585772,
+          "protocol": "GMX V2",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 49.615122,
+          "usd": 49.605099745356,
+          "protocol": "GMX V2",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 34.194904,
+          "usd": 34.187996629391996,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 0.026612,
+          "usd": 0.026606624376,
+          "protocol": "lendle.xyz",
+          "chain": "mantle",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 0.0107,
+          "usd": 0.010697838599999999,
+          "protocol": "lighter",
+          "chain": "ethereum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 0.000743,
+          "usd": 0.0007428499139999999,
+          "protocol": "Curve",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 3.9e-05,
+          "usd": 3.8992121999999996e-05,
+          "protocol": "DeltaPrime",
+          "chain": "arbitrum",
+          "kind": "staked",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC",
+          "name": "USDC",
+          "qty": 1e-06,
+          "usd": 9.997979999999999e-07,
+          "protocol": "Aave V3",
+          "chain": "sonic",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC.e",
+          "name": "USDC (Polygon)",
+          "qty": 0.562499,
+          "usd": 0.5626618725979481,
+          "protocol": "Polymarket",
+          "chain": "polygon",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC.e",
+          "name": "USDC (Polygon)",
+          "qty": 0.3055,
+          "usd": 0.3055884580749,
+          "protocol": "Polymarket",
+          "chain": "polygon",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC.e",
+          "name": "USDC (Arbitrum)",
+          "qty": 0.25528,
+          "usd": 0.25524247358471996,
+          "protocol": "Umami Finance",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC.e",
+          "name": "USDC (Polygon)",
+          "qty": 0.148499,
+          "usd": 0.14854199815274818,
+          "protocol": "Polymarket",
+          "chain": "polygon",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDC.e",
+          "name": "USDC (Polygon)",
+          "qty": 0.000102,
+          "usd": 0.00010202953428359998,
+          "protocol": "Polymarket",
+          "chain": "polygon",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "PONS": {
+      "usd": 110.16,
+      "items": [
+        {
+          "symbol": "PONS",
+          "name": "PONS",
+          "qty": 10.0,
+          "usd": 0.0,
+          "protocol": "кошелёк",
+          "chain": "robinhood",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "PONS",
+          "name": "Pons",
+          "qty": 1012.7961274003572,
+          "usd": 110.155183542609,
+          "protocol": "кошелёк",
+          "chain": "robinhood",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "LDO": {
+      "usd": 76.68,
+      "items": [
+        {
+          "symbol": "LDO",
+          "name": "Lido DAO Token",
+          "qty": 399.71305828136127,
+          "usd": 76.67960830608308,
+          "protocol": "кошелёк",
+          "chain": "arbitrum",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "INDEX": {
+      "usd": 76.62,
+      "items": [
+        {
+          "symbol": "Index",
+          "name": "The Index",
+          "qty": 19416.165051652493,
+          "usd": 76.62242376603533,
+          "protocol": "кошелёк",
+          "chain": "robinhood",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "ARB": {
+      "usd": 65.19,
+      "items": [
+        {
+          "symbol": "ARB",
+          "name": "Arbitrum",
+          "qty": 626.5632301623156,
+          "usd": 65.18757079725847,
+          "protocol": "Aave V3",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ARB",
+          "name": "Arbitrum",
+          "qty": 3.076219517e-07,
+          "usd": 3.2004954636587095e-08,
+          "protocol": "DeltaPrime",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "ZK": {
+      "usd": 18.49,
+      "items": [
+        {
+          "symbol": "ZK",
+          "name": "ZKsync",
+          "qty": 2856.4548551580697,
+          "usd": 18.350783482834917,
+          "protocol": "кошелёк",
+          "chain": "zksync-era",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "ZK",
+          "name": "ZKsync",
+          "qty": 21.64353509694436,
+          "usd": 0.1388718644280541,
+          "protocol": "кошелёк",
+          "chain": "zksync-era",
+          "kind": "wallet",
+          "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+        }
+      ]
+    },
+    "W": {
+      "usd": 9.28,
+      "items": [
+        {
+          "symbol": "W",
+          "name": "Wormhole",
+          "qty": 1270.0534086784214,
+          "usd": 9.284891821140135,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "DEGEN": {
+      "usd": 0.57,
+      "items": [
+        {
+          "symbol": "DEGEN",
+          "name": "DEGEN",
+          "qty": 1097.357098,
+          "usd": 0.571316006333366,
+          "protocol": "кошелёк",
+          "chain": "base",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    },
+    "USDT": {
+      "usd": 0.04,
+      "items": [
+        {
+          "symbol": "USDT",
+          "name": "Tether USD",
+          "qty": 0.014149,
+          "usd": 0.014144288383,
+          "protocol": "кошелёк",
+          "chain": "avalanche",
+          "kind": "wallet",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDT",
+          "name": "Tether USD",
+          "qty": 0.017507,
+          "usd": 0.017501170169,
+          "protocol": "lendle.xyz",
+          "chain": "mantle",
+          "kind": "reward",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        },
+        {
+          "symbol": "USDT0",
+          "name": "USDT0",
+          "qty": 0.004824,
+          "usd": 0.0048228599300904,
+          "protocol": "Curve",
+          "chain": "arbitrum",
+          "kind": "deposit",
+          "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+        }
+      ]
+    }
+  },
+  "loans": [
+    {
+      "symbol": "USDC",
+      "name": "USDC",
+      "qty": 23.005961,
+      "usd": 23.001313795877998,
+      "protocol": "Aave V3",
+      "chain": "arbitrum",
+      "kind": "loan",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "USDC",
+      "name": "USDC",
+      "qty": 0.008337,
+      "usd": 0.008335315926,
+      "protocol": "lendle.xyz",
+      "chain": "mantle",
+      "kind": "loan",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "USDC",
+      "name": "USDC",
+      "qty": 1713.994045,
+      "usd": 1713.6478182029098,
+      "protocol": "Aave V3",
+      "chain": "arbitrum",
+      "kind": "loan",
+      "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+    },
+    {
+      "symbol": "USDT0",
+      "name": "USDT0",
+      "qty": 133.539025,
+      "usd": 133.5074653349586,
+      "protocol": "HyperLend",
+      "chain": "hyperevm",
+      "kind": "loan",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "USDT0",
+      "name": "USDT0",
+      "qty": 0.519764,
+      "usd": 0.5193925497738012,
+      "protocol": "Aave V3",
+      "chain": "arbitrum",
+      "kind": "loan",
+      "address": "0xd90d1e395de36e1e59c42f5df537801c26bbc03f"
+    },
+    {
+      "symbol": "AUSD",
+      "name": "AUSD",
+      "qty": 2.3e-05,
+      "usd": 2.29894361046e-05,
+      "protocol": "lendle.xyz",
+      "chain": "mantle",
+      "kind": "loan",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "cmETH",
+      "name": "Mantle Restaked ETH",
+      "qty": 2.941e-13,
+      "usd": 4.578076123968943e-10,
+      "protocol": "lendle.xyz",
+      "chain": "mantle",
+      "kind": "loan",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    }
+  ],
+  "locks": [
+    {
+      "symbol": "USDC",
+      "name": "USDC",
+      "qty": 3.9e-05,
+      "usd": 3.8992121999999996e-05,
+      "protocol": "DeltaPrime",
+      "chain": "arbitrum",
+      "kind": "staked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "AERO",
+      "name": "Aero",
+      "qty": 785.6920903219548,
+      "usd": 233.88416649411303,
+      "protocol": "Aero",
+      "chain": "base",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "AERO",
+      "name": "Aero",
+      "qty": 221.8027995315613,
+      "usd": 66.02607246974148,
+      "protocol": "Aero",
+      "chain": "base",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "WETH",
+      "name": "Wrapped Ether",
+      "qty": 8.6534429441e-06,
+      "usd": 0.012273190852419144,
+      "protocol": "DeltaPrime",
+      "chain": "arbitrum",
+      "kind": "staked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "WETH",
+      "name": "Wrapped Ether",
+      "qty": 4.16e-09,
+      "usd": 5.9001341172121915e-06,
+      "protocol": "DeltaPrime",
+      "chain": "arbitrum",
+      "kind": "staked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "WHYPE",
+      "name": "WHYPE",
+      "qty": 0.0149122327840387,
+      "usd": 0.8761808645798314,
+      "protocol": "Kinetiq",
+      "chain": "hyperevm",
+      "kind": "staked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 141.73943914321967,
+      "usd": 124.26793759507946,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 36.622538178896995,
+      "usd": 32.10826370203181,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 26.46915042516861,
+      "usd": 23.206432543492756,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 12.9245534423404,
+      "usd": 11.331409312224988,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 8.70485871632577,
+      "usd": 7.631854946464989,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 7.430412088465501,
+      "usd": 6.514502888516089,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "CVX",
+      "name": "Convex Token",
+      "qty": 3.282057580723053,
+      "usd": 2.8774949942664585,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "locked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    },
+    {
+      "symbol": "cvxCRV",
+      "name": "Convex CRV",
+      "qty": 1560.6124479058692,
+      "usd": 84.06652356882415,
+      "protocol": "Convex",
+      "chain": "ethereum",
+      "kind": "staked",
+      "address": "0x64688f4adc3f72cdb44d07e4879c724cd7025696"
+    }
+  ],
+  "extras": [],
+  "errors": [],
+  "positions_seen": 254
+}

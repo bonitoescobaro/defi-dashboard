@@ -11,8 +11,16 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .config import PORTFOLIO
+from .config import BALANCES_MAX_AGE_H, PORTFOLIO
 from .prices import get_quotes_by_ids
+from .zerion import age_hours as balances_age_hours
+from .zerion import load as load_balances
+
+
+def balances_are_fresh() -> bool:
+    """Свежий ли он-чейн срез. Если нет — работаем на ручных количествах."""
+    age = balances_age_hours()
+    return age is not None and age <= BALANCES_MAX_AGE_H
 
 
 def load_portfolio() -> pd.DataFrame:
@@ -30,15 +38,19 @@ def load_portfolio() -> pd.DataFrame:
 def portfolio_snapshot() -> tuple[pd.DataFrame, float, str | None, str | None]:
     """Портфель, пересчитанный по живым ценам CoinMarketCap.
 
-    Возвращает (df, total, метка_времени_UTC, ошибка). Если цену по монете
-    получить не удалось, строка считается по цене из снимка.
+    Количества берутся из он-чейн среза (data/balances.json, Zerion), если он
+    свежий: usd-стоимость позиции делится на цену CMC → «эквивалентное»
+    количество (так wstETH попадает в ETH). Для активов, которых Zerion не
+    видит (Solana/Starknet/Aptos), остаётся ручное количество из config.py.
+
+    Возвращает (df, total, метка_времени_UTC, ошибка).
     """
     df = load_portfolio()
-    quotes, err = get_quotes_by_ids([int(x) for x in df["cmc_id"].tolist()])
+    quotes, err = get_quotes_by_ids([int(x) for x in df["cmc_id"].tolist() if int(x) > 0])
 
     prices, changes, stamps = [], [], []
     for _, row in df.iterrows():
-        q = quotes.get(int(row["cmc_id"]))
+        q = quotes.get(int(row["cmc_id"])) if int(row["cmc_id"]) > 0 else None
         if q:
             prices.append(q["price"])
             changes.append(q["change_24h"])
@@ -49,7 +61,39 @@ def portfolio_snapshot() -> tuple[pd.DataFrame, float, str | None, str | None]:
             changes.append(0.0)
             stamps.append(None)
 
-    df = df.assign(price=prices, change_24h=changes)
+    df = df.assign(price=prices, change_24h=changes, source="вручную")
+
+    # --- он-чейн количества из Zerion -------------------------------------
+    if balances_are_fresh():
+        bal = load_balances()
+        for idx, row in df.iterrows():
+            group = (bal.get("groups") or {}).get(str(row["token"]))
+            price = float(row["price"])
+            # мелочь (пара долларов) не должна перебивать ручное количество:
+            # Zerion может не видеть токен по этим адресам, но он у Сергея есть
+            if not group or price <= 0 or float(group.get("usd") or 0) < 5:
+                continue
+            df.at[idx, "qty"] = float(group["usd"]) / price
+            df.at[idx, "source"] = "он-чейн"
+
+        extras = [
+            {
+                "token": f"{e['symbol']} ({e['protocol']})",
+                "cluster": "DeFi-позиции",
+                "chain": e.get("chain", ""),
+                "cmc_id": 0,
+                "qty": float(e["qty"]),
+                "value": float(e["usd"]),
+                "price": float(e["usd"]) / float(e["qty"]) if float(e["qty"]) else float(e["usd"]),
+                "change_24h": 0.0,
+                "source": "он-чейн",
+            }
+            for e in (bal.get("extras") or [])
+            if float(e["usd"]) > 0 and float(e["qty"]) > 0
+        ]
+        if extras:
+            df = pd.concat([df, pd.DataFrame(extras)], ignore_index=True)
+
     df["value"] = df["qty"] * df["price"]
     total = float(df["value"].sum())
     stamp = next((s for s in stamps if s), None)
