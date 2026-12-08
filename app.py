@@ -16,7 +16,7 @@ import streamlit as st
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
-from src.config import AAVE_PARAMS, APP_VERSION, THRESHOLDS
+from src.config import AAVE_PARAMS, APP_VERSION, COST_BASIS, THRESHOLDS
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
@@ -24,6 +24,7 @@ from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
+from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.metrics import (
     allocations,
@@ -764,6 +765,80 @@ if months:
     st.dataframe(report_table, hide_index=True, width="stretch")
 else:
     st.info("Пока нет снимков — нажми «Снять снимок сейчас», чтобы начать историю.")
+
+# --- прирост количества и средней цены за отчётный месяц -------------------
+st.markdown("**Прирост количества и средней цены (BTC / ETH)**")
+st.caption(
+    "Что делали руки за отчётный месяц: сколько токена докуплено, какая это доля "
+    "запаса и как докупки сдвинули среднюю цену входа. Операции берутся из журнала."
+)
+
+if months:
+    period_start = f"{months[-1]['month']}-01"
+    try:
+        df_grow, _, _, _ = cached_portfolio()
+        flows_now = load_flows()
+        grow_rows = asset_growth(
+            df_grow, flows_now, period_start, COST_BASIS, tokens=("BTC", "ETH")
+        )
+        other_rows = [
+            r
+            for r in asset_growth(df_grow, flows_now, period_start, COST_BASIS)
+            if r["token"] not in ("BTC", "ETH") and abs(r["qty_added"]) > 1e-12
+        ]
+    except Exception as exc:
+        st.error(f"Прирост не посчитался: {exc}")
+        grow_rows, other_rows = [], []
+
+    if grow_rows:
+        def money_or_dash(value, digits=2):
+            return f"${value:,.{digits}f}" if value is not None else "—"
+
+        grow_table = pd.DataFrame(
+            [
+                {
+                    "Токен": r["token"],
+                    "Кол-во было": fmt_qty(r["qty_start"]),
+                    "Кол-во стало": fmt_qty(r["qty_now"]),
+                    "Прирост, шт": f"{r['qty_added']:+,.6f}".rstrip("0").rstrip("."),
+                    "Прирост, %": (
+                        f"{r['added_pct_of_start']:+.1f}%" if r["added_pct_of_start"] is not None else "—"
+                    ),
+                    "Доля прироста в запасе": (
+                        f"{r['added_pct_of_now']:+.1f}%" if r["added_pct_of_now"] is not None else "—"
+                    ),
+                    "Средняя цена была": money_or_dash(r["avg_start"]),
+                    "Средняя цена стала": money_or_dash(r["avg_now"]),
+                    "Δ средней": (
+                        f"${r['avg_delta']:+,.2f}" if r["avg_delta"] is not None else "—"
+                    ),
+                    "Δ средней, %": (
+                        f"{r['avg_delta_pct']:+.1f}%" if r["avg_delta_pct"] is not None else "—"
+                    ),
+                    "Куплено по средней": money_or_dash(r["buy_avg"]),
+                }
+                for r in grow_rows
+            ]
+        )
+        st.dataframe(grow_table, hide_index=True, width="stretch")
+
+        other = other_rows
+        if other:
+            ops_text = ", ".join(
+                f"{r['token']} {r['qty_added']:+,.4f}".rstrip("0").rstrip(".") for r in other
+            )
+            st.caption(f"Другие операции периода: {ops_text}.")
+
+        st.caption(
+            f"Период: с {period_start}. «Прирост, %» — на сколько выросло количество "
+            "относительно объёма на начало периода; «Доля прироста в запасе» — какая "
+            "часть текущего запаса куплена за этот период. «Δ средней» — сдвиг средней "
+            "цены входа: минус означает, что докупки шли ниже прежней средней."
+        )
+    else:
+        st.info("За период операций не было.")
+else:
+    st.info("Отчёт появится после второго снимка истории.")
 
 if st.button("Снять снимок сейчас"):
     snap = cached_portfolio()
