@@ -371,6 +371,85 @@ st.caption(
     "Долг считается как LT / HF от залога."
 )
 
+# ---- добор займа под целевой HF -------------------------------------------
+st.subheader("Добор займа: сколько ещё можно занять")
+st.caption(
+    "Сколько стейблов можно добрать в долг, чтобы после этого HF остался не ниже выбранного. "
+    "Считается по каждому кошельку отдельно (у них разные LT и LTV) и сверяется с лимитом самого пула."
+)
+
+target_hf = st.slider(
+    "Целевой HF после добора", min_value=1.3, max_value=2.5, value=1.7, step=0.05,
+    help="HF = залог × LT / долг. Больше долг — ниже HF: цель 1.7 значит, что после добора "
+         "запас остаётся 1.7, а не «на грани».",
+)
+
+if with_debt:
+    def cap_up_to(row, target: float) -> float:
+        """Дополнительный долг, при котором HF станет равен target."""
+        collateral_lt = float(row["collateral_usd"]) * float(row["liquidation_threshold"])
+        return max(collateral_lt / target - float(row["debt_usd"]), 0.0)
+
+    cap_rows = []
+    for r in with_debt:
+        by_hf = cap_up_to(r, target_hf)
+        by_ltv = max(float(r.get("available_usd") or 0), 0.0)
+        cap_rows.append(
+            {
+                "Кошелёк": f"{r['address'][:6]}…{r['address'][-4:]}",
+                "Долг сейчас": f"${float(r['debt_usd']):,.0f}",
+                f"До HF {target_hf:.2f}": f"${by_hf:,.0f}",
+                "Лимит пула (LTV)": f"${by_ltv:,.0f}",
+                "Можно взять": f"${min(by_hf, by_ltv):,.0f}",
+            }
+        )
+    total_by_hf = sum(cap_up_to(r, target_hf) for r in with_debt)
+    total_by_ltv = sum(max(float(r.get("available_usd") or 0), 0.0) for r in with_debt)
+    take = min(total_by_hf, total_by_ltv)
+    extra_carry = take * carry["net_apy"] / 100
+
+    d1, d2, d3 = st.columns(3)
+    d1.metric(f"Можно добрать до HF {target_hf:.2f}", f"${total_by_hf:,.0f}",
+              f"из них доступно ${take:,.0f}", delta_color="off")
+    d2.metric("Лимит пула по LTV", f"${total_by_ltv:,.0f}",
+              "формальный потолок, без учёта HF", delta_color="off")
+    d3.metric("Прибавка к карри", f"${extra_carry:,.0f}/год",
+              f"при карри {carry['net_apy']:+.1f} п.п.", delta_color="off")
+
+    st.dataframe(pd.DataFrame(cap_rows), hide_index=True, width="stretch")
+
+    ladder = []
+    debt_now = sum(float(r["debt_usd"]) for r in with_debt)
+    for level in (1.8, 1.7, 1.6, 1.5, 1.4):
+        add = sum(cap_up_to(r, level) for r in with_debt)
+        add_real = min(add, total_by_ltv)
+        ladder.append(
+            {
+                "Целевой HF": f"{level:.2f}",
+                "Дополнительный долг": f"${add:,.0f}" if add > 0 else "уже ниже",
+                "Долг станет": f"${debt_now + add:,.0f}",
+                "Лимит пула упирается": "да" if add > total_by_ltv else "нет",
+                "Прибавка карри за год": f"${add_real * carry['net_apy'] / 100:,.0f}",
+            }
+        )
+    st.dataframe(pd.DataFrame(ladder), hide_index=True, width="stretch")
+
+    if total_by_ltv > total_by_hf:
+        main = max(with_debt, key=lambda r: float(r["collateral_usd"]))
+        hf_at_ltv = (sum(
+            float(r["collateral_usd"]) * float(r["liquidation_threshold"]) for r in with_debt
+        )) / (debt_now + total_by_ltv)
+        st.caption(
+            f"Пул формально разрешает занять ещё ${total_by_ltv:,.0f} — это LTV "
+            f"{float(main['ltv']):.2f} на основном кошельке. Но на таком долге HF опустится "
+            f"до {hf_at_ltv:.2f}, то есть почти к ликвидации: фактический предел задаёт HF, "
+            "а не LTV, потому что LTV и порог ликвидации стоят близко."
+        )
+    st.caption(
+        "Добор считается под уже выбранный залог. Если залог в ETH и BTC, при падении цены "
+        "HF пойдёт вниз сам — занимать под цель 1.7 стоит с запасом на это движение."
+    )
+
 # ------------------------------------------------------------------ сценарий ETH
 anchor("nav-scenario")
 st.subheader("Сценарий: ETH и BTC падают")

@@ -111,12 +111,15 @@ def aave_account(address: str, chain: str = "arbitrum") -> dict:
 
     raw = result.replace("0x", "")
     words = [int(raw[i : i + 64], 16) for i in range(0, 6 * 64, 64)]
-    collateral, debt, _available, lt_bps, _ltv, hf = words
+    collateral, debt, available, lt_bps, ltv_bps, hf = words
 
     return {
         "collateral_usd": collateral / 1e8,
         "debt_usd": debt / 1e8,
+        # сколько ещё пул разрешает занять по LTV (без учёта health factor)
+        "available_usd": available / 1e8,
         "liquidation_threshold": lt_bps / 1e4,
+        "ltv": ltv_bps / 1e4,
         "health_factor": hf / 1e18,
         "has_debt": debt > 0,
         "chain": chain,
