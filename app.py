@@ -16,7 +16,7 @@ import streamlit as st
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
-from src.config import AAVE_PARAMS, APP_VERSION, BALANCES_MAX_AGE_H, COST_BASIS, THRESHOLDS
+from src.config import AAVE_PARAMS, APP_VERSION, BALANCES_MAX_AGE_H, COST_BASIS, RATES, THRESHOLDS
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
@@ -33,6 +33,9 @@ from src.metrics import (
     health_factor_report,
 )
 from src.prices import get_quotes_by_ids
+from src.rates import age_hours as rate_age_hours
+from src.rates import rate_fields
+from src.rates import snapshot as rates_snapshot
 from src.savings import load as load_savings
 from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
@@ -108,6 +111,27 @@ def cached_hl(addresses: tuple[str, ...]) -> dict:
 @st.cache_data(ttl=30, show_spinner=False)
 def cached_aave(address: str, chain: str) -> dict:
     return aave_account(address, chain)
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def cached_rates(addresses: tuple[str, ...]) -> dict:
+    """Живые ставка займа и доходность фарма. Сеть молчит — придут None."""
+    return rates_snapshot(list(addresses))
+
+
+def rate_caption(field: dict, live: float | None = None) -> None:
+    """Подпись под полем: откуда число, когда прочитано, чем помечено."""
+    parts = [f"Источник: {field['label']}"]
+    if field.get("detail"):
+        parts.append(str(field["detail"]))
+    hours = rate_age_hours(field.get("read_at"))
+    if hours is not None:
+        parts.append("прочитано только что" if hours < 1 / 60 else f"прочитано {hours:.0f} ч назад")
+    if field.get("flags"):
+        parts.append("метки: " + ", ".join(field["flags"]))
+    if live is not None:
+        parts.append(f"живое значение {live:.0f}%")
+    st.caption(" · ".join(parts))
 
 
 st.title("DeFi Dashboard")
@@ -194,14 +218,23 @@ with st.sidebar:
         "Liquidation threshold", min_value=0.50, max_value=0.95,
         value=float(AAVE_PARAMS["lt"]), step=0.005, disabled=use_chain and bool(addresses),
     )
+    # Живые ставка займа (пул Aave) и доходность фарма (DeFiLlama).
+    rates_now = cached_rates(tuple(addresses))
+    fields = rate_fields(rates_now.get("borrow"), rates_now.get("farm"))
+    if rates_now.get("farm_reason"):
+        st.caption(f"Фарм: {rates_now['farm_reason']} ({rates_now.get('pair_source', '')}).")
+
     borrow_apy = st.number_input(
         "Ставка займа, % годовых", min_value=0.0, max_value=100.0,
-        value=float(AAVE_PARAMS["borrow_apy"]), step=0.1,
+        value=float(fields["borrow"]["value"]), step=0.1,
     )
+    rate_caption(fields["borrow"])
+
     farm_apy = st.number_input(
-        "Доходность фарма, % годовых", min_value=0.0, max_value=300.0,
-        value=float(AAVE_PARAMS["farm_apy"]), step=0.1,
+        "Доходность фарма, % годовых", min_value=0.0, max_value=5000.0,
+        value=float(fields["farm"]["value"]), step=0.1,
     )
+    rate_caption(fields["farm"], live=fields["farm_live_pct"])
     st.divider()
     st.caption(
         f"{AAVE_PARAMS['protocol']} · {AAVE_PARAMS['chain']}  \n"
@@ -297,6 +330,15 @@ c4.metric(
     f"{carry['net_apy']:+.1f} п.п.",
     "фарм минус займ",
     delta_color="normal" if carry["positive"] else "inverse",
+)
+st.caption(
+    f"Карри: фарм {carry['farm_apy']:.1f}% ({fields['farm']['label']}, "
+    f"{fields['farm']['detail'] or 'источник не указан'}) − займ {carry['borrow_apy']:.2f}% "
+    f"({fields['borrow']['label']}, {fields['borrow']['detail'] or 'источник не указан'}). "
+    + (f"Метки доходности: {', '.join(fields['farm']['flags'])}. " if fields["farm"]["flags"] else "")
+    + ("Значения полей можно поправить вручную — они остаются редактируемыми."
+       if fields["borrow"]["label"] == "сеть" or fields["farm"]["label"] == "сеть"
+       else "Сеть не ответила: оба числа введены вручную из config.py.")
 )
 
 if aave_rows:

@@ -9,7 +9,7 @@ from __future__ import annotations
 # Версия приложения: меняется при правках, чтобы Streamlit Cloud точно
 # перезапустил процесс, а не только перечитал скрипт (иначе в sys.modules
 # остаются старые модули из src/ и падает с TypeError).
-APP_VERSION = "1.19.0"
+APP_VERSION = "1.20.0"
 
 # Портфель: количества из снимка CoinMarketCap + id монет в CMC.
 # Цены подтягиваются по id (а не по тикеру) — тикеры в CMC не уникальны.
@@ -77,6 +77,23 @@ BALANCES_MAX_AGE_H = 36
 # GMX — пул с плечом: стоимость депозита не равна чистому активу
 # (внутри те же заёмные деньги), поэтому в нетто-позицию он не входит.
 EXCLUDED_PROTOCOLS: tuple[str, ...] = ("gmx",)
+
+# Ставка займа и доходность фарма: источники и запасные значения.
+# Живые числа приходят из src/rates.py (пул Aave v3 и DeFiLlama), а значения
+# ниже используются, только если сеть не ответила — тогда в интерфейсе рядом
+# с полем горит метка «вручную». Ручные числа дублируют AAVE_PARAMS, чтобы
+# старые вызовы не менялись.
+RATES: dict = {
+    "manual": {"borrow_apy": AAVE_PARAMS["borrow_apy"], "farm_apy": AAVE_PARAMS["farm_apy"]},
+    "sources": {
+        "aave_chain": "arbitrum",
+        "aave_asset": "USDC",
+        "farm_project": "fables",
+        "farm_chain": "Robinhood Chain",
+    },
+    # Пара токенов фарма, если по кошельку её определить не удалось.
+    "fallback_pair": ("ETH", "USDG"),
+}
 
 # Пороги, при которых дашборд ругается.
 THRESHOLDS: dict = {
