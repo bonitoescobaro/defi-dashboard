@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import time
 import urllib.request
+from datetime import datetime, timezone
 
 from .fables_pools import hook_for, slug_for
 
@@ -120,6 +121,10 @@ def _as_float(value) -> float | None:
         return float(value) if value is not None else None
     except (TypeError, ValueError):
         return None
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 # ------------------------------------------------------------------ запросы
@@ -268,14 +273,20 @@ def build_position(meta: dict, row: dict, tokens: dict[str, dict], now: int) -> 
 
 
 def summarize(positions: list[dict]) -> dict:
-    """Итог по живым позициям: капитал, комиссии, доходность."""
+    """Итог по живым позициям; закрытые отдаём отдельным списком.
+
+    Закрытые в итог не идут: капитал из них выведен, комиссии уже собраны, и
+    смешивать их с текущей доходностью нельзя.
+    """
     live = [p for p in positions if p["status"] != "закрыта"]
+    closed = [p for p in positions if p["status"] == "закрыта"]
     capital = sum(p["capital_usd"] for p in live)
     fees = sum(p["fees_usd"] for p in live)
     weighted_capital_days = sum(p["capital_usd"] * p["days"] for p in live)
     apr = (fees / weighted_capital_days * 365 * 100) if weighted_capital_days > 0 else None
     return {
         "live": live,
+        "closed": closed,
         "capital_usd": capital,
         "fees_usd": fees,
         "apr_pct": apr,
@@ -316,4 +327,4 @@ def portfolio(addresses: list[str]) -> dict:
             reason = "позиций в Fables не найдено"
     except Exception as exc:
         reason = f"{type(exc).__name__}: {exc}"[:200]
-    return {"positions": positions, **summarize(positions), "reason": reason}
+    return {**summarize(positions), "reason": reason, "read_at": _now_iso()}

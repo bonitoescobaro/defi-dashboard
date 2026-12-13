@@ -484,8 +484,22 @@ st.caption(
 
 farm_now = cached_fables(tuple(addresses))
 
-if not farm_now["positions"]:
-    st.caption(f"Позиций не видно: {farm_now['reason'] or 'нет данных'}.")
+farm_read, farm_btn = st.columns([3, 1], vertical_alignment="bottom")
+with farm_read:
+    st.caption(
+        "Прочитано с цепи: "
+        + (datetime.fromisoformat(farm_now["read_at"]).astimezone().strftime("%H:%M:%S")
+           if farm_now.get("read_at") else "нет данных")
+        + "."
+    )
+with farm_btn:
+    if st.button("Перечитать с цепи", use_container_width=True,
+                 help="Забыть кэш и заново прочитать позицию, комиссии и доходность"):
+        cached_fables.clear()
+        st.rerun()
+
+if not farm_now["live"]:
+    st.caption(f"Активных позиций нет: {farm_now['reason'] or 'все диапазоны закрыты'}.")
 else:
     g1, g2, g3 = st.columns(3)
     g1.metric(
@@ -513,7 +527,7 @@ else:
             "Доходность": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
             "Доля активной ликв.": f"{p['share_of_active_pct']:.4f}%",
         }
-        for p in farm_now["positions"]
+        for p in farm_now["live"]
     ])
     st.dataframe(farm_table, hide_index=True, width="stretch")
 

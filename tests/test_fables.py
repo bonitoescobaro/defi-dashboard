@@ -209,21 +209,29 @@ class BuildPositionTest(unittest.TestCase):
 
 
 class SummarizeTest(unittest.TestCase):
+    LIVE = {"status": "в диапазоне", "capital_usd": 100.0, "fees_usd": 1.0,
+            "days": 365.0, "in_range": True}
+    CLOSED = {"status": "закрыта", "capital_usd": 500.0, "fees_usd": 50.0,
+              "days": 365.0, "in_range": False}
+
     def test_closed_positions_are_not_counted(self):
-        live = {"status": "в диапазоне", "capital_usd": 100.0, "fees_usd": 1.0,
-                "days": 365.0, "in_range": True}
-        closed = {"status": "закрыта", "capital_usd": 500.0, "fees_usd": 50.0,
-                  "days": 365.0, "in_range": False}
-        got = summarize([live, closed])
+        got = summarize([self.LIVE, self.CLOSED])
         self.assertEqual(got["capital_usd"], 100.0)
         self.assertEqual(got["fees_usd"], 1.0)
         self.assertAlmostEqual(got["apr_pct"], 1.0, places=6)
         self.assertEqual(got["in_range_count"], 1)
 
+    def test_closed_positions_go_to_their_own_list(self):
+        got = summarize([self.LIVE, self.CLOSED])
+        self.assertEqual(got["live"], [self.LIVE])
+        self.assertEqual(got["closed"], [self.CLOSED])
+
     def test_empty_is_zero_not_crash(self):
         got = summarize([])
         self.assertEqual(got["capital_usd"], 0.0)
         self.assertIsNone(got["apr_pct"])
+        self.assertEqual(got["live"], [])
+        self.assertEqual(got["closed"], [])
 
 
 if __name__ == "__main__":
