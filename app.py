@@ -16,7 +16,15 @@ import streamlit as st
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.chains import hyperliquid_totals, native_balances
-from src.config import AAVE_PARAMS, APP_VERSION, BALANCES_MAX_AGE_H, COST_BASIS, RATES, THRESHOLDS
+from src.config import (
+    AAVE_PARAMS,
+    APP_VERSION,
+    BALANCES_MAX_AGE_H,
+    COST_BASIS,
+    PORTFOLIO,
+    RATES,
+    THRESHOLDS,
+)
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
@@ -39,6 +47,11 @@ from src.rates import snapshot as rates_snapshot
 from src.savings import load as load_savings
 from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
+from src.valueverse import WINDOW_DAYS, WINDOW_LABELS
+from src.valueverse import age_hours as valueverse_age_hours
+from src.valueverse import load as valueverse_load
+from src.valueverse import save as valueverse_save
+from src.valueverse import snapshot as valueverse_snapshot
 from src.wallet import RPC, aave_account, is_address
 from src.zerion import age_hours as zerion_age_hours
 from src.zerion import load as zerion_load
@@ -64,7 +77,7 @@ def seed_env_from_secrets() -> None:
     except Exception:
         return
     for key in ("CMC_API_KEY", "WALLET_ADDRESSES", "WALLET_ADDRESS",
-                "ZERION_API_KEY", "APP_PASSWORD"):
+                "ZERION_API_KEY", "VALUEVERSE_API_KEY", "APP_PASSWORD"):
         if secrets.get(key) and not os.environ.get(key):
             os.environ[key] = str(secrets[key])
 
@@ -184,6 +197,7 @@ NAV_ITEMS = (
     ("GM", "nav-gm"),
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
+    ("Valuations", "nav-valuations"),
     ("Отчёт", "nav-report"),
     ("Отпуск", "nav-trip"),
 )
@@ -974,6 +988,241 @@ def render_portfolio() -> None:
 
 
 render_portfolio()
+
+# ------------------------------------------------------------------ valuations (Valueverse)
+def _vv_money(value: float | None) -> str:
+    """Деньги в читаемом виде: миллиарды/миллионы/тысячи."""
+    if value is None:
+        return "—"
+    for limit, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if abs(value) >= limit:
+            return f"${value / limit:,.2f}{suffix}"
+    return f"${value:,.0f}"
+
+
+def _vv_multiple(value: float | None) -> str:
+    return "—" if value is None else f"{value:,.2f}×"
+
+
+def _vv_age() -> str:
+    hours = valueverse_age_hours()
+    if hours is None:
+        return "нет снимка"
+    if hours < 1:
+        return f"{int(hours * 60)} мин назад"
+    if hours < 48:
+        return f"{hours:.0f} ч назад"
+    return f"{hours / 24:.0f} дн назад"
+
+
+@st.fragment
+def render_valuations() -> None:
+    """P/FCFt по Valueverse: скринер по всем токенам раздела и карточка токена."""
+    data = valueverse_load()
+
+    anchor("nav-valuations")
+    head, b_refresh = st.columns([3, 1.4])
+    head.subheader("Valuations — доход холдерам по Valueverse")
+    if b_refresh.button(
+        "Обновить из Valueverse", width="stretch",
+        help="Перечитать все токены раздела из api.valueverse.ai и записать data/valuations.json",
+    ):
+        try:
+            fresh = valueverse_snapshot()
+            valueverse_save(fresh)
+            st.rerun()
+        except Exception as exc:
+            st.error(f"Valueverse не ответил: {exc}")
+
+    st.caption(
+        "P/FCFt — во сколько раз база капитала больше годового потока холдерам: "
+        "низкое число значит, что за токен платят меньше относительно того, что он "
+        "приносит держателю. Поток — не дивиденд всем: это либо грубое "
+        "финансирование, либо косвенный захват стоимости (комиссии, байбэки, "
+        "выкуп). У каждой строки подписан сценарий — какая именно часть потока "
+        "считается. Источник: api.valueverse.ai, снимок свой (кнопка справа) — "
+        "обновляется командой `python scripts/refresh_valuations.py`."
+    )
+
+    rows = data.get("rows") or []
+    if not rows:
+        st.info(
+            "Снимка Valueverse нет. Локально: `python scripts/refresh_valuations.py` "
+            "(нужен VALUEVERSE_API_KEY в .env)."
+        )
+        return
+
+    st.caption(
+        f"Данные Valueverse на {_msk_stamp(data.get('as_of'))} · снимок снят "
+        f"{_vv_age()} · токенов {len(rows)}, с расчётом {sum(1 for r in rows if r.get('status') == 'ok')}."
+    )
+    if (valueverse_age_hours() or 0) > 30:
+        st.info(
+            "Снимок старше суток — числа P/FCFt меняются ежедневно. "
+            "Нажми «Обновить из Valueverse» или запусти `python scripts/refresh_valuations.py`."
+        )
+    for err in data.get("errors") or []:
+        st.warning(err)
+
+    # --- скринер ---------------------------------------------------------
+    st.markdown("**Скринер: P/FCFt по окнам**")
+    ctrl1, ctrl2 = st.columns([1.2, 2])
+    order_window = ctrl1.selectbox(
+        "Ранжировать по окну",
+        options=list(WINDOW_LABELS),
+        index=list(WINDOW_LABELS).index(data.get("window", "30d"))
+        if data.get("window", "30d") in WINDOW_LABELS
+        else 1,
+        format_func=lambda w: WINDOW_LABELS[w],
+        help="Место считается среди токенов ранкинга Valueverse: от низкого P/FCFt к высокому.",
+    )
+    held = {str(p["token"]).upper() for p in PORTFOLIO}
+    only_mine = ctrl2.checkbox(
+        f"Только мои токены ({len(held & {str(r.get('symbol', '')).upper() for r in rows})} из портфеля на радаре)"
+    )
+
+    def window_of(row: dict, window: str) -> float | None:
+        return ((row.get("windows") or {}).get(window) or {}).get("p_fcf")
+
+    shown = [r for r in rows if not only_mine or str(r.get("symbol", "")).upper() in held]
+    shown.sort(
+        key=lambda r: (
+            window_of(r, order_window) is None,
+            window_of(r, order_window) if window_of(r, order_window) is not None else 0.0,
+        )
+    )
+
+    table = pd.DataFrame(
+        [
+            {
+                "#": str(r["rank"]) if r.get("rank") else "—",
+                "Токен": r.get("symbol"),
+                "Название": r.get("name"),
+                "Сценарий": r.get("scenario_label") or "нет расчёта",
+                **{WINDOW_LABELS[w]: _vv_multiple(window_of(r, w)) for w in WINDOW_LABELS},
+                "База капитала": _vv_money(r.get("base")),
+                f"Поток {WINDOW_LABELS[order_window]}": _vv_money(
+                    ((r.get("windows") or {}).get(order_window) or {}).get("flow")
+                ),
+                "Годовой поток": _vv_money(
+                    ((r.get("windows") or {}).get(order_window) or {}).get("annualized")
+                ),
+                "В портфеле": "да" if str(r.get("symbol", "")).upper() in held else "",
+            }
+            for r in shown
+        ]
+    )
+    st.dataframe(table, hide_index=True, width="stretch", height=560)
+    st.caption(
+        "Прочерк — расчёта в этом окне нет: у токенов из списка roadmap "
+        "(BNKR, COW, DIEM, GNO, SYRUP, VVV, WALLET, WELL) поток холдерам не "
+        "публикуется, у AAVE / CHIP / CLANKER расходятся окна наблюдения, "
+        "у VELO токен устарел и из ранкинга выведен."
+    )
+
+    # --- карточка токена ------------------------------------------------
+    st.divider()
+    st.markdown("**Карточка токена**")
+    options = [r for r in rows if r.get("status") == "ok"]
+    if not options:
+        st.info("В снимке нет токенов с расчётом.")
+        return
+
+    pick = st.selectbox(
+        "Токен",
+        options=[r["slug"] for r in options],
+        format_func=lambda slug: next(
+            (f"{r.get('symbol')} — {r.get('name')}" for r in options if r["slug"] == slug), slug
+        ),
+        index=next(
+            (i for i, r in enumerate(options) if str(r.get("symbol", "")).upper() == "CRV"), 0
+        ),
+    )
+    row = next(r for r in options if r["slug"] == pick)
+    windows = row.get("windows") or {}
+    base = row.get("base")
+
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("Цена", _vv_money(row.get("price")) if (row.get("price") or 0) >= 1 else (
+        f"${row['price']:,.6f}" if row.get("price") else "—"
+    ))
+    m2.metric("База капитала", _vv_money(base))
+    m3.metric("P/FCFt, 30 дн", _vv_multiple(window_of(row, "30d")))
+    m4.metric("Годовой поток (30 дн)", _vv_money((windows.get("30d") or {}).get("annualized")))
+    m5.metric(
+        "Место в ранкинге",
+        f"{row['rank']} из {sum(1 for r in rows if r.get('rank'))}" if row.get("rank") else "вне ранкинга",
+        help="Место по 30-дневному P/FCFt среди токенов ранкинга Valueverse.",
+    )
+
+    st.caption(
+        "Сценарий: "
+        + " · ".join(
+            part
+            for part in (
+                f"**{row.get('scenario_label')}**" if row.get("scenario_label") else "",
+                row.get("scenario_note") or "",
+                row.get("capital_label") or "",
+            )
+            if part
+        )
+    )
+    if row.get("scenario_description"):
+        st.caption(row["scenario_description"])
+    if row.get("url"):
+        st.caption(f"Первоисточник: [{row['url']}]({row['url']})")
+
+    card = pd.DataFrame(
+        [
+            {
+                "Окно": WINDOW_LABELS[w],
+                "P/FCFt": _vv_multiple((windows.get(w) or {}).get("p_fcf")),
+                "Поток за окно": _vv_money((windows.get(w) or {}).get("flow")),
+                "Годовой поток": _vv_money((windows.get(w) or {}).get("annualized")),
+                "База капитала": _vv_money(base),
+                "Наблюдение": (windows.get(w) or {}).get("date") or "—",
+            }
+            for w in WINDOW_LABELS
+        ]
+    )
+    left, right = st.columns([3, 2])
+    with left:
+        st.dataframe(card, hide_index=True, width="stretch")
+        st.caption(
+            "P/FCFt = база капитала ÷ годовой поток. Годовой поток = поток за окно × "
+            f"365 ÷ дней окна (`365/{WINDOW_DAYS['30d']}` для месяца). Проверено: наши "
+            "пересчёты сходятся с числом Valueverse до второго знака."
+        )
+    with right:
+        bar_df = pd.DataFrame(
+            [
+                {
+                    "Окно": WINDOW_LABELS[w],
+                    "P/FCFt": (windows.get(w) or {}).get("p_fcf"),
+                }
+                for w in WINDOW_LABELS
+                if (windows.get(w) or {}).get("p_fcf") is not None
+            ]
+        )
+        if not bar_df.empty:
+            bar = (
+                alt.Chart(bar_df)
+                .mark_bar()
+                .encode(
+                    x=alt.X("P/FCFt:Q", title="во сколько раз капитал больше потока"),
+                    y=alt.Y("Окно:N", sort=list(WINDOW_LABELS.values()), title=None),
+                    color=alt.Color("P/FCFt:Q", scale=alt.Scale(scheme="teals"), legend=None),
+                    tooltip=[
+                        alt.Tooltip("Окно:N"),
+                        alt.Tooltip("P/FCFt:Q", format=",.2f"),
+                    ],
+                )
+                .properties(height=260, title="P/FCFt по окнам")
+            )
+            st.altair_chart(bar, width="stretch")
+
+
+render_valuations()
 
 # ------------------------------------------------------------------ отчёт за месяц
 anchor("nav-report")

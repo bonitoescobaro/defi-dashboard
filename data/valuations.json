@@ -1,0 +1,2004 @@
+{
+  "updated_at": "2026-12-13T13:06:15+00:00",
+  "source": "valueverse",
+  "window": "30d",
+  "windows": [
+    "7d",
+    "30d",
+    "90d",
+    "180d",
+    "365d",
+    "annualized"
+  ],
+  "as_of": "2026-12-13T13:06:15.411855Z",
+  "rows": [
+    {
+      "slug": "hydx",
+      "symbol": "HYDX",
+      "name": "HYDX",
+      "category": "frontier",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/hydx",
+      "price": 0.008260837660377978,
+      "metric_count": 47,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "HYDX represented in VotingEscrow Account positions. This capital base uses the published locked valuation supply and observation-day price. Fees and incentives require a gauge vote, but the source does not publish a separate capital base containing only accounts that voted in the epoch.",
+      "scenario_description": "Compares locked HYDX capital with voter fees and third-party incentives. Gauge votes through Flex or Protocol Accounts are required. Emission-funded rebases are excluded.",
+      "base": 5110402.9019,
+      "capital_label": "HYDX locked capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 0.95,
+          "flow": 102662.0,
+          "flow_label": "Fees and voting incentives · locked · 7d",
+          "annualized": 5353090.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 0.98,
+          "flow": 424342.0,
+          "flow_label": "Fees and voting incentives · locked · 30d",
+          "annualized": 5162827.666666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 0.9,
+          "flow": 1389754.0,
+          "flow_label": "Fees and voting incentives · locked · 90d",
+          "annualized": 5636224.555555556,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 1.42,
+          "flow": 1761430.0,
+          "flow_label": "Fees and voting incentives · locked · 180d",
+          "annualized": 3571788.611111111,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 1.45,
+          "flow": 3497673.0,
+          "flow_label": "Fees and voting incentives · locked · 365d",
+          "annualized": 3497673.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 1.45,
+          "flow": 3497673.0,
+          "flow_label": "Fees and voting incentives · locked · annualized",
+          "annualized": 3497673.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:50.697916Z",
+      "rank": 1
+    },
+    {
+      "slug": "nest",
+      "symbol": "NEST",
+      "name": "NEST",
+      "category": "extended",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/nest",
+      "price": 0.008757225110591705,
+      "metric_count": 50,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "NEST deposited in VotingEscrow. This is the source-published locked capital base. Fees and incentives require a pool vote, but the source does not publish a separate capital base containing only manual voters for the epoch.",
+      "scenario_description": "Compares locked NEST capital with trading fees and voluntary incentives. Locking and pool voting are required.",
+      "base": 15114866.0256,
+      "capital_label": "NEST locked capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 2.57,
+          "flow": 112873.0,
+          "flow_label": "Fees and voting incentives · locked · 7d",
+          "annualized": 5885520.714285715,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 1.81,
+          "flow": 686144.0,
+          "flow_label": "Fees and voting incentives · locked · 30d",
+          "annualized": 8348085.333333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 1.63,
+          "flow": 2277418.0,
+          "flow_label": "Fees and voting incentives · locked · 90d",
+          "annualized": 9236195.222222222,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 2.03,
+          "flow": 3667549.0,
+          "flow_label": "Fees and voting incentives · locked · 180d",
+          "annualized": 7436974.361111111,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 3.05,
+          "flow": 4953268.0,
+          "flow_label": "Fees and voting incentives · locked · 365d",
+          "annualized": 4953268.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 3.05,
+          "flow": 4953268.0,
+          "flow_label": "Fees and voting incentives · locked · annualized",
+          "annualized": 4953268.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:51.388042Z",
+      "rank": 2
+    },
+    {
+      "slug": "fxn",
+      "symbol": "FXN",
+      "name": "FXN",
+      "category": "extended",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/fxn",
+      "price": 11.333075442979485,
+      "metric_count": 141,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "veFXN voting supply less Convex's voter proxy 0xd11a4ee017ca0beca8fa45ff2abfe9c6267b7881.",
+      "scenario_description": "Direct veFXN capital divided by annualized Max cashflow. Protocol fees are allocated each day by direct veFXN voting supply divided by total veFXN voting supply, then combined with direct-holder claimed bribes over the selected window.",
+      "base": 4004176.5108,
+      "capital_label": "Max capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 3.07,
+          "flow": 25022.0,
+          "flow_label": "Max fees and claimed bribes · 7d",
+          "annualized": 1304718.5714285714,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 2.86,
+          "flow": 115100.0,
+          "flow_label": "Max fees and claimed bribes · 30d",
+          "annualized": 1400383.3333333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 2.14,
+          "flow": 460708.0,
+          "flow_label": "Max fees and claimed bribes · 90d",
+          "annualized": 1868426.888888889,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 3.1,
+          "flow": 636332.0,
+          "flow_label": "Max fees and claimed bribes · 180d",
+          "annualized": 1290339.888888889,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 4.12,
+          "flow": 972384.0,
+          "flow_label": "Max fees and claimed bribes · 365d",
+          "annualized": 972384.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 4.12,
+          "flow": 972384.0,
+          "flow_label": "Max fees and claimed bribes · annualized",
+          "annualized": 972384.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:52.047439Z",
+      "rank": 3
+    },
+    {
+      "slug": "aero",
+      "symbol": "AERO",
+      "name": "Aerodrome Finance",
+      "category": "core",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/aero",
+      "price": 0.3436989137318563,
+      "metric_count": 83,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Locked positions weighted by their remaining lock time. This lock-duration-weighted supply is the Max holder valuation base. The calculation pairs it with protocol fees and voting incentives; the source does not publish a separate capital base containing only active voters.",
+      "scenario_description": "Compares sAERO (formerly veAERO) capital with pool fees and externally funded voting incentives. Locking and voting are required to receive both.",
+      "base": 362037585.4875,
+      "capital_label": "AERO ve capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 4.62,
+          "flow": 1504068.0,
+          "flow_label": "Fees and voting incentives · ve · 7d",
+          "annualized": 78426402.85714285,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 3.54,
+          "flow": 8407654.0,
+          "flow_label": "Fees and voting incentives · ve · 30d",
+          "annualized": 102293123.66666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 3.69,
+          "flow": 24203361.0,
+          "flow_label": "Fees and voting incentives · ve · 90d",
+          "annualized": 98158075.16666667,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 4.21,
+          "flow": 42384492.0,
+          "flow_label": "Fees and voting incentives · ve · 180d",
+          "annualized": 85946331.0,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 4.66,
+          "flow": 77741088.0,
+          "flow_label": "Fees and voting incentives · ve · 365d",
+          "annualized": 77741088.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 4.66,
+          "flow": 77741088.0,
+          "flow_label": "Fees and voting incentives · ve · annualized",
+          "annualized": 77741088.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:52.648767Z",
+      "rank": 4
+    },
+    {
+      "slug": "ram",
+      "symbol": "RAM",
+      "name": "Ramses",
+      "category": "frontier",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/ram",
+      "price": 0.016381820408312243,
+      "metric_count": 43,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "XRAM deposited in VoteModule. This capital base uses the published locked valuation supply and observation-day price. Fees and incentives require a weekly pool vote, but the source does not publish a separate capital base containing only accounts that voted in the epoch.",
+      "scenario_description": "Compares locked RAM capital with protocol fees and voting incentives. Conversion to xRAM, VoteModule deposit and pool voting are required.",
+      "base": 5245124.192,
+      "capital_label": "RAM locked capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 6.46,
+          "flow": 15607.0,
+          "flow_label": "Fees and voting incentives · locked · 7d",
+          "annualized": 813793.5714285715,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 3.74,
+          "flow": 115579.0,
+          "flow_label": "Fees and voting incentives · locked · 30d",
+          "annualized": 1406211.1666666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 2.43,
+          "flow": 533566.0,
+          "flow_label": "Fees and voting incentives · locked · 90d",
+          "annualized": 2163906.5555555555,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 2.29,
+          "flow": 1130344.0,
+          "flow_label": "Fees and voting incentives · locked · 180d",
+          "annualized": 2292086.4444444445,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 2.55,
+          "flow": 2059293.0,
+          "flow_label": "Fees and voting incentives · locked · 365d",
+          "annualized": 2059293.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 2.55,
+          "flow": 2059293.0,
+          "flow_label": "Fees and voting incentives · locked · annualized",
+          "annualized": 2059293.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:53.186855Z",
+      "rank": 5
+    },
+    {
+      "slug": "aerostrat",
+      "symbol": "AEROSTRAT",
+      "name": "Aerostrat",
+      "category": "frontier",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/aerostrat",
+      "price": null,
+      "metric_count": 42,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of AEROSTRAT purchases and burns funded by veAERO treasury rewards. Holders receive no cash distribution or guaranteed price increase; treasury-acquisition trading taxes are not counted again as income.",
+      "base": 472919.787,
+      "capital_label": "AEROSTRAT all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 5.01,
+          "flow": 1816.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 94691.42857142857,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 4.44,
+          "flow": 8771.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 106713.83333333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 4.03,
+          "flow": 29009.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 117647.61111111111,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 4.97,
+          "flow": 47000.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 95305.55555555556,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 5.89,
+          "flow": 80458.0,
+          "flow_label": "Buyback value · all · 365d",
+          "annualized": 80458.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 5.89,
+          "flow": 80458.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 80458.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:53.602064Z",
+      "rank": 6
+    },
+    {
+      "slug": "yb",
+      "symbol": "YB",
+      "name": "Yield Basis",
+      "category": "extended",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/yb",
+      "price": 0.0635914140122292,
+      "metric_count": 162,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Locked positions weighted by remaining lock duration. This time-weighted veYB supply is the capital base paired with the protocol-fee cashflow.",
+      "scenario_description": "Compares veYB capital with the protocol-fee share assigned to veYB. Receiving this fee share requires locking into veYB.",
+      "base": 9659579.2608,
+      "capital_label": "YB ve capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 2.86,
+          "flow": 64749.0,
+          "flow_label": "Protocol fees · ve · 7d",
+          "annualized": 3376197.8571428573,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 5.54,
+          "flow": 143232.0,
+          "flow_label": "Protocol fees · ve · 30d",
+          "annualized": 1742656.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 10.8,
+          "flow": 220458.0,
+          "flow_label": "Protocol fees · ve · 90d",
+          "annualized": 894079.6666666666,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 11.59,
+          "flow": 410714.0,
+          "flow_label": "Protocol fees · ve · 180d",
+          "annualized": 832836.7222222222,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 4.14,
+          "flow": 2332123.0,
+          "flow_label": "Protocol fees · ve · 365d",
+          "annualized": 2332123.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 4.14,
+          "flow": 2332123.0,
+          "flow_label": "Protocol fees · ve · annualized",
+          "annualized": 2332123.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:54.166885Z",
+      "rank": 7
+    },
+    {
+      "slug": "gomining",
+      "symbol": "GOMINING",
+      "name": "Gomining",
+      "category": "core",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/gomining",
+      "price": 0.33879103498785257,
+      "metric_count": 114,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Duration-weighted voting supply from locked GOMINING. The source uses this population for reward comparisons. Mint-funded rewards remain distinct from external operating cashflow.",
+      "scenario_description": "Compares veGOMINING voting supply with rewards plus its share of burns, net of issuance, without separating funding sources. Newly minted rewards are not external cash income; the combined amount is not operating income.",
+      "base": 65993628.4824,
+      "capital_label": "GOMINING ve capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 11.86,
+          "flow": 106732.0,
+          "flow_label": "Rewards and supply-reduction value · ve · 7d",
+          "annualized": 5565311.428571428,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 6.84,
+          "flow": 792761.0,
+          "flow_label": "Rewards and supply-reduction value · ve · 30d",
+          "annualized": 9645258.833333334,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 4.63,
+          "flow": 3517439.0,
+          "flow_label": "Rewards and supply-reduction value · ve · 90d",
+          "annualized": 14265169.277777778,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 4.9,
+          "flow": 6637339.0,
+          "flow_label": "Rewards and supply-reduction value · ve · 180d",
+          "annualized": 13459048.527777778,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 5.34,
+          "flow": 12368683.0,
+          "flow_label": "Rewards and supply-reduction value · ve · 365d",
+          "annualized": 12368683.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 5.34,
+          "flow": 12368683.0,
+          "flow_label": "Rewards and supply-reduction value · ve · annualized",
+          "annualized": 12368683.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:54.849728Z",
+      "rank": 8
+    },
+    {
+      "slug": "crv",
+      "symbol": "CRV",
+      "name": "Curve DAO",
+      "category": "core",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/crv",
+      "price": 0.12549843287112303,
+      "metric_count": 158,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "veCRV voting supply less Convex's CurveVoterProxy 0x989AEb4d175e16225E39E87d0D97A3360524AD80.",
+      "scenario_description": "Direct veCRV capital divided by annualized Max cashflow. Protocol fees are allocated each day by direct veCRV voting supply divided by total veCRV voting supply, then combined with direct-holder claimed bribes over the selected window.",
+      "base": 44451068.451,
+      "capital_label": "Max capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 5.77,
+          "flow": 147704.0,
+          "flow_label": "Max fees and claimed bribes · 7d",
+          "annualized": 7701708.571428572,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 7.05,
+          "flow": 518054.0,
+          "flow_label": "Max fees and claimed bribes · 30d",
+          "annualized": 6302990.333333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 5.51,
+          "flow": 1989114.0,
+          "flow_label": "Max fees and claimed bribes · 90d",
+          "annualized": 8066962.333333333,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 5.95,
+          "flow": 3683784.0,
+          "flow_label": "Max fees and claimed bribes · 180d",
+          "annualized": 7469895.333333333,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 4.69,
+          "flow": 9477823.0,
+          "flow_label": "Max fees and claimed bribes · 365d",
+          "annualized": 9477823.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 4.69,
+          "flow": 9477823.0,
+          "flow_label": "Max fees and claimed bribes · annualized",
+          "annualized": 9477823.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:57.291444Z",
+      "rank": 9
+    },
+    {
+      "slug": "pump",
+      "symbol": "PUMP",
+      "name": "Pump.fun",
+      "category": "core",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/pump",
+      "price": 0.0024256240057574435,
+      "metric_count": 44,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of protocol-funded PUMP purchases, valued at each observation day’s token price rather than historical spending. Buybacks provide no direct holder payment or guaranteed price increase.",
+      "base": 1879803210.3513,
+      "capital_label": "PUMP all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 11.66,
+          "flow": 3143316.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 163901477.14285713,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 10.45,
+          "flow": 15036965.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 182949740.83333334,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 7.09,
+          "flow": 66534585.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 269834705.8333333,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 7.62,
+          "flow": 123774817.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 250987823.3611111,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 6.15,
+          "flow": 310819659.0,
+          "flow_label": "Buyback value · all · 365d",
+          "annualized": 310819659.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 6.15,
+          "flow": 310819659.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 310819659.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:05:58.450458Z",
+      "rank": 10
+    },
+    {
+      "slug": "pendle",
+      "symbol": "PENDLE",
+      "name": "Pendle",
+      "category": "core",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/pendle",
+      "price": 0.9589945825251377,
+      "metric_count": 95,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Remaining lock-duration-weighted legacy voting power. Transitional comparison base for the frozen legacy population, published separately from current sPENDLE.",
+      "scenario_description": "Legacy vePENDLE capital comparison, separate from current sPENDLE. The combined fee-and-reward cashflow is counted once; upstream buybacks are not an additional holder-income leg.",
+      "base": 29417017.098,
+      "capital_label": "PENDLE ve capital",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Fees and external rewards · ve · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 11.82,
+          "flow": 204492.0,
+          "flow_label": "Fees and external rewards · ve · 30d",
+          "annualized": 2487986.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 8.72,
+          "flow": 832071.0,
+          "flow_label": "Fees and external rewards · ve · 90d",
+          "annualized": 3374510.1666666665,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 5.77,
+          "flow": 2512187.0,
+          "flow_label": "Fees and external rewards · ve · 180d",
+          "annualized": 5094156.972222222,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 3.17,
+          "flow": 9268653.0,
+          "flow_label": "Fees and external rewards · ve · 365d",
+          "annualized": 9268653.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 3.17,
+          "flow": 9268653.0,
+          "flow_label": "Fees and external rewards · ve · annualized",
+          "annualized": 9268653.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:00.372544Z",
+      "rank": 11
+    },
+    {
+      "slug": "sdt",
+      "symbol": "SDT",
+      "name": "Stake DAO",
+      "category": "frontier",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/sdt",
+      "price": 0.0682010843176763,
+      "metric_count": 58,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Stake SDT for nontransferable vlSDT. vlSDT includes historical veSDT data. veSDT was exchanged for vlSDT at a 1:1 ratio. Distributions use balances at weekly epoch boundaries. An unstake request removes voting power and starts the eight-week exit queue; early exit incurs a declining penalty.",
+      "scenario_description": "Max values veSDT voting power before April 30, 2026 and vlSDT supply from that date. Rewards include legacy sdFRAX and USDC, plus vlSDT USDC and redistributed SDT exit penalties.",
+      "base": 2888552.1281,
+      "capital_label": "Max capital base",
+      "windows": {
+        "7d": {
+          "p_fcf": 15.1,
+          "flow": 3671.0,
+          "flow_label": "Reward value · locked · 7d",
+          "annualized": 191416.42857142858,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 13.03,
+          "flow": 18230.0,
+          "flow_label": "Reward value · locked · 30d",
+          "annualized": 221798.33333333334,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 8.07,
+          "flow": 88302.0,
+          "flow_label": "Reward value · locked · 90d",
+          "annualized": 358113.6666666667,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 7.13,
+          "flow": 199814.0,
+          "flow_label": "Reward value · locked · 180d",
+          "annualized": 405178.3888888889,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 6.1,
+          "flow": 474017.0,
+          "flow_label": "Reward value · locked · 365d",
+          "annualized": 474017.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 6.1,
+          "flow": 474017.0,
+          "flow_label": "Reward value · locked · annualized",
+          "annualized": 474017.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:01.041901Z",
+      "rank": 12
+    },
+    {
+      "slug": "up",
+      "symbol": "UP",
+      "name": "up.",
+      "category": "extended",
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/up",
+      "price": 0.11055914900687647,
+      "metric_count": 54,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Actual fee/incentive entitlement uses each pool reward ledger and completed epochs. The aggregate voting-power series is not an individual claim denominator or an active-voter-only population. Managed attachment delegates voting; vault settlement and exit conditions remain separate.",
+      "scenario_description": "Compares veUP voting-power capital at liquid UP prices with gross fee and incentive funding, including protocol and managed custody. The veUP series excludes permanently locked veNFT #1 from its retirement day while its UP principal remains locked. Eligible positions and recorded pool votes determine claims; funding is not net holder income.",
+      "base": 25322661.6464,
+      "capital_label": "Capital basis at the liquid UP price",
+      "windows": {
+        "7d": {
+          "p_fcf": 19.77,
+          "flow": 24569.0,
+          "flow_label": "Funded fees and incentives · 7d",
+          "annualized": 1281097.857142857,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 18.51,
+          "flow": 112438.0,
+          "flow_label": "Funded fees and incentives · 30d",
+          "annualized": 1367995.6666666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 3.99,
+          "flow": 1563404.0,
+          "flow_label": "Funded fees and incentives · 90d",
+          "annualized": 6340471.777777778,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 3.08,
+          "flow": 8210029.0,
+          "flow_label": "Funded fees and incentives · annualized",
+          "annualized": 8210029.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:01.490571Z",
+      "rank": 13
+    },
+    {
+      "slug": "sky",
+      "symbol": "SKY",
+      "name": "SKY",
+      "category": "core",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/sky",
+      "price": 0.042961062237149336,
+      "metric_count": 44,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Max covers staking in the SKY-reward farm. Other staking farms are currently excluded. Transfers to those farms reduce the supply shown here without necessarily reducing total SKY staked. SKY held in the reward contracts selected for the valuation. The valuation uses SKY in the USDS-reward farm before 3 November 2025, both reward farms on that date, and the SKY-reward farm thereafter. Max rewards follow the same historical selection; Aggregate funding amounts are a separate timing basis.",
+      "scenario_description": "Staked SKY in the selected farm at daily prices divided by annualized distributed rewards; current coverage is the SKY-reward farm. SKY at distribution-day prices, USDS nominal. Emissions are not operating income; Max and Aggregate must not be added.",
+      "base": 361363874.435,
+      "capital_label": "SKY farm staked capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 19.58,
+          "flow": 353531.0,
+          "flow_label": "Distributed reward value · staked · 7d",
+          "annualized": 18434116.42857143,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 18.75,
+          "flow": 1582810.0,
+          "flow_label": "Distributed reward value · staked · 30d",
+          "annualized": 19257521.666666668,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 12.0,
+          "flow": 7417979.0,
+          "flow_label": "Distributed reward value · staked · 90d",
+          "annualized": 30084025.944444444,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 8.75,
+          "flow": 20352929.0,
+          "flow_label": "Distributed reward value · staked · 180d",
+          "annualized": 41271217.13888889,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 4.89,
+          "flow": 73812843.0,
+          "flow_label": "Distributed reward value · staked · 365d",
+          "annualized": 73812843.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 4.89,
+          "flow": 73812843.0,
+          "flow_label": "Distributed reward value · staked · annualized",
+          "annualized": 73812843.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:02.007081Z",
+      "rank": 14
+    },
+    {
+      "slug": "geod",
+      "symbol": "GEOD",
+      "name": "GEODNET",
+      "category": "core",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/geod",
+      "price": 0.18892966245970574,
+      "metric_count": 52,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding GEOD provides indirect burn exposure through the revenue-linked purchase-and-burn; no staking, mining or claim is required.",
+      "scenario_description": "Compares total GEOD supply at the daily price with the market value of GEOD burned in the window. The three scenarios currently share operands.",
+      "base": 172721813.781,
+      "capital_label": "Total-supply capitalization",
+      "windows": {
+        "7d": {
+          "p_fcf": 23.04,
+          "flow": 144104.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 7513994.285714285,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 19.95,
+          "flow": 713339.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 8678957.833333334,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 19.38,
+          "flow": 2203268.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 8935475.777777778,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 19.64,
+          "flow": 4347242.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 8815240.722222222,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 21.3,
+          "flow": 8129225.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 8129225.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 21.3,
+          "flow": 8129225.0,
+          "flow_label": "Burnt GEOD value",
+          "annualized": 8129225.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:02.487733Z",
+      "rank": 15
+    },
+    {
+      "slug": "pons",
+      "symbol": "PONS",
+      "name": "Pons",
+      "category": "extended",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/pons",
+      "price": 0.1515226780042696,
+      "metric_count": 41,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token; no stake, lock, vote or claim is required for indirect buyback exposure.",
+      "scenario_description": "Remaining-supply capitalization divided by annualized token-removal value, marked at daily token prices rather than historical spending. All three scenario formulas currently coincide. No direct holder payment.",
+      "base": 91643763.475,
+      "capital_label": "PONS all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 29.55,
+          "flow": 59483.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 3101613.5714285714,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 20.91,
+          "flow": 360281.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 4383418.833333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 2.3,
+          "flow": 9828232.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 39858940.88888889,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 1.48,
+          "flow": 62119936.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 62119936.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:02.891945Z",
+      "rank": 16
+    },
+    {
+      "slug": "rail",
+      "symbol": "RAIL",
+      "name": "Railgun",
+      "category": "extended",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/rail",
+      "price": 0.9596320837263733,
+      "metric_count": 52,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Active stakers, or holders with delegated snapshot voting power, receive the 14-day WETH, DAI and RAIL reward epochs pro rata; unlocking removes reward power at once and a claim is required. These metrics quantify funding of the reward pool, not claimed payouts.",
+      "scenario_description": "Compares active staked RAIL at the daily price with the annualized WETH+DAI window funding into the reward distributor. RAIL self-token portion excluded.",
+      "base": 38123651.5128,
+      "capital_label": "Active-stake RAIL capital basis",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Treasury reward funding · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 21.41,
+          "flow": 146363.0,
+          "flow_label": "Treasury reward funding · 30d",
+          "annualized": 1780749.8333333333,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 16.48,
+          "flow": 570418.0,
+          "flow_label": "Treasury reward funding · 90d",
+          "annualized": 2313361.888888889,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 17.09,
+          "flow": 1100320.0,
+          "flow_label": "Treasury reward funding · 180d",
+          "annualized": 2231204.4444444445,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 21.68,
+          "flow": 1758803.0,
+          "flow_label": "Treasury reward funding · 365d",
+          "annualized": 1758803.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 21.68,
+          "flow": 1758803.0,
+          "flow_label": "Treasury reward funding · annualized",
+          "annualized": 1758803.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:03.265746Z",
+      "rank": 17
+    },
+    {
+      "slug": "lit",
+      "symbol": "LIT",
+      "name": "Lighter",
+      "category": "extended",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/lit",
+      "price": 2.1075054048512656,
+      "metric_count": 45,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token; no stake, lock, vote or claim is required for indirect buyback exposure.",
+      "scenario_description": "Remaining-supply capitalization divided by annualized buyback spending, with purchases valued at the daily token price when spending is missing or zero. All three scenario formulas currently coincide. No direct holder payment.",
+      "base": 1895183101.328,
+      "capital_label": "LIT all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 16.36,
+          "flow": 2221160.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 115817628.57142857,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 24.73,
+          "flow": 6299404.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 76642748.66666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 34.8,
+          "flow": 13429577.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 54464395.61111111,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 45.76,
+          "flow": 20423879.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 41415087.972222224,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 43.67,
+          "flow": 43396995.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 43396995.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:04.005244Z",
+      "rank": 18
+    },
+    {
+      "slug": "cake",
+      "symbol": "CAKE",
+      "name": "PancakeSwap",
+      "category": "core",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/cake",
+      "price": 1.4083575793135872,
+      "metric_count": 44,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "Effective-supply comparison of CAKE supply reduction. Funding sources are not separated: burns are not direct holder payments or an operating-income breakdown. Partner rewards and lottery redistribution are separate.",
+      "base": 446625358.3545,
+      "capital_label": "CAKE effective-supply capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 31.82,
+          "flow": 269204.0,
+          "flow_label": "Supply-reduction value · all · 7d",
+          "annualized": 14037065.714285715,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 29.06,
+          "flow": 1263311.0,
+          "flow_label": "Supply-reduction value · all · 30d",
+          "annualized": 15370283.833333334,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 13.6,
+          "flow": 8098290.0,
+          "flow_label": "Supply-reduction value · all · 90d",
+          "annualized": 32843065.0,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 14.22,
+          "flow": 15493650.0,
+          "flow_label": "Supply-reduction value · all · 180d",
+          "annualized": 31417679.166666668,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 11.99,
+          "flow": 37258390.0,
+          "flow_label": "Supply-reduction value · all · 365d",
+          "annualized": 37258390.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 11.99,
+          "flow": 37258390.0,
+          "flow_label": "Supply-reduction value · all · annualized",
+          "annualized": 37258390.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:04.835537Z",
+      "rank": 19
+    },
+    {
+      "slug": "uni",
+      "symbol": "UNI",
+      "name": "Uniswap",
+      "category": "extended",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/uni",
+      "price": 3.921813836545554,
+      "metric_count": 43,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of UNI destroyed to release collected protocol fees. Remaining holders gain indirect supply exposure, not pro-rata fee payments; this mechanism appears under the buyback comparison.",
+      "base": 3359869045.9905,
+      "capital_label": "UNI all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 38.47,
+          "flow": 1675009.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 87339755.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 37.32,
+          "flow": 7400080.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 90034306.66666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 28.58,
+          "flow": 28983980.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 117546141.1111111,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 31.62,
+          "flow": 52400788.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 106257153.44444445,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 44.37,
+          "flow": 75731468.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 75731468.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:05.336202Z",
+      "rank": 20
+    },
+    {
+      "slug": "drv",
+      "symbol": "DRV",
+      "name": "Derive",
+      "category": "extended",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/drv",
+      "price": 0.2953478946533339,
+      "metric_count": 49,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "DRV deposited into the stDRV wrapper. stDRV has a withdrawal restriction. The Max comparison uses stDRV supply; cashflow availability follows each reported observation.",
+      "scenario_description": "Revenue-funded DRV treasury purchases give holders indirect buyback exposure, not a cash distribution or guaranteed price gain. stDRV rewards and commercial benefits are separate; a staking rate alone establishes neither payout amount nor funding. Cashflow availability follows each reported observation.",
+      "base": 62906949.9812,
+      "capital_label": "DRV staked capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 39.05,
+          "flow": 30899.0,
+          "flow_label": "Reported staked DRV cashflow · 7d",
+          "annualized": 1611162.142857143,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 39.17,
+          "flow": 131998.0,
+          "flow_label": "Reported staked DRV cashflow · 30d",
+          "annualized": 1605975.6666666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 30.52,
+          "flow": 508264.0,
+          "flow_label": "Reported staked DRV cashflow · 90d",
+          "annualized": 2061292.888888889,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 46.92,
+          "flow": 661232.0,
+          "flow_label": "Reported staked DRV cashflow · 180d",
+          "annualized": 1340831.5555555555,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 60.5,
+          "flow": 1039785.0,
+          "flow_label": "Reported staked DRV cashflow · 365d",
+          "annualized": 1039785.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 60.5,
+          "flow": 1039785.0,
+          "flow_label": "Reported staked DRV cashflow · annualized",
+          "annualized": 1039785.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:05.814529Z",
+      "rank": 21
+    },
+    {
+      "slug": "hype",
+      "symbol": "HYPE",
+      "name": "Hyperliquid",
+      "category": "core",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/hype",
+      "price": 61.02719575547934,
+      "metric_count": 101,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of Assistance Fund accumulation and token burns. Neither is a direct HYPE holder payment, HLP distribution or staking reward.",
+      "base": 56726556657.3846,
+      "capital_label": "HYPE all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 72.28,
+          "flow": 15050698.0,
+          "flow_label": "Buyback and burn value · all · 7d",
+          "annualized": 784786395.7142857,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 46.63,
+          "flow": 99986635.0,
+          "flow_label": "Buyback and burn value · all · 30d",
+          "annualized": 1216504059.1666667,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 53.72,
+          "flow": 260381044.0,
+          "flow_label": "Buyback and burn value · all · 90d",
+          "annualized": 1055989789.5555556,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 67.52,
+          "flow": 414342412.0,
+          "flow_label": "Buyback and burn value · all · 180d",
+          "annualized": 840194335.4444444,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 78.91,
+          "flow": 718921981.0,
+          "flow_label": "Buyback and burn value · all · 365d",
+          "annualized": 718921981.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 78.91,
+          "flow": 718921981.0,
+          "flow_label": "Buyback and burn value · all · annualized",
+          "annualized": 718921981.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:06.376948Z",
+      "rank": 22
+    },
+    {
+      "slug": "ethfi",
+      "symbol": "ETHFI",
+      "name": "Ether.fi",
+      "category": "extended",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/ethfi",
+      "price": 0.35767772420210225,
+      "metric_count": 43,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Native sETHFI staking participation and accrual are documented. This cross-chain queried-vault proxy does not measure exact native share supply, dated funding provenance or realized holder income.",
+      "scenario_description": "Compares the queried-vault ETHFI balance at the daily price with selected reward receipts. The vault-receipt series measures a proxy distinct from native sETHFI accrual and does not quantify net or claimed rewards.",
+      "base": 45551530.1975,
+      "capital_label": "Vault ETHFI capital basis",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Vault reward receipts · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 80.41,
+          "flow": 46560.0,
+          "flow_label": "Vault reward receipts · 30d",
+          "annualized": 566480.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 44.22,
+          "flow": 254003.0,
+          "flow_label": "Vault reward receipts · 90d",
+          "annualized": 1030123.2777777778,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 27.87,
+          "flow": 806024.0,
+          "flow_label": "Vault reward receipts · 180d",
+          "annualized": 1634437.5555555555,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 14.77,
+          "flow": 3084596.0,
+          "flow_label": "Vault reward receipts · 365d",
+          "annualized": 3084596.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 14.77,
+          "flow": 3084596.0,
+          "flow_label": "Vault reward receipts · annualized",
+          "annualized": 3084596.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:08.323255Z",
+      "rank": 23
+    },
+    {
+      "slug": "link",
+      "symbol": "LINK",
+      "name": "Chainlink",
+      "category": "frontier",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/link",
+      "price": 7.201845557264593,
+      "metric_count": 43,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding LINK provides indirect purchase exposure; no staking or locking is required. It confers no dividend or Reserve redemption claim.",
+      "scenario_description": "Fixed total supply and observed purchase value. The three scenarios currently share operands.",
+      "base": 7210000000.0,
+      "capital_label": "Total-supply capitalization",
+      "windows": {
+        "7d": {
+          "p_fcf": 144.92,
+          "flow": 954610.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 49776092.85714286,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 153.02,
+          "flow": 3874585.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 47140784.166666664,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": 141.95,
+          "flow": 12530797.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 50819343.38888889,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": 138.17,
+          "flow": 25747756.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 52210727.44444445,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 136.84,
+          "flow": 52717259.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 52717259.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 136.84,
+          "flow": 52717259.0,
+          "flow_label": "Observed purchase value",
+          "annualized": 52717259.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:08.980931Z",
+      "rank": 24
+    },
+    {
+      "slug": "bron",
+      "symbol": "BRON",
+      "name": "Bron",
+      "category": "frontier",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/bron",
+      "price": null,
+      "metric_count": 56,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Whole BRON supply experiences indirect supply reduction. No holder payout follows.",
+      "scenario_description": "The three scenarios use equal reconstructed supply and all BRON burned on Ethereum and Optimism, valued at the Intents trade price.",
+      "base": 632858544.3762,
+      "capital_label": "BRON supply at Intents trade price",
+      "windows": {
+        "7d": {
+          "p_fcf": 794.9,
+          "flow": 15276.0,
+          "flow_label": "BRON burn value",
+          "annualized": 796534.2857142857,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": 828.03,
+          "flow": 62850.0,
+          "flow_label": "BRON burn value",
+          "annualized": 764675.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 1021.18,
+          "flow": 620040.0,
+          "flow_label": "BRON burn value",
+          "annualized": 620040.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:09.398437Z",
+      "rank": 25
+    },
+    {
+      "slug": "aave",
+      "symbol": "AAVE",
+      "name": "Aave",
+      "category": "frontier",
+      "tokenomics": "hybrid",
+      "url": "https://app.valueverse.ai/token/aave",
+      "price": 89.97389964620051,
+      "metric_count": 48,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of governance-funded AAVE purchases. Treasury buybacks neither distribute cash to holders nor establish irreversible burns or continued programme activity.",
+      "base": 1412108800.0,
+      "capital_label": "AAVE all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 98.24,
+          "flow": 14373350.0,
+          "flow_label": "Buyback value · all · 365d",
+          "annualized": 14373350.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 98.24,
+          "flow": 14373350.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 14373350.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:09.929587Z",
+      "rank": null
+    },
+    {
+      "slug": "chip",
+      "symbol": "CHIP",
+      "name": "USD.AI",
+      "category": "frontier",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/chip",
+      "price": 0.019106201519893173,
+      "metric_count": 46,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding CHIP.",
+      "scenario_description": "Compares CHIP total supply value with CHIP buyback value.",
+      "base": 192000000.0,
+      "capital_label": "CHIP all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "365d": {
+          "p_fcf": null,
+          "flow": null,
+          "flow_label": null,
+          "annualized": null,
+          "date": null
+        },
+        "annualized": {
+          "p_fcf": 25.24,
+          "flow": 7604167.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 7604167.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:10.436604Z",
+      "rank": null
+    },
+    {
+      "slug": "clanker",
+      "symbol": "CLANKER",
+      "name": "Clanker",
+      "category": "frontier",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/clanker",
+      "price": 7.829115911927793,
+      "metric_count": 43,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Holding the token. The full token supply is the broadest valuation base. Holding alone does not establish a cash distribution claim.",
+      "scenario_description": "All-supply comparison of historical CLANKER purchases. The committed buyback programme has ended; the authored assessment identifies no active holder mechanism or current payment entitlement.",
+      "base": 7792574.577,
+      "capital_label": "CLANKER all capital",
+      "windows": {
+        "7d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 7d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "30d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 30d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "90d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 90d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "180d": {
+          "p_fcf": null,
+          "flow": 0.0,
+          "flow_label": "Buyback value · all · 180d",
+          "annualized": 0.0,
+          "date": "2026-12-12"
+        },
+        "365d": {
+          "p_fcf": 1.94,
+          "flow": 4007886.0,
+          "flow_label": "Buyback value · all · 365d",
+          "annualized": 4007886.0,
+          "date": "2026-12-12"
+        },
+        "annualized": {
+          "p_fcf": 1.94,
+          "flow": 4007886.0,
+          "flow_label": "Buyback value · all · annualized",
+          "annualized": 4007886.0,
+          "date": "2026-12-12"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:11.190174Z",
+      "rank": null
+    },
+    {
+      "slug": "velo",
+      "symbol": "VELO",
+      "name": "Velodrome Finance",
+      "category": null,
+      "tokenomics": "ve",
+      "url": "https://app.valueverse.ai/token/velo",
+      "price": 0.014826954813620504,
+      "metric_count": 69,
+      "scenario_id": "max",
+      "scenario_label": "Max",
+      "scenario_note": "Locked positions weighted by remaining lock duration. This is the source-published valuation base. Fees and incentives require an active vote, but the source does not publish a separate capital base containing only that epoch's voters.",
+      "scenario_description": "Compares veVELO capital with pool fees and voting incentives. Locking and gauge voting are required. VELO rebase emissions are excluded.",
+      "base": 46418856.1697,
+      "capital_label": "VELO ve capital",
+      "windows": {
+        "7d": {
+          "p_fcf": 12.79,
+          "flow": 69599.0,
+          "flow_label": "Fees and voting incentives · ve · 7d",
+          "annualized": 3629090.714285714,
+          "date": "2026-10-21"
+        },
+        "30d": {
+          "p_fcf": 10.68,
+          "flow": 357233.0,
+          "flow_label": "Fees and voting incentives · ve · 30d",
+          "annualized": 4346334.833333333,
+          "date": "2026-10-21"
+        },
+        "90d": {
+          "p_fcf": 13.43,
+          "flow": 852082.0,
+          "flow_label": "Fees and voting incentives · ve · 90d",
+          "annualized": 3455665.888888889,
+          "date": "2026-10-21"
+        },
+        "180d": {
+          "p_fcf": 15.2,
+          "flow": 1505115.0,
+          "flow_label": "Fees and voting incentives · ve · 180d",
+          "annualized": 3052038.75,
+          "date": "2026-10-21"
+        },
+        "365d": {
+          "p_fcf": 13.97,
+          "flow": 3322237.0,
+          "flow_label": "Fees and voting incentives · ve · 365d",
+          "annualized": 3322237.0,
+          "date": "2026-10-21"
+        },
+        "annualized": {
+          "p_fcf": 13.97,
+          "flow": 3322237.0,
+          "flow_label": "Fees and voting incentives · ve · annualized",
+          "annualized": 3322237.0,
+          "date": "2026-10-21"
+        }
+      },
+      "status": "ok",
+      "as_of": "2026-12-13T13:06:11.833091Z",
+      "rank": null
+    },
+    {
+      "slug": "bnkr",
+      "symbol": "BNKR",
+      "name": "BankrCoin",
+      "category": "roadmap",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/bnkr",
+      "price": 0.00016383823505504915,
+      "metric_count": 6,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:12.346506Z",
+      "rank": null
+    },
+    {
+      "slug": "cow",
+      "symbol": "COW",
+      "name": "CoW Protocol",
+      "category": "roadmap",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/cow",
+      "price": 0.08123878269177938,
+      "metric_count": 7,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:12.782206Z",
+      "rank": null
+    },
+    {
+      "slug": "diem",
+      "symbol": "DIEM",
+      "name": "DIEM",
+      "category": "roadmap",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/diem",
+      "price": 1838.824203374306,
+      "metric_count": 8,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:13.189127Z",
+      "rank": null
+    },
+    {
+      "slug": "gno",
+      "symbol": "GNO",
+      "name": "Gnosis",
+      "category": "roadmap",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/gno",
+      "price": 72.53683534781078,
+      "metric_count": 13,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:13.718086Z",
+      "rank": null
+    },
+    {
+      "slug": "syrup",
+      "symbol": "SYRUP",
+      "name": "Maple Finance",
+      "category": "roadmap",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/syrup",
+      "price": 0.0692326929444682,
+      "metric_count": 10,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:14.163622Z",
+      "rank": null
+    },
+    {
+      "slug": "vvv",
+      "symbol": "VVV",
+      "name": "Venice Token",
+      "category": "roadmap",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/vvv",
+      "price": 22.90524879811542,
+      "metric_count": 17,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:14.620333Z",
+      "rank": null
+    },
+    {
+      "slug": "wallet",
+      "symbol": "WALLET",
+      "name": "Ambire Wallet",
+      "category": "roadmap",
+      "tokenomics": "buyback",
+      "url": "https://app.valueverse.ai/token/wallet",
+      "price": 0.007947992640913046,
+      "metric_count": 11,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:15.076170Z",
+      "rank": null
+    },
+    {
+      "slug": "well",
+      "symbol": "WELL",
+      "name": "Moonwell",
+      "category": "roadmap",
+      "tokenomics": "staking",
+      "url": "https://app.valueverse.ai/token/well",
+      "price": 0.0012843480390010975,
+      "metric_count": 8,
+      "scenario_id": null,
+      "scenario_label": null,
+      "scenario_note": null,
+      "scenario_description": null,
+      "base": null,
+      "capital_label": null,
+      "windows": {},
+      "status": "roadmap",
+      "as_of": "2026-12-13T13:06:15.411855Z",
+      "rank": null
+    }
+  ],
+  "errors": []
+}
