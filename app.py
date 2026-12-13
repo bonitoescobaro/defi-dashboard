@@ -28,7 +28,6 @@ from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.metrics import (
     allocations,
-    carry_report,
     dust,
     health_factor_report,
 )
@@ -218,23 +217,17 @@ with st.sidebar:
         "Liquidation threshold", min_value=0.50, max_value=0.95,
         value=float(AAVE_PARAMS["lt"]), step=0.005, disabled=use_chain and bool(addresses),
     )
-    # Живые ставка займа (пул Aave) и доходность фарма (DeFiLlama).
+    # Живая комиссионная доходность пула фарма (Fables PoolStats).
     rates_now = cached_rates(tuple(addresses))
-    fields = rate_fields(rates_now.get("borrow"), rates_now.get("farm"))
+    fields = rate_fields(rates_now.get("farm"))
     if rates_now.get("farm_reason"):
         st.caption(f"Фарм: {rates_now['farm_reason']} ({rates_now.get('pair_source', '')}).")
-
-    borrow_apy = st.number_input(
-        "Ставка займа, % годовых", min_value=0.0, max_value=100.0,
-        value=float(fields["borrow"]["value"]), step=0.1,
-    )
-    rate_caption(fields["borrow"])
 
     farm_apy = st.number_input(
         "Доходность фарма, % годовых", min_value=0.0, max_value=5000.0,
         value=float(fields["farm"]["value"]), step=0.1,
     )
-    rate_caption(fields["farm"], live=fields["farm_live_pct"])
+    rate_caption(fields["farm"])
     st.divider()
     st.caption(
         f"{AAVE_PARAMS['protocol']} · {AAVE_PARAMS['chain']}  \n"
@@ -317,28 +310,16 @@ for err in hl.get("errors", []):
 
 # ------------------------------------------------------------------ лендинг
 hfr = health_factor_report(hf, lt)
-carry = carry_report(farm_apy, borrow_apy)
 
 anchor("nav-lending")
 st.subheader("Позиция в лендинге")
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3 = st.columns(3)
 c1.metric("Health factor", f"{hf:.2f}", f"запас до 1.0: −{hfr['drop_to_liquidation_pct']:.0f}%")
 c2.metric("Долг / залог", f"{hfr['debt_to_collateral_pct']:.0f}%")
 c3.metric("Залог", f"${collateral_usd:,.0f}" if aave_rows else "—", f"долг ${debt_usd:,.0f}" if aave_rows else "нет адреса", delta_color="off")
-c4.metric(
-    "Чистый карри",
-    f"{carry['net_apy']:+.1f} п.п.",
-    "фарм минус займ",
-    delta_color="normal" if carry["positive"] else "inverse",
-)
 st.caption(
-    f"Карри: фарм {carry['farm_apy']:.1f}% ({fields['farm']['label']}, "
-    f"{fields['farm']['detail'] or 'источник не указан'}) − займ {carry['borrow_apy']:.2f}% "
-    f"({fields['borrow']['label']}, {fields['borrow']['detail'] or 'источник не указан'}). "
-    + (f"Метки доходности: {', '.join(fields['farm']['flags'])}. " if fields["farm"]["flags"] else "")
-    + ("Значения полей можно поправить вручную — они остаются редактируемыми."
-       if fields["borrow"]["label"] == "сеть" or fields["farm"]["label"] == "сеть"
-       else "Сеть не ответила: оба числа введены вручную из config.py.")
+    f"Доходность фарма {farm_apy:.1f}% — это комиссии пула Fables, эмиссия в расчёт не идёт. "
+    "Ставка займа и карри из дашборда убраны."
 )
 
 if aave_rows:
@@ -393,16 +374,6 @@ if hf < THRESHOLDS["hf_watch"]:
         "Пора гасить часть долга или докидывать залог."
     )
 
-if not carry["positive"]:
-    st.error("Карри отрицательный: фарм даёт меньше, чем стоит долг. Конструкция тихо теряет деньги.")
-elif carry["net_apy"] < THRESHOLDS["min_net_carry"]:
-    st.warning(
-        f"Чистый карри {carry['net_apy']:.1f} п.п. ниже порога "
-        f"{THRESHOLDS['min_net_carry']:.0f} п.п. — риск не окупается доходностью."
-    )
-else:
-    st.success(f"Карри {carry['net_apy']:.1f} п.п. — конструкция работает в плюс.")
-
 st.subheader("Расстояние до ликвидации")
 l1, l2, l3 = st.columns(3)
 l1.metric("До HF 1.0", f"−{hfr['drop_to_liquidation_pct']:.0f}%")
@@ -448,15 +419,12 @@ if with_debt:
     total_by_hf = sum(cap_up_to(r, target_hf) for r in with_debt)
     total_by_ltv = sum(max(float(r.get("available_usd") or 0), 0.0) for r in with_debt)
     take = min(total_by_hf, total_by_ltv)
-    extra_carry = take * carry["net_apy"] / 100
 
-    d1, d2, d3 = st.columns(3)
+    d1, d2 = st.columns(2)
     d1.metric(f"Можно добрать до HF {target_hf:.2f}", f"${total_by_hf:,.0f}",
               f"из них доступно ${take:,.0f}", delta_color="off")
     d2.metric("Лимит пула по LTV", f"${total_by_ltv:,.0f}",
               "формальный потолок, без учёта HF", delta_color="off")
-    d3.metric("Прибавка к карри", f"${extra_carry:,.0f}/год",
-              f"при карри {carry['net_apy']:+.1f} п.п.", delta_color="off")
 
     st.dataframe(pd.DataFrame(cap_rows), hide_index=True, width="stretch")
 
@@ -464,14 +432,12 @@ if with_debt:
     debt_now = sum(float(r["debt_usd"]) for r in with_debt)
     for level in (1.8, 1.7, 1.6, 1.5, 1.4):
         add = sum(cap_up_to(r, level) for r in with_debt)
-        add_real = min(add, total_by_ltv)
         ladder.append(
             {
                 "Целевой HF": f"{level:.2f}",
                 "Дополнительный долг": f"${add:,.0f}" if add > 0 else "уже ниже",
                 "Долг станет": f"${debt_now + add:,.0f}",
                 "Лимит пула упирается": "да" if add > total_by_ltv else "нет",
-                "Прибавка карри за год": f"${add_real * carry['net_apy'] / 100:,.0f}",
             }
         )
     st.dataframe(pd.DataFrame(ladder), hide_index=True, width="stretch")

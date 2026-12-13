@@ -1,4 +1,4 @@
-"""Расчёты: доли, риск лендинга, карри."""
+"""Расчёты: доли, риск лендинга."""
 
 from __future__ import annotations
 
@@ -39,19 +39,6 @@ def health_factor_report(hf: float, lt: float) -> dict:
         "drop_to_liquidation_pct": drop_to_hf(hf, 1.0),
         "drop_to_15_pct": drop_to_hf(hf, 1.5),
         "drop_to_14_pct": drop_to_hf(hf, 1.4),
-    }
-
-
-def carry_report(farm_apy: float, borrow_apy: float) -> dict:
-    """Чистый карри: доходность фарма минус стоимость займа."""
-    net = farm_apy - borrow_apy
-    return {
-        "farm_apy": farm_apy,
-        "borrow_apy": borrow_apy,
-        "net_apy": net,
-        "positive": net > 0,
-        "gross_yield_on_debt_month": farm_apy / 12,
-        "cost_of_debt_month": borrow_apy / 12,
     }
 
 

@@ -2,7 +2,7 @@
 
 Сейчас только тестовый набор из config.py. Сюда же подключаются реальные источники:
 - CoinMarketCap / CoinGecko API — цены и количества;
-- DeFiLlama Yields API — доходности пулов;
+- Fables PoolStats — доходность пула фарма;
 - Aave v3 subgraph (Arbitrum) — залог, долг и health factor;
 - RPC-вызовы — балансы кошелька.
 """

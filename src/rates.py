@@ -1,24 +1,23 @@
-"""Ставка займа и доходность фарма: числа приходят с сети.
+"""Доходность пула фарма: число приходит с сети.
 
-Зачем модуль: раньше и ставка займа по USDC, и доходность пула фарма были
-вписаны руками в config.py. Первая у Aave переменная и уезжает от ручного
-числа (проверка 13.12.2026: в пуле 4,15% против 5,9% в конфиге), вторая почти
-целиком эмиссионная и гуляет в разы (295% живое против 225% в среднем за 30
-дней). В карри при этом уходит среднее, а не живой выброс.
+Раньше доходность фарма была вписана руками в config.py, и это было неверно
+дважды: 11% из конфига против 295% живого значения пула по данным DeFiLlama,
+причём вся та доходность — эмиссия токена-награды. Считаем только комиссионную
+часть: она обеспечена оборотом пула и не обнуляется решением протокола.
 
 Что откуда:
-- ставка займа: Aave v3 Pool, getReserveData(asset) → currentVariableBorrowRate
-  в ray (1e27). RPC-слой берём из wallet.py — там уже ретраи и список узлов.
-- доходность фарма: DeFiLlama yields (yields.llama.fi/pools); пара токенов
-  берётся из позиций кошелька в Zerion, а не выбирается вручную.
+- Fables PoolStats (``www.fables.fi/api/gw/PoolStats``) — TVL, активный TVL,
+  объёмы, комиссии и ``aprPct`` по каждому пулу. ``aprPct`` — это комиссии за
+  30 дней, приведённые к году и поделённые на весь TVL пула (проверено
+  13.12.2026: пересчёт по истории дал 70,2% против 70,5% в ответе).
+- идентификатор пула — из реестра самого сайта (Uniswap v4 pool id);
+- пара токенов — из позиций кошелька в Zerion, чтобы не угадывать.
 
 Правила, которые нельзя терять:
 - сеть молчит → возвращаем None и НЕ выдумываем число; вызывающий код
-  подставляет ручное значение с явной меткой (см. resolve);
-- в карри идёт среднее за 30 дней (apyMean30d), живое значение показывается
-  рядом и помечается;
-- несколько подходящих пулов или ни одного → это не результат: возвращаем None
-  с причиной в поле reason, чтобы в дашборде была видна причина, а не 0.
+  подставляет ручное значение с явной меткой (см. :func:`resolve`);
+- эмиссия в расчёт не идёт вообще: на экране только комиссии;
+- ставка займа и карри из модуля убраны вместе с блоком карри в дашборде.
 """
 
 from __future__ import annotations
@@ -29,104 +28,66 @@ import urllib.request
 from datetime import datetime, timezone
 
 from .config import RATES
-from .wallet import AAVE_V3_POOL, RPC, _rpc
 
-RAY = 10**27
-SEL_GET_RESERVE_DATA = "0x35ea6a75"  # getReserveData(address)
-# Индексы слов в ответе getReserveData (после bitmap-конфигурации).
-_WORD_LIQUIDITY_RATE = 2
-_WORD_VARIABLE_BORROW_RATE = 4
-_MIN_WORDS = 5
+POOL_STATS_URL = "https://www.fables.fi/api/gw/PoolStats"
+FARM_PROJECT = "fables"
 
-# Адреса заёмных активов, ставку по которым читаем.
-AAVE_ASSETS: dict[tuple[str, str], str] = {
-    ("arbitrum", "USDC"): "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
-    ("base", "USDC"): "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+# Реестр пулов Fables: пара токенов → Uniswap v4 pool id.
+# Взят из бандла сайта (запись slug "eth": база ETH, цитата USDG, комиссия
+# 450 ppm, хук 0x06a889870C8f83640D6816319f72e2aA579b6080).
+FABLES_POOLS: dict[frozenset, str] = {
+    frozenset({"ETH", "USDG"}): "0xbac3aa3b91584a53a579b3c999a56756e954e59247e497bad1d25a4334bde551",
 }
 
-YIELDS_URL = "https://yields.llama.fi/pools"
-
-# Проект в DeFiLlama, чей пул считаем «фармом».
-FARM_PROJECT = "fables"
-# Сеть пула фарма (DeFiLlama пишет человекочитаемое имя).
-FARM_CHAIN = "Robinhood Chain"
+_POOL_LABELS = {
+    "0xbac3aa3b91584a53a579b3c999a56756e954e59247e497bad1d25a4334bde551": "ETH/USDG",
+}
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def ray_to_pct(ray: int | float | None) -> float | None:
-    """Процентная ставка Aave из ray (1e27) в проценты годовых."""
-    if ray is None:
-        return None
-    return float(ray) / RAY * 100
-
-
-def words_from_hex(payload: str) -> list[int]:
-    """Ответ eth_call → список 32-байтных слов."""
-    if not isinstance(payload, str) or not payload.startswith("0x"):
-        raise ValueError("ответ RPC не похож на hex")
-    raw = payload[2:]
-    if len(raw) < _MIN_WORDS * 64:
-        raise ValueError("ответ RPC короче ожидаемой структуры getReserveData")
-    return [int(raw[i : i + 64], 16) for i in range(0, len(raw) - len(raw) % 64, 64)]
-
-
-def read_aave_borrow_apy(
-    asset: str | None = None,
-    chain: str | None = None,
-    *,
-    rpc_call=None,
-) -> dict | None:
-    """Переменная ставка займа из пула Aave v3. None, если сеть не ответила.
-
-    ``rpc_call`` подменяется в тестах: сигнатура ``(urls, method, params) -> str``.
-    """
-    asset = asset or RATES["sources"]["aave_asset"]
-    chain = chain or RATES["sources"]["aave_chain"]
-    token = AAVE_ASSETS.get((chain, asset))
-    if not token:
-        return None
-    pool = AAVE_V3_POOL.get(chain)
-    if not pool:
-        return None
-    call = rpc_call or _rpc
-    data = SEL_GET_RESERVE_DATA + token.lower().replace("0x", "").rjust(64, "0")
+def _as_float(value) -> float | None:
     try:
-        result = call(RPC.get(chain, []), "eth_call", [{"to": pool, "data": data}, "latest"])
-        words = words_from_hex(result)
-    except Exception:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
         return None
-    return {
-        "asset": asset,
-        "chain": chain,
-        "apy_pct": ray_to_pct(words[_WORD_VARIABLE_BORROW_RATE]),
-        "supply_apy_pct": ray_to_pct(words[_WORD_LIQUIDITY_RATE]),
-        "source": f"Aave v3 Pool {pool}: getReserveData({asset})",
-        "read_at": _now(),
-    }
 
 
-def fetch_yields(*, opener=None, timeout: int = 60, tries: int = 3) -> list[dict]:
-    """Список пулов DeFiLlama. Кидает RuntimeError, если не получилось."""
+def fetch_pool_stats(*, opener=None, timeout: int = 45, tries: int = 3) -> dict:
+    """Статистика всех пулов Fables. Кидает RuntimeError, если не получилось."""
     last = "нет попыток"
     for attempt in range(tries):
         try:
             if opener is not None:
-                payload = opener(YIELDS_URL, timeout)
+                payload = opener(POOL_STATS_URL, timeout)
             else:
-                with urllib.request.urlopen(YIELDS_URL, timeout=timeout) as resp:
+                request = urllib.request.Request(
+                    POOL_STATS_URL,
+                    headers={"accept": "application/json", "User-Agent": "Mozilla/5.0"},
+                )
+                with urllib.request.urlopen(request, timeout=timeout) as resp:
                     payload = json.load(resp)
-            return list(payload["data"])
+            pools = payload.get("pools")
+            if not isinstance(pools, dict):
+                raise ValueError("ответ без списка пулов")
+            return pools
         except Exception as exc:  # таймаут, 5xx, битый JSON
             last = f"{type(exc).__name__}: {exc}"[:160]
             if attempt < tries - 1:
                 time.sleep(2 + attempt * 2)
-    raise RuntimeError(f"DeFiLlama недоступен: {last}")
+    raise RuntimeError(f"Fables PoolStats недоступен: {last}")
 
 
-def fables_pairs_from_positions(rows: list[dict]) -> list[tuple[str, str]]:
+def pool_id_for_pair(pair: tuple[str, str] | None) -> str | None:
+    """Идентификатор пула по паре токенов. None, если такой пары нет в реестре."""
+    if not pair or len(pair) < 2:
+        return None
+    return FABLES_POOLS.get(frozenset(str(t).upper() for t in pair if t))
+
+
+def farm_pairs_from_positions(rows: list[dict]) -> list[tuple[str, str]]:
     """Пары токенов фарма по позициям кошелька: депозиты протокола Fables."""
     tokens: list[str] = []
     for row in rows:
@@ -143,98 +104,49 @@ def fables_pairs_from_positions(rows: list[dict]) -> list[tuple[str, str]]:
     return [(unique[0], unique[1])]
 
 
-def _pair_of_symbol(symbol: str) -> frozenset[str]:
-    parts = str(symbol or "").upper().replace("/", "-").split("-")
-    return frozenset(p.strip() for p in parts if p.strip())
-
-
-def match_fables_pool(
-    pools: list[dict], pair: tuple[str, str], chain: str = FARM_CHAIN
-) -> dict | None:
-    """Пул фарма по паре токенов и сети. None, если не нашёлся или их несколько."""
-    want = frozenset(t.upper() for t in pair)
-    if len(want) < 2:
-        return None
-    hits = [
-        p
-        for p in pools
-        if str(p.get("project", "")).lower() == FARM_PROJECT
-        and str(p.get("chain", "")).lower() == chain.lower()
-        and _pair_of_symbol(p.get("symbol", "")) == want
-    ]
-    if len(hits) != 1:  # ноль — нет пула, больше одного — неоднозначность
-        return None
-    return hits[0]
-
-
-def read_fables_farm_apy(
-    pairs: list[tuple[str, str]] | None = None,
+def read_fables_fee_apy(
+    pair: tuple[str, str] | None,
     *,
-    pools: list[dict] | None = None,
-    chain: str = FARM_CHAIN,
+    stats: dict | None = None,
 ) -> dict | None:
-    """Доходность пула фарма: среднее за 30 дней для расчёта + живое рядом."""
-    data = pools if pools is not None else fetch_yields()
-    chosen: dict | None = None
-    for pair in pairs or []:
-        found = match_fables_pool(data, pair, chain)
-        if found is not None:
-            chosen = found
-            break
-    if chosen is None:
+    """Комиссионная доходность пула Fables. None, если пула или ответа нет.
+
+    ``stats`` подменяется в тестах: словарь «pool id → запись PoolStats».
+    """
+    pool_id = pool_id_for_pair(pair)
+    if pool_id is None:
         return None
-    base = chosen.get("apyBase")
-    reward = chosen.get("apyReward")
+    pools = stats if stats is not None else fetch_pool_stats()
+    entry = pools.get(pool_id)
+    if not isinstance(entry, dict):
+        return None
+    fee_apy = _as_float(entry.get("aprPct"))
+    if fee_apy is None:
+        return None
+    tvl = _as_float(entry.get("tvlUsd"))
+    active = _as_float(entry.get("activeTvlUsd"))
+    active_share = (active / tvl * 100) if (tvl and active and tvl > 0) else None
+    label = _POOL_LABELS.get(pool_id, "/".join(pair) if pair else pool_id[:10])
     return {
-        "pool_id": chosen.get("pool"),
-        "symbol": chosen.get("symbol"),
-        "chain": chosen.get("chain"),
-        "apy_live_pct": _as_float(chosen.get("apy")),
-        "apy_mean30d_pct": _as_float(chosen.get("apyMean30d")),
-        "apy_base_pct": _as_float(base),
-        "apy_reward_pct": _as_float(reward),
-        # весь доход — эмиссия токена-награды, в базовой части ничего нет
-        "emission_only": base in (None, 0) and bool(reward),
-        "outlier": bool(chosen.get("outlier")),
-        "tvl_usd": _as_float(chosen.get("tvlUsd")),
-        "source": f"DeFiLlama yields: {chosen.get('project')} {chosen.get('symbol')} ({chosen.get('chain')})",
+        "pool_id": pool_id,
+        "symbol": label,
+        "fee_apy_pct": fee_apy,
+        "tvl_usd": tvl,
+        "active_tvl_usd": active,
+        "active_share_pct": active_share,
+        "volume_usd": _as_float(entry.get("volumeUsd")),
+        "volume30d_usd": _as_float(entry.get("volume30dUsd")),
+        "fees_usd": _as_float(entry.get("feesUsd")),
+        "source": f"Fables PoolStats: {label} ({pool_id[:10]}…)",
         "read_at": _now(),
     }
-
-
-def _as_float(value) -> float | None:
-    try:
-        return float(value) if value is not None else None
-    except (TypeError, ValueError):
-        return None
-
-
-def carry_value(farm: dict | None) -> float | None:
-    """Число, которое идёт в расчёт карри: среднее за 30 дней, а не живое."""
-    if not farm:
-        return None
-    return farm.get("apy_mean30d_pct")
-
-
-def flags_of(farm: dict | None) -> list[str]:
-    """Метки качества доходности для подписи в интерфейсе."""
-    if not farm:
-        return []
-    marks: list[str] = []
-    if farm.get("emission_only"):
-        marks.append("эмиссия")
-    if farm.get("outlier"):
-        marks.append("выброс")
-    return marks
 
 
 def resolve(
     live: dict | None,
     manual_value: float,
     *,
-    value_key: str = "apy_pct",
     manual_label: str = "вручную из config.py",
-    extra_flags: list[str] | None = None,
 ) -> dict:
     """Что показывать в поле: живое число с источником или ручное с меткой.
 
@@ -242,21 +154,25 @@ def resolve(
     read_at, flags. Сеть молчит → value = manual_value и явная метка, пустых
     полей не остаётся.
     """
-    value = live.get(value_key) if live else None
+    value = live.get("fee_apy_pct") if live else None
     if value is None:
         return {
             "value": float(manual_value),
             "label": "вручную",
             "detail": manual_label,
             "read_at": None,
-            "flags": list(extra_flags or []) + ["источник не ответил"],
+            "flags": ["источник не ответил"],
         }
+    flags: list[str] = []
+    share = live.get("active_share_pct")
+    if share is not None:
+        flags.append(f"в диапазоне {share:.0f}% TVL")
     return {
         "value": float(value),
         "label": "сеть",
         "detail": live.get("source", ""),
         "read_at": live.get("read_at"),
-        "flags": list(extra_flags or []),
+        "flags": flags,
     }
 
 
@@ -274,15 +190,12 @@ def age_hours(read_at: str | None) -> float | None:
 
 
 def snapshot(addresses: list[str] | None = None) -> dict:
-    """Оба числа одной пачкой: ставка займа и доходность фарма.
+    """Доходность фарма с сети.
 
-    Любая из частей может прийти None — это нормальный фолбэк, а не ошибка.
     Пару токенов сначала ищем у кошелька, и только если её там нет — берём
-    запасную из config.py, помечая это отдельно.
+    запасную из config.py, помечая это отдельно. Любой сбой — это None и
+    причина в farm_reason, а не выдуманное число.
     """
-    borrow = read_aave_borrow_apy(
-        asset=RATES["sources"]["aave_asset"], chain=RATES["sources"]["aave_chain"]
-    )
     farm: dict | None = None
     reason = ""
     pairs: list[tuple[str, str]] = []
@@ -297,20 +210,19 @@ def snapshot(addresses: list[str] | None = None) -> dict:
                     rows.extend(_position_rows(address))
                 except Exception:
                     continue
-            pairs = fables_pairs_from_positions(rows)
+            pairs = farm_pairs_from_positions(rows)
             if pairs:
                 pair_source = "пара из позиций кошелька"
         if not pairs:
             fallback = tuple(RATES["fallback_pair"])
             pairs = [(str(fallback[0]), str(fallback[1]))]
             pair_source = "запасная пара из config.py"
-        farm = read_fables_farm_apy(pairs, chain=RATES["sources"]["farm_chain"])
+        farm = read_fables_fee_apy(pairs[0])
         if farm is None:
             reason = f"пул фарма по паре {pairs[0][0]}/{pairs[0][1]} не сопоставился"
     except Exception as exc:
         reason = f"{type(exc).__name__}: {exc}"[:160]
     return {
-        "borrow": borrow,
         "farm": farm,
         "pairs": pairs,
         "pair_source": pair_source,
@@ -318,25 +230,9 @@ def snapshot(addresses: list[str] | None = None) -> dict:
     }
 
 
-def rate_fields(borrow_live: dict | None = None, farm_live: dict | None = None,
-                manual: dict | None = None) -> dict:
-    """Поля для интерфейса: значение, метка, источник, время, метки качества.
-
-    ``borrow`` идёт в карри как есть, ``farm`` — среднее за 30 дней; живое
-    значение фарма возвращается отдельно (``farm_live_pct``), чтобы показать
-    его рядом, но не считать по нему.
-    """
+def rate_fields(farm_live: dict | None = None, manual: dict | None = None) -> dict:
+    """Поля для интерфейса: значение, метка, источник, время, метки качества."""
     manual = manual or RATES["manual"]
-    farm = resolve(
-        farm_live,
-        float(manual["farm_apy"]),
-        value_key="apy_mean30d_pct",
-        manual_label="вручную из config.py",
-        extra_flags=flags_of(farm_live),
-    )
     return {
-        "borrow": resolve(borrow_live, float(manual["borrow_apy"])),
-        "farm": farm,
-        "farm_live_pct": (farm_live or {}).get("apy_live_pct"),
-        "farm_outlier": bool((farm_live or {}).get("outlier")),
+        "farm": resolve(farm_live, float(manual["farm_apy"])),
     }
