@@ -20,6 +20,7 @@ from src.config import AAVE_PARAMS, APP_VERSION, BALANCES_MAX_AGE_H, COST_BASIS,
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
+from src.fables import portfolio as fables_portfolio
 from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
@@ -122,6 +123,12 @@ def cached_aave(address: str, chain: str) -> dict:
 def cached_rates(addresses: tuple[str, ...]) -> dict:
     """Живые ставка займа и доходность фарма. Сеть молчит — придут None."""
     return rates_snapshot(list(addresses))
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def cached_fables(addresses: tuple[str, ...]) -> dict:
+    """Позиции в Fables с цепи: капитал, комиссии, статус диапазона, доходность."""
+    return fables_portfolio(list(addresses))
 
 
 def rate_caption(field: dict, live: float | None = None) -> None:
@@ -467,70 +474,62 @@ if with_debt:
 
 # ------------------------------------------------------------------ фарм на Fables
 anchor("nav-farm")
-st.subheader("Фарм на Fables: позиция и доход")
+st.subheader("Фарм на Fables: позиции и доходность")
 st.caption(
-    "Доход считается от комиссий пула: средние суточные комиссии за 30 полных суток "
-    "умножаются на вашу долю в активной ликвидности. Эмиссия в счёт не идёт."
+    "Читается с цепи, а не оценивается по доходности пула. Индексатор Fables даёт "
+    "капитал позиции и уже собранные комиссии, контракт-линза — в диапазоне ли "
+    "позиция и сколько комиссий накоплено, но не собрано. Доходность = "
+    "(собранные + накопленные) / капитал / возраст позиции."
 )
 
-farm_now = cached_rates(tuple(addresses))
-farm_pos = farm_now.get("position")
-farm_live = farm_now.get("farm")
+farm_now = cached_fables(tuple(addresses))
 
-if farm_pos is None:
-    st.caption(
-        "Позиции в пуле не видно: "
-        + (farm_now.get("farm_reason") or "кошелёк не отдал позиции Fables")
-        + "."
-    )
+if not farm_now["positions"]:
+    st.caption(f"Позиций не видно: {farm_now['reason'] or 'нет данных'}.")
 else:
-    fp_parts = farm_pos["parts"]
-    fp_detail = " + ".join(
-        f"{s} ${v:,.2f}" for s, v in sorted(fp_parts.items(), key=lambda kv: -kv[1])
+    g1, g2, g3 = st.columns(3)
+    g1.metric(
+        "Капитал в Fables", f"${farm_now['capital_usd']:,.2f}",
+        f"живых позиций: {len(farm_now['live'])}", delta_color="off",
     )
-    fp_share = farm_pos.get("share_of_active_pct")
-    fp_daily = farm_pos.get("daily_usd")
-    fp_monthly = farm_pos.get("monthly_usd")
-
-    f1, f2, f3 = st.columns(3)
-    f1.metric("Моя позиция", f"${farm_pos['total_usd']:,.2f}", fp_detail, delta_color="off")
-    f2.metric(
-        "Доля активной ликвидности",
-        f"{fp_share:.4f}%" if fp_share is not None else "—",
-        "комиссии получает только активная часть пула",
-        delta_color="off",
+    g2.metric(
+        "Комиссии", f"${farm_now['fees_usd']:,.4f}",
+        "собранные и накопленные", delta_color="off",
     )
-    f3.metric(
-        "Доход в день, если в диапазоне",
-        f"${fp_daily:,.2f}" if fp_daily is not None else "—",
-        f"≈ ${fp_monthly:,.0f} в месяц" if fp_monthly is not None else "нет данных о комиссиях",
-        delta_color="off",
+    g3.metric(
+        "Доходность по факту",
+        f"{farm_now['apr_pct']:.2f}%" if farm_now["apr_pct"] is not None else "—",
+        "не путать с доходностью пула целиком", delta_color="off",
     )
 
-    if fp_daily is not None and farm_live:
-        fp_active = farm_live.get("active_tvl_usd")
-        fp_tvl = farm_live.get("tvl_usd")
-        fp_apy = farm_live.get("fee_apy_pct")
-        fp_bits = [
-            "Оценка верна, пока ваша ликвидность в диапазоне: комиссии получает только "
-            "активная часть пула"
-        ]
-        if fp_active and fp_tvl:
-            fp_bits.append(f" (${fp_active:,.0f} из ${fp_tvl:,.0f})")
-        fp_bits.append(". Выйдете за полосу — начисление встанет и доход будет нулевым.")
-        fp_bits.append(
-            " Точную доходность именно вашей позиции показывает сам Fables "
-            "на странице fables.fi/portfolio."
+    farm_table = pd.DataFrame([
+        {
+            "Пул": p["pair"],
+            "Статус": p["status"],
+            "Дней": f"{p['days']:.1f}",
+            "Капитал": f"${p['capital_usd']:,.2f}",
+            "Собрано": f"${p['claimed_usd']:,.4f}",
+            "Накоплено": f"${p['unclaimed_usd']:,.4f}",
+            "Доходность": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
+            "Доля активной ликв.": f"{p['share_of_active_pct']:.4f}%",
+        }
+        for p in farm_now["positions"]
+    ])
+    st.dataframe(farm_table, hide_index=True, width="stretch")
+
+    if farm_now["live"] and farm_now["in_range_count"] < len(farm_now["live"]):
+        st.warning(
+            "Часть позиций вне диапазона: комиссии начисляются только внутри полосы, "
+            "пока цена за её краем — доход нулевой."
         )
-        if fp_apy:
-            fp_pool_wide = farm_pos["total_usd"] * fp_apy / 100 / 365
-            if fp_pool_wide > 0:
-                fp_bits.append(
-                    f" Если считать по доходности пула целиком ({fp_apy:.1f}% на весь TVL), "
-                    f"выходит ${fp_pool_wide:,.2f} в день — в {fp_daily / fp_pool_wide:.1f} "
-                    "раза меньше: эта доходность размыта ликвидностью вне диапазона."
-                )
-        st.caption("".join(fp_bits))
+    for p in farm_now["live"]:
+        if p["in_range"]:
+            st.caption(
+                f"{p['pair']} в диапазоне: до нижней границы {p['ticks_to_lower']} тиков, "
+                f"до верхней {p['ticks_to_upper']}; в позиции {p['amount0']:.6f} "
+                f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}. "
+                f"Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
+            )
 
 # ------------------------------------------------------------------ сценарий ETH
 anchor("nav-scenario")

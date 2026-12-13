@@ -30,7 +30,6 @@ from datetime import datetime, timezone
 from .config import RATES
 
 POOL_STATS_URL = "https://www.fables.fi/api/gw/PoolStats"
-POOL_HISTORY_URL = "https://www.fables.fi/api/gw/PoolVolumeLifetime"
 FARM_PROJECT = "fables"
 
 # Реестр пулов Fables: пара токенов → Uniswap v4 pool id.
@@ -143,97 +142,6 @@ def read_fables_fee_apy(
     }
 
 
-def fetch_pool_history(*, opener=None, timeout: int = 45, tries: int = 3) -> dict:
-    """Дневная история пулов Fables: pool id → [[время, объём, комиссии], …]."""
-    last = "нет попыток"
-    for attempt in range(tries):
-        try:
-            if opener is not None:
-                payload = opener(POOL_HISTORY_URL, timeout)
-            else:
-                request = urllib.request.Request(
-                    POOL_HISTORY_URL,
-                    headers={"accept": "application/json", "User-Agent": "Mozilla/5.0"},
-                )
-                with urllib.request.urlopen(request, timeout=timeout) as resp:
-                    payload = json.load(resp)
-            pools = payload.get("pools")
-            if not isinstance(pools, dict):
-                raise ValueError("ответ без истории пулов")
-            return pools
-        except Exception as exc:
-            last = f"{type(exc).__name__}: {exc}"[:160]
-            if attempt < tries - 1:
-                time.sleep(2 + attempt * 2)
-    raise RuntimeError(f"история комиссий Fables недоступна: {last}")
-
-
-def mean_daily_fees(points, days: int = 30) -> float | None:
-    """Средние комиссии пула за сутки по последним полным суткам.
-
-    Последняя точка — текущие неполные сутки, в расчёт она не идёт: иначе
-    среднее поедет вниз тем сильнее, чем раньше смотришь дашборд. Одно
-    случайное сутки тоже не берём — разброс по дням кратный.
-    """
-    if isinstance(points, dict):  # сайт отдаёт запись пула как {"points": [...]}
-        points = points.get("points")
-    if not isinstance(points, list) or len(points) < 2:
-        return None
-    fees = [
-        _as_float(p[2])
-        for p in points[:-1][-days:]
-        if isinstance(p, (list, tuple)) and len(p) > 2
-    ]
-    clean = [f for f in fees if f is not None]
-    if not clean:
-        return None
-    return sum(clean) / len(clean)
-
-
-def my_farm_position(
-    rows: list[dict],
-    farm: dict | None,
-    daily_fees_usd: float | None,
-) -> dict | None:
-    """Моя позиция в пуле фарма и оценка дохода от комиссий.
-
-    Доля считается от активного TVL: комиссии получает только та ликвидность,
-    что лежит в диапазоне. Значит оценка верна, пока позиция в диапазоне;
-    вышла за полосу — начисление встаёт и доход нулевой. Это не оговорка для
-    красоты, а разница в разы, поэтому условие живёт рядом с числом.
-    """
-    parts: dict[str, float] = {}
-    for row in rows:
-        if FARM_PROJECT not in str(row.get("protocol", "")).lower():
-            continue
-        if str(row.get("kind", "")) == "reward":  # награды — не тело позиции
-            continue
-        usd = _as_float(row.get("usd")) or 0.0
-        if usd <= 0:
-            continue
-        symbol = str(row.get("symbol", "")).strip() or "?"
-        parts[symbol] = parts.get(symbol, 0.0) + usd
-    total = sum(parts.values())
-    if total <= 0:
-        return None
-
-    active = _as_float(farm.get("active_tvl_usd")) if farm else None
-    share_pct = (total / active * 100) if (active and active > 0) else None
-    daily = (
-        daily_fees_usd * total / active
-        if (daily_fees_usd is not None and active and active > 0)
-        else None
-    )
-    return {
-        "parts": parts,
-        "total_usd": total,
-        "share_of_active_pct": share_pct,
-        "daily_usd": daily,
-        "monthly_usd": (daily * 30) if daily is not None else None,
-        "annual_usd": (daily * 365) if daily is not None else None,
-    }
-
-
 def resolve(
     live: dict | None,
     manual_value: float,
@@ -289,8 +197,6 @@ def snapshot(addresses: list[str] | None = None) -> dict:
     причина в farm_reason, а не выдуманное число.
     """
     farm: dict | None = None
-    position: dict | None = None
-    daily_fees: float | None = None
     reason = ""
     pairs: list[tuple[str, str]] = []
     pair_source = "запасная пара из config.py"
@@ -314,18 +220,10 @@ def snapshot(addresses: list[str] | None = None) -> dict:
         farm = read_fables_fee_apy(pairs[0])
         if farm is None:
             reason = f"пул фарма по паре {pairs[0][0]}/{pairs[0][1]} не сопоставился"
-        else:
-            try:
-                daily_fees = mean_daily_fees(fetch_pool_history().get(farm["pool_id"]))
-            except Exception as exc:
-                reason = f"история комиссий: {type(exc).__name__}: {exc}"[:160]
-            position = my_farm_position(rows, farm, daily_fees)
     except Exception as exc:
         reason = f"{type(exc).__name__}: {exc}"[:160]
     return {
         "farm": farm,
-        "position": position,
-        "daily_fees_usd": daily_fees,
         "pairs": pairs,
         "pair_source": pair_source,
         "farm_reason": reason,
