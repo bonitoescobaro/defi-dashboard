@@ -16,6 +16,8 @@ from src.rates import (
     age_hours,
     farm_pairs_from_positions,
     fetch_pool_stats,
+    mean_daily_fees,
+    my_farm_position,
     pool_id_for_pair,
     rate_fields,
     read_fables_fee_apy,
@@ -38,9 +40,12 @@ STATS = {
 }
 
 ROWS = [
-    {"protocol": "fables", "symbol": "ETH", "kind": "deposit"},
-    {"protocol": "fables", "symbol": "USDG", "kind": "deposit"},
+    {"protocol": "fables", "symbol": "ETH", "kind": "deposit", "usd": 78.42},
+    {"protocol": "fables", "symbol": "USDG", "kind": "deposit", "usd": 184.05},
 ]
+
+# Дневная история: последняя точка — неполные сутки, поэтому среднее по 100..108.
+POINTS = [[i, 0.0, float(99 + i)] for i in range(1, 11)]
 
 
 class PoolIdTest(unittest.TestCase):
@@ -154,21 +159,92 @@ class RateFieldsTest(unittest.TestCase):
         self.assertEqual(got["value"], float(RATES["manual"]["farm_apy"]))
 
 
+class MeanDailyFeesTest(unittest.TestCase):
+    def test_last_partial_day_is_excluded(self):
+        points = [[1, 0.0, 10.0], [2, 0.0, 20.0], [3, 0.0, 999.0]]
+        self.assertAlmostEqual(mean_daily_fees(points), 15.0, places=6)
+
+    def test_window_keeps_the_last_days(self):
+        points = [[i, 0.0, float(i)] for i in range(1, 11)]
+        # без последней точки остаётся 1..9, из них последние два — 8 и 9
+        self.assertAlmostEqual(mean_daily_fees(points, days=2), 8.5, places=6)
+
+    def test_wrapped_entry_shape_is_accepted(self):
+        wrapped = {"points": [[1, 0.0, 10.0], [2, 0.0, 20.0], [3, 0.0, 999.0]]}
+        self.assertAlmostEqual(mean_daily_fees(wrapped), 15.0, places=6)
+
+    def test_too_short_history_is_none(self):
+        self.assertIsNone(mean_daily_fees([[1, 0.0, 5.0]]))
+        self.assertIsNone(mean_daily_fees([]))
+        self.assertIsNone(mean_daily_fees(None))
+
+    def test_broken_points_are_skipped(self):
+        points = [[1, 0.0, 10.0], [2, 0.0, "мусор"], [3, 0.0, 20.0], [4, 0.0, 30.0]]
+        self.assertAlmostEqual(mean_daily_fees(points), 15.0, places=6)
+
+
+class MyFarmPositionTest(unittest.TestCase):
+    FARM = {"active_tvl_usd": 752156.0, "tvl_usd": 3478315.0, "fee_apy_pct": 72.47}
+    ROWS_POS = [
+        {"protocol": "fables", "symbol": "USDG", "kind": "deposit", "usd": 184.05},
+        {"protocol": "fables", "symbol": "ETH", "kind": "deposit", "usd": 78.42},
+        {"protocol": "fables", "symbol": "ETH", "kind": "reward", "usd": 0.03},
+    ]
+
+    def test_position_income_and_share(self):
+        got = my_farm_position(self.ROWS_POS, self.FARM, 7806.0)
+        self.assertAlmostEqual(got["total_usd"], 262.47, places=6)
+        self.assertAlmostEqual(got["share_of_active_pct"], 0.034896, places=5)
+        self.assertAlmostEqual(got["daily_usd"], 2.724, places=3)
+        self.assertAlmostEqual(got["monthly_usd"], 81.72, places=2)
+        self.assertAlmostEqual(got["annual_usd"], 994.24, places=1)
+
+    def test_rewards_are_not_part_of_the_position(self):
+        got = my_farm_position(self.ROWS_POS, self.FARM, 7806.0)
+        self.assertAlmostEqual(sum(got["parts"].values()), 262.47, places=6)
+        self.assertNotIn(0.03, got["parts"].values())
+
+    def test_other_protocols_ignored(self):
+        rows = [dict(r, protocol="aave") for r in self.ROWS_POS]
+        self.assertIsNone(my_farm_position(rows, self.FARM, 7806.0))
+
+    def test_no_position_is_none(self):
+        self.assertIsNone(my_farm_position([], self.FARM, 7806.0))
+
+    def test_missing_active_tvl_kills_share_and_income(self):
+        got = my_farm_position(self.ROWS_POS, {"tvl_usd": 100.0}, 7806.0)
+        self.assertAlmostEqual(got["total_usd"], 262.47, places=6)
+        self.assertIsNone(got["share_of_active_pct"])
+        self.assertIsNone(got["daily_usd"])
+
+    def test_missing_fees_keeps_share_but_no_income(self):
+        got = my_farm_position(self.ROWS_POS, self.FARM, None)
+        self.assertIsNotNone(got["share_of_active_pct"])
+        self.assertIsNone(got["daily_usd"])
+        self.assertIsNone(got["monthly_usd"])
+
+
 class SnapshotTest(unittest.TestCase):
+    def _run(self, rows, farm):
+        with mock.patch.object(rates_module, "read_fables_fee_apy", return_value=farm), \
+             mock.patch.object(rates_module, "fetch_pool_history", return_value={POOL_ID: POINTS}), \
+             mock.patch("src.zerion._position_rows", return_value=rows):
+            return snapshot(["0xabc"])
+
     def test_pair_from_wallet_when_positions_have_it(self):
-        with mock.patch.object(rates_module, "read_fables_fee_apy", return_value={"fee_apy_pct": 70.4}), \
-             mock.patch("src.zerion._position_rows", return_value=ROWS):
-            got = snapshot(["0xabc"])
+        got = self._run(ROWS, {"fee_apy_pct": 70.4, "pool_id": POOL_ID,
+                               "active_tvl_usd": 752156.0})
         self.assertEqual(got["pairs"], [("ETH", "USDG")])
         self.assertIn("кошелька", got["pair_source"])
         self.assertEqual(got["farm"]["fee_apy_pct"], 70.4)
+        self.assertAlmostEqual(got["daily_fees_usd"], 104.0, places=6)
+        self.assertIsNotNone(got["position"])
 
     def test_config_pair_used_when_wallet_has_no_farm(self):
-        with mock.patch.object(rates_module, "read_fables_fee_apy", return_value={"fee_apy_pct": 70.4}), \
-             mock.patch("src.zerion._position_rows", return_value=[]):
-            got = snapshot(["0xabc"])
+        got = self._run([], {"fee_apy_pct": 70.4, "pool_id": POOL_ID})
         self.assertEqual(got["pairs"], [tuple(RATES["fallback_pair"])])
         self.assertIn("config.py", got["pair_source"])
+        self.assertIsNone(got["position"])
 
     def test_reason_recorded_when_pool_does_not_match(self):
         with mock.patch.object(rates_module, "read_fables_fee_apy", return_value=None):
@@ -177,10 +253,25 @@ class SnapshotTest(unittest.TestCase):
         self.assertIn("не сопоставился", got["farm_reason"])
 
     def test_network_error_is_recorded_not_raised(self):
-        with mock.patch.object(rates_module, "read_fables_fee_apy", side_effect=RuntimeError("нет ответа")):
+        with mock.patch.object(rates_module, "read_fables_fee_apy",
+                               side_effect=RuntimeError("нет ответа")):
             got = snapshot([])
         self.assertIsNone(got["farm"])
         self.assertIn("RuntimeError", got["farm_reason"])
+
+    def test_broken_history_does_not_kill_the_position(self):
+        with mock.patch.object(rates_module, "read_fables_fee_apy",
+                               return_value={"fee_apy_pct": 70.4, "pool_id": POOL_ID,
+                                             "active_tvl_usd": 752156.0}), \
+             mock.patch.object(rates_module, "fetch_pool_history",
+                               side_effect=RuntimeError("история недоступна")), \
+             mock.patch("src.zerion._position_rows", return_value=ROWS):
+            got = snapshot(["0xabc"])
+        self.assertIsNotNone(got["farm"])
+        self.assertIn("история", got["farm_reason"])
+        self.assertIsNotNone(got["position"])
+        self.assertIsNone(got["position"]["daily_usd"])
+        self.assertIsNotNone(got["position"]["share_of_active_pct"])
 
 
 class AgeHoursTest(unittest.TestCase):

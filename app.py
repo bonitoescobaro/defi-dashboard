@@ -165,6 +165,7 @@ NAV_CSS = """
 
 NAV_ITEMS = (
     ("Лендинг", "nav-lending"),
+    ("Фарм", "nav-farm"),
     ("Сценарий", "nav-scenario"),
     ("DCA", "nav-dca"),
     ("GM", "nav-gm"),
@@ -457,6 +458,69 @@ if with_debt:
         "Добор считается под уже выбранный залог. Если залог в ETH и BTC, при падении цены "
         "HF пойдёт вниз сам — занимать под цель 1.7 стоит с запасом на это движение."
     )
+
+# ------------------------------------------------------------------ фарм на Fables
+anchor("nav-farm")
+st.subheader("Фарм на Fables: позиция и доход")
+st.caption(
+    "Доход считается от комиссий пула: средние суточные комиссии за 30 полных суток "
+    "умножаются на вашу долю в активной ликвидности. Эмиссия в счёт не идёт."
+)
+
+farm_now = cached_rates(tuple(addresses))
+farm_pos = farm_now.get("position")
+farm_live = farm_now.get("farm")
+
+if farm_pos is None:
+    st.caption(
+        "Позиции в пуле не видно: "
+        + (farm_now.get("farm_reason") or "кошелёк не отдал позиции Fables")
+        + "."
+    )
+else:
+    fp_parts = farm_pos["parts"]
+    fp_detail = " + ".join(
+        f"{s} ${v:,.2f}" for s, v in sorted(fp_parts.items(), key=lambda kv: -kv[1])
+    )
+    fp_share = farm_pos.get("share_of_active_pct")
+    fp_daily = farm_pos.get("daily_usd")
+    fp_monthly = farm_pos.get("monthly_usd")
+
+    f1, f2, f3 = st.columns(3)
+    f1.metric("Моя позиция", f"${farm_pos['total_usd']:,.2f}", fp_detail, delta_color="off")
+    f2.metric(
+        "Доля активной ликвидности",
+        f"{fp_share:.4f}%" if fp_share is not None else "—",
+        "комиссии получает только активная часть пула",
+        delta_color="off",
+    )
+    f3.metric(
+        "Доход в день",
+        f"${fp_daily:,.2f}" if fp_daily is not None else "—",
+        f"≈ ${fp_monthly:,.0f} в месяц" if fp_monthly is not None else "нет данных о комиссиях",
+        delta_color="off",
+    )
+
+    if fp_daily is not None and farm_live:
+        fp_active = farm_live.get("active_tvl_usd")
+        fp_tvl = farm_live.get("tvl_usd")
+        fp_apy = farm_live.get("fee_apy_pct")
+        fp_bits = [
+            "Оценка верна, пока ваша ликвидность в диапазоне: комиссии получает только "
+            "активная часть пула"
+        ]
+        if fp_active and fp_tvl:
+            fp_bits.append(f" (${fp_active:,.0f} из ${fp_tvl:,.0f})")
+        fp_bits.append(". Выйдете за полосу — начисление встанет и доход будет нулевым.")
+        if fp_apy:
+            fp_pool_wide = farm_pos["total_usd"] * fp_apy / 100 / 365
+            if fp_pool_wide > 0:
+                fp_bits.append(
+                    f" Если считать по доходности пула целиком ({fp_apy:.1f}% на весь TVL), "
+                    f"выходит ${fp_pool_wide:,.2f} в день — в {fp_daily / fp_pool_wide:.1f} "
+                    "раза меньше: эта доходность размыта ликвидностью вне диапазона."
+                )
+        st.caption("".join(fp_bits))
 
 # ------------------------------------------------------------------ сценарий ETH
 anchor("nav-scenario")
