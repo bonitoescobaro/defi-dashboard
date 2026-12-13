@@ -21,6 +21,7 @@ from src.config import (
     APP_VERSION,
     BALANCES_MAX_AGE_H,
     COST_BASIS,
+    POOL_COMPARE,
     PORTFOLIO,
     RATES,
     THRESHOLDS,
@@ -44,6 +45,10 @@ from src.prices import get_quotes_by_ids
 from src.rates import age_hours as rate_age_hours
 from src.rates import rate_fields
 from src.rates import snapshot as rates_snapshot
+from src.revert import compare as pools_compare
+from src.revert import implied_apr as pools_apr
+from src.revert import liquidity_per_dollar as pools_per_dollar
+from src.revert import MIN_VOLUME as POOL_MIN_VOLUME
 from src.savings import load as load_savings
 from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
@@ -144,6 +149,13 @@ def cached_fables(addresses: tuple[str, ...]) -> dict:
     return fables_portfolio(list(addresses))
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def cached_pools(price: float, low: float, high: float) -> dict:
+    """Пул-сравнение из индексатора Revert: ставка комиссий на единицу ликвидности."""
+    return pools_compare(price, low, high, chains=tuple(POOL_COMPARE["chains"]),
+                         days=int(POOL_COMPARE["days"]))
+
+
 def rate_caption(field: dict, live: float | None = None) -> None:
     """Подпись под полем: откуда число, когда прочитано, чем помечено."""
     parts = [f"Источник: {field['label']}"]
@@ -192,6 +204,7 @@ NAV_CSS = """
 NAV_ITEMS = (
     ("Лендинг", "nav-lending"),
     ("Фарм", "nav-farm"),
+    ("Сравнение пулов", "nav-pools"),
     ("Сценарий", "nav-scenario"),
     ("DCA", "nav-dca"),
     ("GM", "nav-gm"),
@@ -557,6 +570,137 @@ else:
                 f"до верхней {p['ticks_to_upper']}; в позиции {p['amount0']:.6f} "
                 f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}. "
                 f"Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
+            )
+
+# ------------------------------------------------------------------ сравнение пулов
+anchor("nav-pools")
+st.subheader("Где та же полоса даёт больше: доходность на единицу ликвидности")
+st.caption(
+    "APR пула и TVL на этот вопрос не отвечают: комиссии платят за ликвидность, "
+    "а не за капитал, и полоса шириной 900–1800 собирает комиссии хуже узкой. "
+    "На одну и ту же полосу доля ликвидности на доллар одинакова в любом пуле — "
+    "поэтому пулы сравниваются по ставке «$ комиссий на единицу ликвидности в день» "
+    "и пересчёту на полосу позиции. Данные — индексатор Revert, окно 30 дней."
+)
+
+CHAIN_NAMES = {1: "Ethereum", 56: "BNB", 137: "Polygon", 8453: "Base",
+               42161: "Arbitrum", 4663: "Robinhood Chain"}
+
+_eth_now = float((quotes.get("ETH") or {}).get("price") or 1471.0)
+pc1, pc2, pc3 = st.columns([1, 1, 1])
+with pc1:
+    cmp_price = st.number_input(
+        "Цена ETH, $", min_value=1.0, max_value=100000.0,
+        value=float(_eth_now), step=10.0,
+        help="Подставляется из CoinMarketCap. От неё зависит доля полосы «в работе».",
+    )
+with pc2:
+    cmp_low = st.number_input(
+        "Нижняя граница полосы, $", min_value=1.0, max_value=100000.0,
+        value=float(POOL_COMPARE["range"][0]), step=10.0,
+    )
+with pc3:
+    cmp_high = st.number_input(
+        "Верхняя граница полосы, $", min_value=1.0, max_value=100000.0,
+        value=float(POOL_COMPARE["range"][1]), step=10.0,
+    )
+
+if cmp_low >= cmp_high:
+    st.warning("Нижняя граница должна быть меньше верхней — иначе полосы нет.")
+elif not (cmp_low <= cmp_price <= cmp_high):
+    st.warning(
+        f"Цена ${cmp_price:,.0f} вне полосы {cmp_low:,.0f}–{cmp_high:,.0f}: позиция в "
+        "такой полосе сейчас лежала бы вся в одном активе и комиссий не получала."
+    )
+else:
+    pools_now = cached_pools(cmp_price, cmp_low, cmp_high)
+    pc_read, pc_btn = st.columns([3, 1], vertical_alignment="bottom")
+    with pc_read:
+        st.caption(
+            "Индексатор Revert прочитан: "
+            + (datetime.fromisoformat(pools_now["read_at"]).astimezone().strftime("%H:%M:%S")
+               if pools_now.get("read_at") else "нет данных")
+            + f". Полоса: {cmp_low:,.0f}–{cmp_high:,.0f} при ETH ${cmp_price:,.0f}; "
+            f"ликвидности на $1 — {(pools_now.get('per_dollar') or 0):.5f}."
+        )
+    with pc_btn:
+        if st.button("Перечитать пулы", use_container_width=True,
+                     help="Забыть кэш и заново спросить индексатор Revert"):
+            cached_pools.clear()
+            st.rerun()
+
+    if not pools_now["rows"]:
+        st.info(
+            "Индексатор не ответил: "
+            + (pools_now["reason"] or "нет данных")
+            + ". Числа не подставляю — перечитаю по кнопке."
+        )
+    else:
+        home_rows = [r for r in pools_now["rows"] if r["chain_id"] == POOL_COMPARE["home_chain_id"]]
+        home_best = home_rows[0] if home_rows else None
+        overall_best = pools_now["best"]
+
+        m1, m2, m3 = st.columns(3)
+        if overall_best and overall_best["apr_range"] is not None:
+            m1.metric(
+                "Лучший пул на мою полосу", f"{overall_best['apr_range']:.1f}%",
+                f"{CHAIN_NAMES.get(overall_best['chain_id'], overall_best['chain_id'])} · "
+                f"{overall_best['pair']} {overall_best['fee_pct']:g}%", delta_color="off",
+            )
+        if home_best and home_best["apr_range"] is not None:
+            m2.metric(
+                "Моя цепь, лучший тир", f"{home_best['apr_range']:.1f}%",
+                f"{home_best['pair']} {home_best['fee_pct']:g}%", delta_color="off",
+            )
+        if farm_now.get("apr_pct") is not None:
+            _live_days = max((p["days"] for p in farm_now["live"]), default=0.0)
+            m3.metric(
+                "Моя позиция по факту", f"{farm_now['apr_pct']:.1f}%",
+                f"за {_live_days:.1f} дн, с сети", delta_color="off",
+            )
+
+        pool_table = pd.DataFrame([
+            {
+                "Пул": ("◆ " if r["chain_id"] == POOL_COMPARE["home_chain_id"] else "")
+                        + r["pair"],
+                "Сеть": CHAIN_NAMES.get(r["chain_id"], str(r["chain_id"])),
+                "Тир": f"{r['fee_pct']:g}%",
+                "Годовых на мою полосу": (f"{r['apr_range']:.1f}%" if r["apr_range"] is not None
+                                          else "—"),
+                "$/L в день": f"{r['per_l_day']:.5f}",
+                "Комиссии 30д": f"${r['fees']:,.0f}",
+                "Объём 30д": f"${r['volume']:,.0f}",
+                "TVL": f"${r['avg_tvl']:,.0f}",
+            }
+            for r in pools_now["rows"][:14]
+        ])
+        st.dataframe(pool_table, hide_index=True, width="stretch")
+        st.caption(
+            "◆ — моя цепь. «Годовых на мою полосу» — верхняя граница: считается, пока цена "
+            "внутри полосы. Тир пула важен не меньше площадки: в одной сети комиссия 0,3% "
+            "собирает заметно больше, чем 0,01%. Пулы с оборотом меньше "
+            f"${POOL_MIN_VOLUME:,.0f} за окно не показываю — там ставка держится на "
+            "единичных сделках и на следующий день рассыпается."
+        )
+
+        if home_rows:
+            rate = home_rows[0]["per_l_day"]
+            preset_rows = []
+            for low, high in POOL_COMPARE["presets"]:
+                apr = pools_apr(rate, cmp_price, float(low), float(high))
+                preset_rows.append({
+                    "Полоса": f"{low:,.0f}–{high:,.0f}",
+                    "Годовых в моём пуле": f"{apr:.1f}%" if apr is not None else "—",
+                    "Ликвидности на $1": f"{(pools_per_dollar(cmp_price, float(low), float(high)) or 0):.5f}",
+                })
+            st.caption(
+                "Что даёт сужение полосы в моём пуле при той же ставке на единицу "
+                "ликвидности (ставка взята из лучшего тира моей цепи)."
+            )
+            st.dataframe(pd.DataFrame(preset_rows), hide_index=True, width="stretch")
+            st.caption(
+                "Это верхняя граница, а не обещание: узкая полоса платит больше, только "
+                "пока цена внутри, а за краем комиссий нет вовсе."
             )
 
 # ------------------------------------------------------------------ сценарий ETH
