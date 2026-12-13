@@ -52,12 +52,18 @@ st.set_page_config(page_title="DeFi Dashboard", page_icon="📊", layout="wide")
 
 # ------------------------------------------------------------------ секреты
 def seed_env_from_secrets() -> None:
-    """На Streamlit Cloud нет .env — значения приходят из st.secrets."""
+    """На Streamlit Cloud нет .env — значения приходят из st.secrets.
+
+    Список ключей обязан совпадать с тем, что читает код: ключ, забытый здесь,
+    на Cloud оказывается пустым, и раздел молча показывает «данных нет».
+    За этим следит тест SecretsSeedingTest.
+    """
     try:
         secrets = dict(st.secrets)
     except Exception:
         return
-    for key in ("CMC_API_KEY", "WALLET_ADDRESSES", "APP_PASSWORD"):
+    for key in ("CMC_API_KEY", "WALLET_ADDRESSES", "WALLET_ADDRESS",
+                "ZERION_API_KEY", "APP_PASSWORD"):
         if secrets.get(key) and not os.environ.get(key):
             os.environ[key] = str(secrets[key])
 
@@ -495,7 +501,7 @@ else:
         delta_color="off",
     )
     f3.metric(
-        "Доход в день",
+        "Доход в день, если в диапазоне",
         f"${fp_daily:,.2f}" if fp_daily is not None else "—",
         f"≈ ${fp_monthly:,.0f} в месяц" if fp_monthly is not None else "нет данных о комиссиях",
         delta_color="off",
@@ -512,6 +518,10 @@ else:
         if fp_active and fp_tvl:
             fp_bits.append(f" (${fp_active:,.0f} из ${fp_tvl:,.0f})")
         fp_bits.append(". Выйдете за полосу — начисление встанет и доход будет нулевым.")
+        fp_bits.append(
+            " Точную доходность именно вашей позиции показывает сам Fables "
+            "на странице fables.fi/portfolio."
+        )
         if fp_apy:
             fp_pool_wide = farm_pos["total_usd"] * fp_apy / 100 / 365
             if fp_pool_wide > 0:
