@@ -30,6 +30,8 @@ from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
 from src.fables import portfolio as fables_portfolio
+from src.farm_history import load as load_farm_history
+from src.farm_history import trend as farm_trend
 from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
@@ -571,6 +573,34 @@ else:
                 f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}. "
                 f"Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
             )
+
+# История доходности по дням: пишет суточная задача scripts/farm_track.py.
+if farm_now["live"]:
+    _hist_pair = farm_now["live"][0]["pair"]
+    _trend = farm_trend(load_farm_history(), _hist_pair)
+    if _trend["count"] >= 1:
+        if _trend["count"] == 1:
+            st.caption(
+                f"Доходность по дням ({_hist_pair}): пока один замер — {_trend['last']['date']} "
+                f"({_trend['last']['apr_pct']:.2f}%). Ряд будет расти каждый день: задача "
+                "пишет замер в 09:00."
+            )
+        else:
+            st.caption(
+                f"Доходность по дням ({_hist_pair}): замеров {_trend['count']}, средняя "
+                f"{_trend['mean_apr']:.2f}%. Первый — {_trend['first']['date']} "
+                f"({_trend['first']['apr_pct']:.2f}%), последний — {_trend['last']['date']} "
+                f"({_trend['last']['apr_pct']:.2f}%). Один замер в сутки, 09:00."
+            )
+        st.line_chart(
+            pd.DataFrame([{"Дата": r["date"], "Годовых": r["apr_pct"]} for r in _trend["points"]]),
+            x="Дата", y="Годовых", height=180,
+        )
+    else:
+        st.caption(
+            "Истории доходности нет: суточная задача (09:00) запишет первый замер, и ряд "
+            "появится здесь."
+        )
 
 # ------------------------------------------------------------------ сравнение пулов
 anchor("nav-pools")
