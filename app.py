@@ -21,6 +21,7 @@ from src.config import (
     APP_VERSION,
     BALANCES_MAX_AGE_H,
     COST_BASIS,
+    KEY_LEVELS,
     POOL_COMPARE,
     PORTFOLIO,
     RATES,
@@ -38,12 +39,19 @@ from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
 from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
+from src.levels import history as levels_history
+from src.levels import ladders as levels_ladders
+from src.levels import load as levels_load
+from src.levels import load_file as levels_load_file
+from src.levels import merge as levels_merge
+from src.levels import view as levels_view
 from src.metrics import (
     allocations,
     dust,
     health_factor_report,
 )
 from src.prices import get_quotes_by_ids
+from src.prices import get_prices as get_asset_prices
 from src.rates import age_hours as rate_age_hours
 from src.rates import rate_fields
 from src.rates import snapshot as rates_snapshot
@@ -167,6 +175,12 @@ def cached_pools(price: float, low: float, high: float,
                          days=int(POOL_COMPARE["days"]), position=position)
 
 
+@st.cache_data(ttl=300, show_spinner=False)
+def cached_level_prices(items: tuple[tuple[str, int], ...]) -> tuple[dict, str, str | None]:
+    """Цены для ключевых точек: сначала CMC, при сбое — DeFiLlama (ключ не нужен)."""
+    return get_asset_prices({symbol: coin_id for symbol, coin_id in items})
+
+
 def rate_caption(field: dict, live: float | None = None) -> None:
     """Подпись под полем: откуда число, когда прочитано, чем помечено."""
     parts = [f"Источник: {field['label']}"]
@@ -228,12 +242,16 @@ NAV_ITEMS = (
     ("Сценарий", "nav-scenario"),
     ("DCA", "nav-dca"),
     ("GM", "nav-gm"),
+    ("Ключевые точки", "nav-levels"),
     ("Месячный режим", "nav-monthly"),
     ("Портфель", "nav-portfolio"),
     ("Valuations", "nav-valuations"),
     ("Отчёт", "nav-report"),
     ("Отпуск", "nav-trip"),
 )
+
+# id монет для цен ключевых точек — берём из портфеля, чтобы не дублировать таблицу.
+LEVEL_ASSET_IDS = {row["token"]: row["cmc_id"] for row in PORTFOLIO}
 
 
 def top_link() -> None:
@@ -1028,6 +1046,72 @@ with ge:
             gm_table(eth_base, eth_qty, gm_dir, gm_scheme, gm_levels, "ETH"),
             hide_index=True, width="stretch",
         )
+
+# ------------------------------------------------------------------ ключевые точки
+anchor("nav-levels")
+st.subheader("Ключевые точки: цены, за которыми следим")
+st.caption(
+    "Точки из разделов DCA и GM: DCA докупает на просадке, GM сокращает риск. "
+    f"Проверяются автоматически каждые {int(KEY_LEVELS['check_every_min'])} минут — когда цена "
+    "доходит до точки, приходит сообщение в Telegram, а здесь показывается следующая. "
+    "Цена — из CoinMarketCap, при сбое — из DeFiLlama."
+)
+
+_level_state = levels_merge(levels_load(), KEY_LEVELS)
+_level_ids = tuple(sorted({str(ladder["asset"]): LEVEL_ASSET_IDS.get(str(ladder["asset"]), 0)
+                           for ladder in levels_ladders(KEY_LEVELS)
+                           if LEVEL_ASSET_IDS.get(str(ladder["asset"]))}.items()))
+_level_prices, _level_source, _level_error = cached_level_prices(_level_ids)
+
+if not _level_prices:
+    st.warning(
+        "Цены не подтянулись: " + (_level_error or "нет данных")
+        + ". Точки показать не могу — числа не выдумываю."
+    )
+else:
+    _state_age = levels_load_file().get("updated_at") or ""
+    st.caption(
+        f"Цена: {_level_source}. Состояние обновлено "
+        + (_state_age[:16].replace("T", " ") + " UTC" if _state_age else "—")
+        + f"; слежение каждые {int(KEY_LEVELS['check_every_min'])} минут."
+    )
+    _rows = levels_view(_level_prices, _level_state)
+    st.dataframe(
+        pd.DataFrame([
+            {
+                "План": row["title"],
+                "Актив": row["asset"],
+                "Сейчас": f"${row['price']:,.0f}" if row["price"] else "—",
+                "Ближайшая точка": (f"${float(row['target']['price']):,.0f}"
+                                    if row["target"] else "лестница пройдена"),
+                "До неё": (f"−{row['distance_pct']:.1f}%" if row["distance_pct"] is not None
+                           and row["distance_pct"] > 0 else
+                           ("цена уже ниже" if row["distance_pct"] is not None else "—")),
+                "Пройдено": f"{row['passed']} из {row['total']}",
+                "Что это": row["note"],
+            }
+            for row in _rows
+        ]),
+        hide_index=True, width="stretch",
+    )
+    _fired = levels_history(_level_state)
+    if _fired:
+        st.caption("Сработавшие точки (свежие сверху):")
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Когда": (str(point.get("triggered_at") or "")[:16].replace("T", " ") + " UTC"),
+                    "План": point.get("title"),
+                    "Точка": f"${float(point['price']):,.0f}",
+                    "Цена срабатывания": (f"${float(point['triggered_price']):,.0f}"
+                                          if point.get("triggered_price") else "—"),
+                }
+                for point in _fired
+            ]),
+            hide_index=True, width="stretch",
+        )
+    else:
+        st.caption("Пока ни одна точка не срабатывала.")
 
 # ------------------------------------------------------------------ месячный режим
 anchor("nav-monthly")

@@ -49,6 +49,72 @@ def get_quotes(symbols: list[str], timeout: int = 15, attempts: int = 3) -> tupl
 
 QUOTES_BY_ID_URL = "https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest"
 
+# Запасной источник цен — DeFiLlama: ключ не нужен, поэтому проверка ключевых
+# точек работает даже когда CMC молчит (лимит, сеть, отсутствующий ключ).
+LLAMA_URL = "https://coins.llama.fi/prices/current/"
+LLAMA_IDS: dict[str, str] = {
+    "ETH": "coingecko:ethereum",
+    "BTC": "coingecko:bitcoin",
+    "HYPE": "coingecko:hyperliquid",
+    "SOL": "coingecko:solana",
+}
+
+
+def get_llama_prices(assets: list[str], timeout: int = 15, attempts: int = 3) -> tuple[dict, str | None]:
+    """Цены из DeFiLlama: {символ: цена}. Ключ не требуется."""
+    wanted = {a.upper(): LLAMA_IDS[a.upper()] for a in assets if a.upper() in LLAMA_IDS}
+    if not wanted:
+        return {}, "DeFiLlama: нет известных id для этих активов"
+    payload = None
+    last_error = ""
+    for _ in range(attempts):
+        try:
+            resp = requests.get(
+                LLAMA_URL + ",".join(sorted(set(wanted.values()))),
+                headers={"accept": "application/json"},
+                timeout=timeout,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            break
+        except Exception as exc:
+            last_error = str(exc)
+    if payload is None:
+        return {}, f"DeFiLlama: {last_error}"
+
+    coins = payload.get("coins") or {}
+    out: dict[str, float] = {}
+    for symbol, llama_id in wanted.items():
+        entry = coins.get(llama_id) or {}
+        price = entry.get("price")
+        if price:
+            out[symbol] = float(price)
+    if not out:
+        return {}, "DeFiLlama: пустой ответ"
+    return out, None
+
+
+def get_prices(assets_with_ids: dict[str, int]) -> tuple[dict[str, float], str, str | None]:
+    """Цены по активам: сначала CMC, при сбое — DeFiLlama.
+
+    Возвращает ({символ: цена}, источник, ошибка). Источник показываем в
+    интерфейсе и в сообщении, чтобы было видно, откуда взялась цена.
+    """
+    assets = [a.upper() for a in assets_with_ids]
+    by_id, cmc_error = get_quotes_by_ids([int(i) for i in assets_with_ids.values()])
+    prices: dict[str, float] = {}
+    for asset, coin_id in assets_with_ids.items():
+        item = by_id.get(int(coin_id))
+        if item and item.get("price"):
+            prices[asset.upper()] = float(item["price"])
+    if prices:
+        return prices, "CoinMarketCap", None
+
+    fallback, llama_error = get_llama_prices(assets)
+    if fallback:
+        return fallback, "DeFiLlama", None
+    return {}, "", f"{cmc_error or 'CMC не ответил'}; {llama_error or 'DeFiLlama не ответил'}"
+
 
 def get_quotes_by_ids(ids: list[int], timeout: int = 20, attempts: int = 3) -> tuple[dict, str | None]:
     """Цены по id монет: {id: {symbol, price, change_24h, updated}}.
