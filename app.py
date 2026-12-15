@@ -173,6 +173,7 @@ def rate_caption(field: dict, live: float | None = None) -> None:
     st.caption(" · ".join(parts))
 
 
+st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 st.title("DeFi Dashboard")
 
 # ------------------------------------------------------------------ цены
@@ -202,6 +203,12 @@ NAV_CSS = """
 .nav-links.nav-vertical { flex-direction:column; gap:6px; margin:2px 0 10px; }
 .nav-links.nav-vertical a { display:block; width:100%; box-sizing:border-box; text-align:left; }
 .nav-anchor { position:relative; top:-70px; }
+.to-top { text-align:right; margin:-4px 0 2px; }
+.to-top a {
+  padding:3px 10px; border:1px solid rgba(255,255,255,.18); border-radius:8px;
+  text-decoration:none; color:#9FB0C0; font-size:12px; line-height:1.2;
+}
+.to-top a:hover { background:rgba(79,139,249,.16); border-color:#4F8BF9; color:#E6EDF3; }
 </style>
 """
 
@@ -220,11 +227,19 @@ NAV_ITEMS = (
 )
 
 
+def top_link() -> None:
+    """Ссылка «в начало»: якорь на самый верх страницы, чтобы не крутить колесо."""
+    st.markdown(
+        '<div class="to-top"><a href="#top">↑ в начало</a></div>', unsafe_allow_html=True
+    )
+
+
 def anchor(section_id: str) -> None:
     """Ставит якорь перед разделом, чтобы навигация точно попадала в него."""
     st.markdown(
         f'<div id="{section_id}" class="nav-anchor"></div>', unsafe_allow_html=True
     )
+    top_link()
 
 
 def render_nav() -> None:
@@ -402,6 +417,7 @@ if hf < THRESHOLDS["hf_watch"]:
         "Пора гасить часть долга или докидывать залог."
     )
 
+top_link()
 st.subheader("Расстояние до ликвидации")
 l1, l2, l3 = st.columns(3)
 l1.metric("До HF 1.0", f"−{hfr['drop_to_liquidation_pct']:.0f}%")
@@ -413,6 +429,7 @@ st.caption(
 )
 
 # ---- добор займа под целевой HF -------------------------------------------
+top_link()
 st.subheader("Добор займа: сколько ещё можно занять")
 st.caption(
     "Сколько стейблов можно добрать в долг, чтобы после этого HF остался не ниже выбранного. "
