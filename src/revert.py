@@ -41,6 +41,11 @@ DISCOVERY_LIMIT = 60
 # Оборот за окно, ниже которого пул не считаем вариантом: у тонких пулов ставка
 # держится на единичных сделках и на следующий день рассыпается.
 MIN_VOLUME = 1_000_000.0
+# Окна доходности: короткое показывает «как сейчас», длинное — как пул ведёт себя
+# в среднем, вместе со спокойными неделями.
+WINDOWS: tuple[int, ...] = (7, 30, 90, 180)
+# Дневной истории просим столько, сколько нужно самому длинному окну.
+HISTORY_DAYS = max(WINDOWS)
 BASE_SYMBOLS: tuple[str, ...] = ("WETH", "ETH")
 QUOTE_SYMBOLS: tuple[str, ...] = ("USDC", "USDT", "USDG", "DAI")
 
@@ -54,7 +59,7 @@ DISCOVERY = """{ Pool(where: {_and: [
 
 WINDOW = """{ PoolDayData(where: {pool_id: {_eq: "%(pool_id)s"}},
   order_by: {date: desc}, limit: %(days)d) {
-  date feesUSD tvlUSD volumeUSD liquidity } }"""
+  date feesUSD tvlUSD volumeUSD liquidity tick } }"""
 
 
 def _list(values: tuple[str, ...]) -> str:
@@ -100,11 +105,22 @@ def payload_data(payload: dict) -> dict:
     return payload.get("data") or {}
 
 
-def pool_window(chain: str, pool_id: str, days: int = 30) -> dict:
-    """Сводка по дневной истории пула: комиссии, средняя ликвидность, TVL, объём."""
+def pool_window(chain: str, pool_id: str, days: int = HISTORY_DAYS) -> list[dict]:
+    """Дневная история пула, свежие дни впереди."""
     query = WINDOW % {"pool_id": pool_id, "days": days}
-    rows = (payload_data(_gql(chain, query)) or {}).get("PoolDayData") or []
-    return summarize_days(rows)
+    return (payload_data(_gql(chain, query)) or {}).get("PoolDayData") or []
+
+
+def pool_windows(chain: str, pool_id: str,
+                 windows: tuple[int, ...] = WINDOWS) -> dict[int, dict]:
+    """Доходность пула по окнам: одна просьба к индексатору, нарезка по дням.
+
+    Истории просим столько, сколько нужно самому длинному окну. Если пул торгует
+    меньше, окно считается по тому, что есть, и в span видно фактическую длину —
+    иначе короткая история выдавала бы себя за полгода.
+    """
+    rows = pool_window(chain, pool_id, max(windows))
+    return {window: summarize_days(rows[:window]) for window in windows}
 
 
 def summarize_days(rows: list[dict]) -> dict:
@@ -162,12 +178,116 @@ def implied_apr(per_l_day: float | None, price: float, low: float, high: float) 
     return per_l_day * l_per_usd * 365 * 100
 
 
+def price_from_tick(tick: int, decimals0: int = 18, decimals1: int = 6) -> float:
+    """Цена котировки за базовый актив по тику пула.
+
+    Тик считается от сырой цены с учётом десятичных знаков, поэтому обратный
+    пересчёт умножает на 10^(dec0−dec1): для ETH/USDG это 1e12.
+    """
+    return 1.0001 ** int(tick) * 10 ** (int(decimals0) - int(decimals1))
+
+
+def tick_from_price(price: float, decimals0: int = 18, decimals1: int = 6) -> int:
+    """Обратный пересчёт: цена → тик (для проверок и настроек полосы)."""
+    import math
+    raw = price * 10 ** (int(decimals1) - int(decimals0))
+    return int(round(math.log(raw) / math.log(1.0001)))
+
+
+def liquidity_from_position(price: float, low: float, high: float,
+                            amount0: float, amount1: float) -> float | None:
+    """Ликвидность L самой позиции из её количества токенов.
+
+    Работает во всех трёх случаях — цена ниже полосы (вся позиция в базовом
+    активе), внутри полосы и выше (вся в котировке). L — свойство позиции и от
+    цены не зависит, поэтому дальше её можно переносить в любой пул.
+    """
+    if not (0 < low < high) or price <= 0:
+        return None
+    root_p, root_low, root_high = price ** 0.5, low ** 0.5, high ** 0.5
+    if price < low:
+        denominator = 1 / root_low - 1 / root_high
+        return (amount0 / denominator) if denominator > 0 else None
+    if price > high:
+        denominator = root_high - root_low
+        return (amount1 / denominator) if denominator > 0 else None
+    by_amount0 = 1 / root_p - 1 / root_high
+    by_amount1 = root_p - root_low
+    candidates = []
+    if by_amount0 > 0 and amount0 > 0:
+        candidates.append(amount0 / by_amount0)
+    if by_amount1 > 0 and amount1 > 0:
+        candidates.append(amount1 / by_amount1)
+    return max(candidates) if candidates else None
+
+
+def _span_days(rows: list[dict]) -> float:
+    """Сколько суток покрывает окно: по датам, а не по числу строк."""
+    if not rows:
+        return 0.0
+    return (int(rows[0]["date"]) - int(rows[-1]["date"])) / 86400 + 1
+
+
+def backtest_rows(rows: list[dict], tick_lower: int, tick_upper: int,
+                  liquidity: float, capital_usd: float, *,
+                  windows: tuple[int, ...] = WINDOWS) -> dict[int, dict]:
+    """Бэктест по уже прочитанной дневной истории пула (свежие дни впереди).
+
+    Комиссии в пуле получает только ликвидность, лежащая внутри диапазона, и доля
+    позиции в этой ликвидности меняется каждый день. Поэтому считаем по дням:
+    день внутри полосы → позиции достаётся `комиссии дня × L_позиции / L_пула`,
+    день вне полосы → ноль (и это видно в счётчике дней в диапазоне).
+    """
+    result: dict[int, dict] = {}
+    for window in windows:
+        chunk = rows[:window]
+        span = _span_days(chunk)
+        fees = 0.0
+        in_range_days = 0
+        for row in chunk:
+            raw_tick = row.get("tick")
+            if raw_tick is None:
+                continue
+            try:
+                tick = int(raw_tick)
+            except (TypeError, ValueError):
+                continue
+            if not (tick_lower <= tick <= tick_upper):
+                continue
+            in_range_days += 1
+            day_liquidity = float(row.get("liquidity") or 0) / 10 ** 12
+            if day_liquidity <= 0 or liquidity <= 0:
+                continue
+            fees += float(row.get("feesUSD") or 0) * (liquidity / day_liquidity)
+        result[window] = {
+            "fees_usd": fees,
+            "in_range_days": in_range_days,
+            "days": span,
+            "apr_pct": (fees / capital_usd * 365 / span * 100)
+            if (span > 0 and capital_usd > 0) else None,
+        }
+    return result
+
+
+def backtest_position(chain: str, pool_id: str, tick_lower: int, tick_upper: int,
+                      liquidity: float, capital_usd: float, *,
+                      windows: tuple[int, ...] = WINDOWS,
+                      history: int = HISTORY_DAYS) -> dict[int, dict]:
+    """То же, но историю пула читает сам (для скриптов и проверок)."""
+    rows = pool_window(chain, pool_id, history)
+    return backtest_rows(rows, tick_lower, tick_upper, liquidity, capital_usd,
+                         windows=windows)
+
+
 def compare(price: float, low: float, high: float, *, chains: tuple[str, ...] = CHAINS,
             days: int = 30, per_chain: int = MAX_PER_CHAIN,
-            wanted: tuple[int, ...] = WANTED_CHAINS) -> dict:
+            wanted: tuple[int, ...] = WANTED_CHAINS,
+            position: dict | None = None) -> dict:
     """Все пулы ETH/USD со ставкой и годовой доходностью на мою полосу.
 
     Дневные окна тянутся параллельно: их десятки, а последовательно это минуты.
+    Если передана `position` (полоса и ликвидность реальной позиции), по той же
+    истории считается и её бэктест за 7 / 30 / 90 / 180 дней.
     Сеть молчит или полоса не сходится с ценой → rows пустой, причина в reason.
     """
     rows: list[dict] = []
@@ -195,12 +315,23 @@ def compare(price: float, low: float, high: float, *, chains: tuple[str, ...] = 
         try:
             decimals = (int((pool.get("token0") or {}).get("decimals") or 18),
                         int((pool.get("token1") or {}).get("decimals") or 6))
-            window = pool_window(chain, str(pool.get("id")), days)
-            per_l = rate_per_liquidity(window, decimals)
-            if not window or per_l is None or window.get("fees", 0) <= 0:
+            rows = pool_window(chain, str(pool.get("id")))
+            windows = {window: summarize_days(rows[:window]) for window in WINDOWS}
+            base = windows.get(30) or {}
+            per_l = rate_per_liquidity(base, decimals)
+            if not base or per_l is None or base.get("fees", 0) <= 0:
                 return "skip", None
-            if float(window.get("volume") or 0) < MIN_VOLUME:
+            if float(base.get("volume") or 0) < MIN_VOLUME:
                 return "skip", None  # тонкий пул: ставка держится на единичных сделках
+            apr_windows = {window: implied_apr(rate_per_liquidity(summary, decimals),
+                                               price, low, high)
+                           for window, summary in windows.items()}
+            backtest = None
+            if position and tuple(decimals) == tuple(position.get("decimals") or ()):
+                backtest = backtest_rows(rows, int(position["tick_lower"]),
+                                         int(position["tick_upper"]),
+                                         float(position["liquidity"]),
+                                         float(position["capital_usd"]))
             return "ok", {
                 "pool": str(pool.get("id")),
                 "chain_id": int(pool.get("chainId") or 0),
@@ -208,12 +339,16 @@ def compare(price: float, low: float, high: float, *, chains: tuple[str, ...] = 
                                    (pool.get("token1") or {}).get("symbol") or "?"),
                 "fee_pct": float(pool.get("feeTier") or 0) / 10000.0,
                 "per_l_day": per_l,
-                "apr_range": implied_apr(per_l, price, low, high),
-                "apr_tvl": window.get("apr_tvl"),
-                "avg_tvl": window.get("avg_tvl"),
-                "volume": window.get("volume"),
-                "fees": window.get("fees"),
-                "days": window.get("span"),
+                "apr_range": apr_windows.get(30),
+                "apr_windows": apr_windows,
+                "window_spans": {window: summary.get("span")
+                                 for window, summary in windows.items()},
+                "backtest": backtest,
+                "apr_tvl": base.get("apr_tvl"),
+                "avg_tvl": base.get("avg_tvl"),
+                "volume": base.get("volume"),
+                "fees": base.get("fees"),
+                "days": base.get("span"),
             }
         except Exception:  # noqa: BLE001 — один пул не должен ронять сравнение
             return "err", None
@@ -241,4 +376,5 @@ def compare(price: float, low: float, high: float, *, chains: tuple[str, ...] = 
     rows.sort(key=lambda r: -(r["per_l_day"] or 0))
     return {"rows": rows, "best": rows[0] if rows else None, "reason": reason,
             "price": price, "low": low, "high": high, "days": days,
+            "position": position, "windows": list(WINDOWS),
             "per_dollar": liquidity_per_dollar(price, low, high), "read_at": _now_iso()}

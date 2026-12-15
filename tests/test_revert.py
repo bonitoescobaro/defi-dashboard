@@ -87,18 +87,85 @@ class ImpliedAprTest(unittest.TestCase):
         self.assertIsNone(revert.implied_apr(None, 1471.0, 900.0, 1800.0))
 
 
+class LiquidityFromPositionTest(unittest.TestCase):
+    def test_recovers_liquidity_inside_range(self):
+        price, low, high = 1471.0, 900.0, 1800.0
+        liquidity = 22.0
+        amount1 = liquidity * (price ** 0.5 - low ** 0.5)
+        amount0 = liquidity * (1 / price ** 0.5 - 1 / high ** 0.5)
+        found = revert.liquidity_from_position(price, low, high, amount0, amount1)
+        assert found is not None
+        self.assertAlmostEqual(found, liquidity, places=6)
+
+    def test_position_below_range_is_all_in_base(self):
+        liquidity = 22.0
+        low, high = 900.0, 1800.0
+        amount0 = liquidity * (1 / low ** 0.5 - 1 / high ** 0.5)
+        found = revert.liquidity_from_position(500.0, low, high, amount0, 0.0)
+        assert found is not None
+        self.assertAlmostEqual(found, liquidity, places=6)
+
+    def test_position_above_range_is_all_in_quote(self):
+        liquidity = 22.0
+        low, high = 900.0, 1800.0
+        amount1 = liquidity * (high ** 0.5 - low ** 0.5)
+        found = revert.liquidity_from_position(2500.0, low, high, 0.0, amount1)
+        assert found is not None
+        self.assertAlmostEqual(found, liquidity, places=6)
+
+    def test_broken_input_gives_none(self):
+        self.assertIsNone(revert.liquidity_from_position(1471.0, 1800.0, 900.0, 1.0, 1.0))
+        self.assertIsNone(revert.liquidity_from_position(0.0, 900.0, 1800.0, 1.0, 1.0))
+
+
+class BacktestRowsTest(unittest.TestCase):
+    ROWS = [
+        {"date": 1797120000, "feesUSD": "1000", "liquidity": "1e16", "tick": "-203300"},
+        {"date": 1797033600, "feesUSD": "1000", "liquidity": "2e16", "tick": "-203400"},
+        {"date": 1796947200, "feesUSD": "1000", "liquidity": "2e16", "tick": "-100"},
+    ]
+
+    def test_fee_share_scales_with_liquidity(self):
+        result = revert.backtest_rows(self.ROWS, -204000, -203000, 20.0, 260.0, windows=(7,))
+        # первый день: доля 20/10000 от $1000 = $2, второй: 20/20000 от $1000 = $1
+        self.assertAlmostEqual(result[7]["fees_usd"], 3.0, places=6)
+        self.assertEqual(result[7]["in_range_days"], 2)
+        self.assertEqual(result[7]["days"], 3.0)
+        self.assertAlmostEqual(result[7]["apr_pct"], 3.0 / 260.0 * 365 / 3 * 100, places=6)
+
+    def test_out_of_range_days_earn_nothing(self):
+        result = revert.backtest_rows(self.ROWS, -204000, -203000, 20.0, 260.0, windows=(30,))
+        self.assertEqual(result[30]["in_range_days"], 2)
+
+    def test_all_days_out_of_range_gives_zero(self):
+        result = revert.backtest_rows(self.ROWS, -100000, -50000, 20.0, 260.0, windows=(7,))
+        self.assertEqual(result[7]["fees_usd"], 0.0)
+        self.assertEqual(result[7]["in_range_days"], 0)
+        self.assertEqual(result[7]["apr_pct"], 0.0)
+
+    def test_windows_are_sliced(self):
+        result = revert.backtest_rows(self.ROWS, -204000, -203000, 20.0, 260.0, windows=(1, 2, 3))
+        self.assertEqual(result[1]["days"], 1.0)
+        self.assertEqual(result[2]["in_range_days"], 2)
+        self.assertEqual(result[3]["in_range_days"], 2)
+
+    def test_zero_capital_gives_no_apr(self):
+        result = revert.backtest_rows(self.ROWS, -204000, -203000, 20.0, 0.0, windows=(7,))
+        self.assertIsNone(result[7]["apr_pct"])
+
+
 class CompareTest(unittest.TestCase):
     POOLS = [{"id": "positions:uniswapv3:4663__0xabc", "chainId": 4663, "feeTier": "3000",
               "token0": {"symbol": "WETH", "decimals": 18},
               "token1": {"symbol": "USDG", "decimals": 6}}]
     DAYS = [{"date": 1797120000, "feesUSD": "1496", "tvlUSD": "1000000",
-             "volumeUSD": "500000", "liquidity": "1e17"},
+             "volumeUSD": "500000", "liquidity": "1e17", "tick": "-203300"},
             {"date": 1797033600, "feesUSD": "1496", "tvlUSD": "1000000",
-             "volumeUSD": "500000", "liquidity": "1e17"}]
+             "volumeUSD": "500000", "liquidity": "1e17", "tick": "-203400"}]
 
     def test_rows_sorted_and_apr_counted(self):
         with mock.patch.object(revert, "fetch_pools", return_value=self.POOLS), \
-             mock.patch.object(revert, "pool_window", return_value=revert.summarize_days(self.DAYS)):
+             mock.patch.object(revert, "pool_window", return_value=self.DAYS):
             result = revert.compare(1471.0, 900.0, 1800.0, chains=("robinhood",), days=2)
         self.assertEqual(len(result["rows"]), 1)
         row = result["rows"][0]
@@ -109,6 +176,30 @@ class CompareTest(unittest.TestCase):
         self.assertAlmostEqual(row["per_l_day"], 1496 / 1e5, places=6)
         self.assertAlmostEqual(row["apr_range"], row["per_l_day"] * well * 365 * 100, places=6)
         self.assertIs(result["best"], row)
+        self.assertIsNone(row["backtest"])
+        self.assertEqual(sorted(row["apr_windows"]), [7, 30, 90, 180])
+
+    def test_position_adds_backtest(self):
+        position = {"tick_lower": -204000, "tick_upper": -203000, "liquidity": 20.0,
+                    "capital_usd": 260.0, "decimals": (18, 6)}
+        with mock.patch.object(revert, "fetch_pools", return_value=self.POOLS), \
+             mock.patch.object(revert, "pool_window", return_value=self.DAYS):
+            result = revert.compare(1471.0, 900.0, 1800.0, chains=("robinhood",),
+                                    days=2, position=position)
+        backtest = result["rows"][0]["backtest"]
+        assert backtest is not None
+        self.assertEqual(backtest[7]["in_range_days"], 2)
+        # два дня по $1496 и ликвидности 1e17 (человеческой 1e5): доля 20/1e5 с каждого дня
+        self.assertAlmostEqual(backtest[7]["fees_usd"], 2 * 1496 * 20 / 1e5, places=6)
+
+    def test_position_with_other_decimals_is_skipped(self):
+        position = {"tick_lower": -204000, "tick_upper": -203000, "liquidity": 20.0,
+                    "capital_usd": 260.0, "decimals": (8, 18)}
+        with mock.patch.object(revert, "fetch_pools", return_value=self.POOLS), \
+             mock.patch.object(revert, "pool_window", return_value=self.DAYS):
+            result = revert.compare(1471.0, 900.0, 1800.0, chains=("robinhood",),
+                                    days=2, position=position)
+        self.assertIsNone(result["rows"][0]["backtest"])
 
     def test_network_silent_gives_reason_not_exception(self):
         with mock.patch.object(revert, "fetch_pools", side_effect=RuntimeError("timeout")):
@@ -119,16 +210,16 @@ class CompareTest(unittest.TestCase):
 
     def test_thin_pool_is_dropped_with_reason(self):
         thin = [{"date": 1797120000, "feesUSD": "5", "tvlUSD": "10000",
-                 "volumeUSD": "100", "liquidity": "1e15"}]
+                 "volumeUSD": "100", "liquidity": "1e15", "tick": "-203300"}]
         with mock.patch.object(revert, "fetch_pools", return_value=self.POOLS), \
-             mock.patch.object(revert, "pool_window", return_value=revert.summarize_days(thin)):
+             mock.patch.object(revert, "pool_window", return_value=thin):
             result = revert.compare(1471.0, 900.0, 1800.0, chains=("robinhood",), days=1)
         self.assertEqual(result["rows"], [])
         self.assertIn("тоньше", result["reason"])
 
     def test_price_outside_range_keeps_rows_but_no_apr(self):
         with mock.patch.object(revert, "fetch_pools", return_value=self.POOLS), \
-             mock.patch.object(revert, "pool_window", return_value=revert.summarize_days(self.DAYS)):
+             mock.patch.object(revert, "pool_window", return_value=self.DAYS):
             result = revert.compare(2500.0, 900.0, 1800.0, chains=("robinhood",), days=2)
         self.assertEqual(len(result["rows"]), 1)
         self.assertIsNone(result["rows"][0]["apr_range"])

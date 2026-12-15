@@ -232,6 +232,7 @@ def build_position(meta: dict, row: dict, tokens: dict[str, dict], now: int) -> 
     quote = tokens.get(str(row["currency1"]).lower(), {})
     decimals1 = int(quote.get("decimals") or 6)
     base = tokens.get(str(row["currency0"]).lower(), {})
+    decimals0 = int(base.get("decimals") or 18)
     pair = "%s/%s" % (base.get("symbol") or "?", quote.get("symbol") or "?")
 
     capital = _as_float(meta.get("netCapitalUsd")) or 0.0
@@ -240,6 +241,9 @@ def build_position(meta: dict, row: dict, tokens: dict[str, dict], now: int) -> 
     opened = int(meta.get("openedAt") or now)
     days = max((now - opened) / 86400.0, 1e-9)
     fees = claimed + unclaimed
+    # Цена котировки за единицу базового актива и абсолютные границы полосы:
+    # нужны, чтобы проиграть эту же позицию по дневной истории пула.
+    price = (row["sqrtPriceX96"] / 2 ** 96) ** 2 * 10 ** (decimals0 - decimals1)
 
     if row["shares"] == 0 and unclaimed <= 0:
         status = "закрыта"
@@ -265,6 +269,12 @@ def build_position(meta: dict, row: dict, tokens: dict[str, dict], now: int) -> 
         "amount1": row["amount1"] / (10 ** decimals1),
         "base_symbol": base.get("symbol") or "?",
         "quote_symbol": quote.get("symbol") or "?",
+        "decimals0": decimals0,
+        "decimals1": decimals1,
+        "price_quote": price,
+        "tick": row["tick"],
+        "tick_lower": row["tick"] - row["ticksToLower"],
+        "tick_upper": row["tick"] + row["ticksToUpper"],
         "share_of_active_pct": row["shareOfActiveE18"] / 1e18 * 100,
         "ticks_to_lower": row["ticksToLower"],
         "ticks_to_upper": row["ticksToUpper"],

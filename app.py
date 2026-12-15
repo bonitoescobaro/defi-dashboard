@@ -51,6 +51,9 @@ from src.revert import compare as pools_compare
 from src.revert import implied_apr as pools_apr
 from src.revert import liquidity_per_dollar as pools_per_dollar
 from src.revert import MIN_VOLUME as POOL_MIN_VOLUME
+from src.revert import WINDOWS as POOL_WINDOWS
+from src.revert import liquidity_from_position as pools_liquidity
+from src.revert import price_from_tick as pools_price_from_tick
 from src.savings import load as load_savings
 from src.savings import progress as savings_progress
 from src.scenarios import critical_drops, eth_shock_table, hf_after_drop
@@ -152,10 +155,16 @@ def cached_fables(addresses: tuple[str, ...]) -> dict:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def cached_pools(price: float, low: float, high: float) -> dict:
-    """Пул-сравнение из индексатора Revert: ставка комиссий на единицу ликвидности."""
+def cached_pools(price: float, low: float, high: float,
+                 position_key: tuple | None = None) -> dict:
+    """Пул-сравнение из индексатора Revert: ставка и бэктест позиции по окнам."""
+    position = None
+    if position_key:
+        position = {"tick_lower": position_key[0], "tick_upper": position_key[1],
+                    "liquidity": position_key[2], "capital_usd": position_key[3],
+                    "decimals": (position_key[4], position_key[5])}
     return pools_compare(price, low, high, chains=tuple(POOL_COMPARE["chains"]),
-                         days=int(POOL_COMPARE["days"]))
+                         days=int(POOL_COMPARE["days"]), position=position)
 
 
 def rate_caption(field: dict, live: float | None = None) -> None:
@@ -645,7 +654,26 @@ elif not (cmp_low <= cmp_price <= cmp_high):
         "такой полосе сейчас лежала бы вся в одном активе и комиссий не получала."
     )
 else:
-    pools_now = cached_pools(cmp_price, cmp_low, cmp_high)
+    # Параметры реальной позиции: её полоса в тиках и ликвидность L. По ним и
+    # считается бэктест — та же позиция, поставленная в каждый из пулов.
+    live_pos = None
+    for candidate in farm_now.get("live") or []:
+        if candidate.get("pair") == "ETH/USDG" or live_pos is None:
+            live_pos = candidate
+        if candidate.get("pair") == "ETH/USDG":
+            break
+    position_key = None
+    if live_pos:
+        d0, d1 = int(live_pos.get("decimals0") or 18), int(live_pos.get("decimals1") or 6)
+        pos_low = pools_price_from_tick(live_pos["tick_lower"], d0, d1)
+        pos_high = pools_price_from_tick(live_pos["tick_upper"], d0, d1)
+        pos_liq = pools_liquidity(live_pos.get("price_quote") or cmp_price, pos_low, pos_high,
+                                  live_pos["amount0"], live_pos["amount1"])
+        if pos_liq:
+            position_key = (int(live_pos["tick_lower"]), int(live_pos["tick_upper"]),
+                            float(pos_liq), float(live_pos["capital_usd"]), d0, d1)
+
+    pools_now = cached_pools(cmp_price, cmp_low, cmp_high, position_key)
     pc_read, pc_btn = st.columns([3, 1], vertical_alignment="bottom")
     with pc_read:
         st.caption(
@@ -655,6 +683,12 @@ else:
             + f". Полоса: {cmp_low:,.0f}–{cmp_high:,.0f} при ETH ${cmp_price:,.0f}; "
             f"ликвидности на $1 — {(pools_now.get('per_dollar') or 0):.5f}."
         )
+        if position_key:
+            st.caption(
+                f"Моя позиция для бэктеста: тики {position_key[0]:,}…{position_key[1]:,}, "
+                f"ликвидность L={position_key[2]:.2f}, капитал ${position_key[3]:,.2f} — "
+                "эта же позиция проигрывается в каждом пуле ниже."
+            )
     with pc_btn:
         if st.button("Перечитать пулы", use_container_width=True,
                      help="Забыть кэш и заново спросить индексатор Revert"):
@@ -668,27 +702,37 @@ else:
             + ". Числа не подставляю — перечитаю по кнопке."
         )
     else:
+        def _apr(row: dict, window: int) -> float | None:
+            """Доходность позиции по окну: бэктест, а без него — норма пула."""
+            backtest = (row.get("backtest") or {}).get(window) or {}
+            if backtest.get("apr_pct") is not None:
+                return backtest["apr_pct"]
+            return (row.get("apr_windows") or {}).get(window)
+
+        def _pct(value: float | None) -> str:
+            return f"{value:.1f}%" if value is not None else "—"
+
         home_rows = [r for r in pools_now["rows"] if r["chain_id"] == POOL_COMPARE["home_chain_id"]]
         home_best = home_rows[0] if home_rows else None
         overall_best = pools_now["best"]
 
         m1, m2, m3 = st.columns(3)
-        if overall_best and overall_best["apr_range"] is not None:
+        if overall_best and _apr(overall_best, 30) is not None:
             m1.metric(
-                "Лучший пул на мою полосу", f"{overall_best['apr_range']:.1f}%",
+                "Лучший пул, моя позиция за 30 дн", _pct(_apr(overall_best, 30)),
                 f"{CHAIN_NAMES.get(overall_best['chain_id'], overall_best['chain_id'])} · "
                 f"{overall_best['pair']} {overall_best['fee_pct']:g}%", delta_color="off",
             )
-        if home_best and home_best["apr_range"] is not None:
+        if home_best and _apr(home_best, 30) is not None:
             m2.metric(
-                "Моя цепь, лучший тир", f"{home_best['apr_range']:.1f}%",
+                "Моя цепь, лучший тир за 30 дн", _pct(_apr(home_best, 30)),
                 f"{home_best['pair']} {home_best['fee_pct']:g}%", delta_color="off",
             )
         if farm_now.get("apr_pct") is not None:
             _live_days = max((p["days"] for p in farm_now["live"]), default=0.0)
             m3.metric(
                 "Моя позиция по факту", f"{farm_now['apr_pct']:.1f}%",
-                f"за {_live_days:.1f} дн, с сети", delta_color="off",
+                f"за {_live_days:.1f} дн, с цепи", delta_color="off",
             )
 
         pool_table = pd.DataFrame([
@@ -697,9 +741,10 @@ else:
                         + r["pair"],
                 "Сеть": CHAIN_NAMES.get(r["chain_id"], str(r["chain_id"])),
                 "Тир": f"{r['fee_pct']:g}%",
-                "Годовых на мою полосу": (f"{r['apr_range']:.1f}%" if r["apr_range"] is not None
-                                          else "—"),
-                "$/L в день": f"{r['per_l_day']:.5f}",
+                **{f"{window} дн": _pct(_apr(r, window)) for window in POOL_WINDOWS},
+                "В диапазоне, 30 дн": (
+                    f"{(r['backtest'] or {}).get(30, {}).get('in_range_days', '—')}/30"
+                    if r.get("backtest") else "—"),
                 "Комиссии 30д": f"${r['fees']:,.0f}",
                 "Объём 30д": f"${r['volume']:,.0f}",
                 "TVL": f"${r['avg_tvl']:,.0f}",
@@ -708,11 +753,17 @@ else:
         ])
         st.dataframe(pool_table, hide_index=True, width="stretch")
         st.caption(
-            "◆ — моя цепь. «Годовых на мою полосу» — верхняя граница: считается, пока цена "
-            "внутри полосы. Тир пула важен не меньше площадки: в одной сети комиссия 0,3% "
-            "собирает заметно больше, чем 0,01%. Пулы с оборотом меньше "
-            f"${POOL_MIN_VOLUME:,.0f} за окно не показываю — там ставка держится на "
-            "единичных сделках и на следующий день рассыпается."
+            "◆ — моя цепь. Колонки 7/30/90/180 дн — это **моя позиция**, проигранная по "
+            "дневной истории каждого пула: день внутри полосы → позиции достаётся её доля "
+            "комиссий дня, день вне полосы → ноль. «В диапазоне» показывает, сколько из "
+            "30 дней позиция вообще зарабатывала. Комиссии и оборот — за 30 дней."
+            if position_key else
+            "◆ — моя цепь. Живой позиции на цепи не нашлось, поэтому колонки 7/30/90/180 дн "
+            "показывают норму самого пула на полосу такой ширины, а не бэктест позиции."
+        )
+        st.caption(
+            f"Пулы с оборотом меньше ${POOL_MIN_VOLUME:,.0f} за окно не показываю — там ставка "
+            "держится на единичных сделках и на следующий день рассыпается."
         )
 
         if home_rows:
