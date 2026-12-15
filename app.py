@@ -603,9 +603,23 @@ if farm_now["live"]:
                 f"({_trend['first']['apr_pct']:.2f}%), последний — {_trend['last']['date']} "
                 f"({_trend['last']['apr_pct']:.2f}%). Один замер в сутки, 09:00."
             )
-        st.line_chart(
-            pd.DataFrame([{"Дата": r["date"], "Годовых": r["apr_pct"]} for r in _trend["points"]]),
-            x="Дата", y="Годовых", height=180,
+        _hist_df = pd.DataFrame([
+            {"День": f"{r['date'][8:10]}.{r['date'][5:7]}",
+             "Дата": r["date"],
+             "Годовых": r["apr_pct"]}
+            for r in _trend["points"]
+        ])
+        st.altair_chart(
+            alt.Chart(_hist_df)
+            .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, color="#4F8BF9", size=28)
+            .encode(
+                x=alt.X("День:O", axis=alt.Axis(labelAngle=0, title=None, labelOverlap=True)),
+                y=alt.Y("Годовых:Q", axis=alt.Axis(title="% годовых", grid=True)),
+                tooltip=[alt.Tooltip("Дата:O", title="День"),
+                         alt.Tooltip("Годовых:Q", title="% годовых", format=".2f")],
+            )
+            .properties(height=200),
+            use_container_width=True,
         )
     else:
         st.caption(
