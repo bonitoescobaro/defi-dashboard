@@ -199,6 +199,8 @@ NAV_CSS = """
   text-decoration:none; color:#E6EDF3; font-size:14px; line-height:1.2;
 }
 .nav-links a:hover { background:rgba(79,139,249,.16); border-color:#4F8BF9; }
+.nav-links.nav-vertical { flex-direction:column; gap:6px; margin:2px 0 10px; }
+.nav-links.nav-vertical a { display:block; width:100%; box-sizing:border-box; text-align:left; }
 .nav-anchor { position:relative; top:-70px; }
 </style>
 """
@@ -226,15 +228,17 @@ def anchor(section_id: str) -> None:
 
 
 def render_nav() -> None:
-    st.markdown(NAV_CSS, unsafe_allow_html=True)
+    """Меню разделов: ссылки-якоря на блоки страницы."""
     links = "".join(f'<a href="#{sid}">{label}</a>' for label, sid in NAV_ITEMS)
-    st.markdown(f'<div class="nav-links">{links}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="nav-links nav-vertical">{links}</div>', unsafe_allow_html=True)
 
 
-render_nav()
+st.markdown(NAV_CSS, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ сайдбар
 with st.sidebar:
+    render_nav()
+    st.divider()
     st.header("Кошельки")
     default_addresses = get("WALLET_ADDRESSES") or get("WALLET_ADDRESS")
     raw_addresses = st.text_area(
@@ -251,32 +255,13 @@ with st.sidebar:
     chain = st.selectbox("Сеть для Aave", options=list(RPC.keys()), index=0)
     use_chain = st.checkbox("Брать HF и суммы из сети", value=bool(addresses))
 
-    st.header("Параметры позиции")
-    hf_manual = st.number_input(
-        "Health factor (вручную)", min_value=1.0, max_value=10.0,
-        value=float(AAVE_PARAMS["hf"]), step=0.01, disabled=use_chain and bool(addresses),
-    )
-    lt_manual = st.number_input(
-        "Liquidation threshold", min_value=0.50, max_value=0.95,
-        value=float(AAVE_PARAMS["lt"]), step=0.005, disabled=use_chain and bool(addresses),
-    )
-    # Живая комиссионная доходность пула фарма (Fables PoolStats).
-    rates_now = cached_rates(tuple(addresses))
-    fields = rate_fields(rates_now.get("farm"))
-    if rates_now.get("farm_reason"):
-        st.caption(f"Фарм: {rates_now['farm_reason']} ({rates_now.get('pair_source', '')}).")
-
-    farm_apy = st.number_input(
-        "Доходность фарма, % годовых", min_value=0.0, max_value=5000.0,
-        value=float(fields["farm"]["value"]), step=0.1,
-    )
-    rate_caption(fields["farm"])
-    st.divider()
-    st.caption(
-        f"{AAVE_PARAMS['protocol']} · {AAVE_PARAMS['chain']}  \n"
-        f"Залог: {', '.join(AAVE_PARAMS['collateral'])}  \n"
-        f"Долг: {AAVE_PARAMS['debt_asset']}"
-    )
+# Параметры позиции руками больше не вводятся: базовые значения — из config.py,
+# живая комиссионная доходность пула фарма — из rates.py.
+hf_manual = float(AAVE_PARAMS["hf"])
+lt_manual = float(AAVE_PARAMS["lt"])
+rates_now = cached_rates(tuple(addresses))
+fields = rate_fields(rates_now.get("farm"))
+farm_apy = float(fields["farm"]["value"])
 
 # ------------------------------------------------------------------ данные с сети
 native_rows: list[dict] = []
