@@ -39,12 +39,28 @@ def save(records: list[dict]) -> None:
                     encoding="utf-8")
 
 
+def _identity(record: dict) -> tuple[str, ...]:
+    """Опознаватель позиции: `key` (сеть:позиция), иначе пара и диапазон.
+
+    Он нужен потому, что пары у разных площадок совпадают («WETH/USDC» на
+    Uniswap и на Aerodrome) — по одной паре замеры затирали бы друг друга.
+    """
+    key = record.get("key")
+    if key:
+        # Приводим к нижнему регистру: адреса и id приходят то так, то так, и
+        # «0xFFD0…» с «0xffd0…» иначе читались бы как две разные позиции.
+        return (str(key).lower(),)
+    return (str(record.get("pair") or ""), str(record.get("range_id") or "").lower())
+
+
 def append(records: list[dict], record: dict) -> list[dict]:
-    """Добавляет замер, заменяя прежний за тот же день, пару и диапазон."""
-    key = (record.get("date"), record.get("pair"), record.get("range_id"))
-    kept = [r for r in records if (r.get("date"), r.get("pair"), r.get("range_id")) != key]
+    """Добавляет замер, заменяя прежний за тот же день и ту же позицию."""
+    ident = _identity(record)
+    day = record.get("date")
+    kept = [r for r in records
+            if not (r.get("date") == day and _identity(r) == ident)]
     kept.append(record)
-    kept.sort(key=lambda r: (str(r.get("date") or ""), str(r.get("pair") or "")))
+    kept.sort(key=lambda r: (str(r.get("date") or ""), str(r.get("label") or r.get("pair") or "")))
     return kept[-KEEP:]
 
 

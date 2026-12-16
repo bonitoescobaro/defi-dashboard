@@ -27,12 +27,13 @@ from src.config import (
     RATES,
     THRESHOLDS,
 )
+from src.cl import first_seen_map
+from src.cl import portfolio as cl_portfolio
 from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
 from src.fables import portfolio as fables_portfolio
 from src.farm_history import load as load_farm_history
-from src.farm_history import trend as farm_trend
 from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
@@ -160,6 +161,12 @@ def cached_rates(addresses: tuple[str, ...]) -> dict:
 def cached_fables(addresses: tuple[str, ...]) -> dict:
     """Позиции в Fables с цепи: капитал, комиссии, статус диапазона, доходность."""
     return fables_portfolio(list(addresses))
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def cached_cl(addresses: tuple[str, ...]) -> dict:
+    """Позиции в концентрированной ликвидности: Uniswap V3 и Aerodrome Slipstream."""
+    return cl_portfolio(list(addresses), first_seen=first_seen_map(load_farm_history()))
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -530,120 +537,152 @@ if with_debt:
         "HF пойдёт вниз сам — занимать под цель 1.7 стоит с запасом на это движение."
     )
 
-# ------------------------------------------------------------------ фарм на Fables
+# ------------------------------------------------------- фарм: позиции и доходность
 anchor("nav-farm")
-st.subheader("Фарм на Fables: позиции и доходность")
+st.subheader("Фарм: доходность по факту — Fables, Uniswap v3, Aerodrome")
 st.caption(
-    "Читается с цепи, а не оценивается по доходности пула. Индексатор Fables даёт "
-    "капитал позиции и уже собранные комиссии, контракт-линза — в диапазоне ли "
-    "позиция и сколько комиссий накоплено, но не собрано. Доходность = "
-    "(собранные + накопленные) / капитал / возраст позиции."
+    "Все три позиции читаются с цепи, а не оцениваются по доходности пула. У Fables капитал "
+    "и собранные комиссии даёт индексатор сайта, накопленные — контракт-линза. У Uniswap V3 "
+    "и Aerodrome Slipstream (это NFT-позиции) всё считается из состояния пула: накопленные "
+    "комиссии — по росту feeGrowth внутри полосы. Доходность одна для всех: (собранные + "
+    "накопленные) / капитал / возраст. Позиции младше суток дают шумную цифру — смотрите "
+    "прежде всего на возраст. Забранные комиссии у NFT-позиций вписываются в "
+    "data/cl_positions.json: из позиции прошлые сборы не читаются, и без записи доходность "
+    "после сбора занизится."
 )
 
 farm_now = cached_fables(tuple(addresses))
+cl_now = cached_cl(tuple(addresses))
+farm_live = list(farm_now["live"]) + list(cl_now["live"])
+
+# Подписи площадок: у Fables её в данных нет, у NFT-позиций она из реестра.
+CHAIN_LABELS = {"arbitrum": "Arbitrum", "base": "Base", "ethereum": "Ethereum",
+                "robinhood": "Robinhood Chain"}
+
+
+def venue_label(row: dict) -> str:
+    venue = str(row.get("venue") or "")
+    if not venue:
+        return "Fables (Robinhood Chain)"
+    return f"{venue} ({CHAIN_LABELS.get(str(row.get('chain')), row.get('chain'))})"
+
 
 farm_read, farm_btn = st.columns([3, 1], vertical_alignment="bottom")
 with farm_read:
+    _reads = [r for r in (farm_now.get("read_at"), cl_now.get("read_at")) if r]
     st.caption(
         "Прочитано с цепи: "
-        + (datetime.fromisoformat(farm_now["read_at"]).astimezone().strftime("%H:%M:%S")
-           if farm_now.get("read_at") else "нет данных")
+        + (datetime.fromisoformat(max(_reads)).astimezone().strftime("%H:%M:%S")
+           if _reads else "нет данных")
         + "."
     )
 with farm_btn:
     if st.button("Перечитать с цепи", use_container_width=True,
-                 help="Забыть кэш и заново прочитать позицию, комиссии и доходность"):
+                 help="Забыть кэш и заново прочитать позиции, комиссии и доходность"):
         cached_fables.clear()
+        cached_cl.clear()
         st.rerun()
 
-if not farm_now["live"]:
-    st.caption(f"Активных позиций нет: {farm_now['reason'] or 'все диапазоны закрыты'}.")
+if not farm_live:
+    _reasons = [r for r in (farm_now.get("reason"), cl_now.get("reason")) if r]
+    st.caption("Активных позиций нет: " + ("; ".join(_reasons) or "все диапазоны закрыты") + ".")
 else:
+    _capital = sum(float(p["capital_usd"]) for p in farm_live)
+    _fees = sum(float(p["fees_usd"]) for p in farm_live)
+    _capital_days = sum(float(p["capital_usd"]) * float(p["days"] or 0) for p in farm_live)
+    _apr_all = (_fees / _capital_days * 365 * 100) if _capital_days > 0 else None
     g1, g2, g3 = st.columns(3)
     g1.metric(
-        "Капитал в Fables", f"${farm_now['capital_usd']:,.2f}",
-        f"живых позиций: {len(farm_now['live'])}", delta_color="off",
+        "Капитал в позициях", f"${_capital:,.2f}",
+        f"живых позиций: {len(farm_live)}", delta_color="off",
     )
     g2.metric(
-        "Комиссии", f"${farm_now['fees_usd']:,.4f}",
+        "Комиссии", f"${_fees:,.4f}",
         "собранные и накопленные", delta_color="off",
     )
     g3.metric(
         "Доходность по факту",
-        f"{farm_now['apr_pct']:.2f}%" if farm_now["apr_pct"] is not None else "—",
-        "не путать с доходностью пула целиком", delta_color="off",
+        f"{_apr_all:.2f}%" if _apr_all is not None else "—",
+        "взвешенная по капиталу и возрасту", delta_color="off",
     )
 
     farm_table = pd.DataFrame([
         {
-            "Пул": p["pair"],
+            "Пул": f"{p['pair']} · {venue_label(p)}",
             "Статус": p["status"],
-            "Дней": f"{p['days']:.1f}",
+            "Дней": (f"{p['days'] * 24:.1f} ч" if p["days"] and p["days"] < 1
+                     else (f"{p['days']:.1f}" if p["days"] else "—")),
             "Капитал": f"${p['capital_usd']:,.2f}",
             "Собрано": f"${p['claimed_usd']:,.4f}",
             "Накоплено": f"${p['unclaimed_usd']:,.4f}",
             "Доходность": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
-            "Доля активной ликв.": f"{p['share_of_active_pct']:.4f}%",
+            "Доля активной ликв.": (f"{p['share_of_active_pct']:.2f}%"
+                                    if p["share_of_active_pct"] >= 0.01
+                                    else f"{p['share_of_active_pct']:.6f}%"),
         }
-        for p in farm_now["live"]
+        for p in farm_live
     ])
     st.dataframe(farm_table, hide_index=True, width="stretch")
 
-    if farm_now["live"] and farm_now["in_range_count"] < len(farm_now["live"]):
+    if any(not p["in_range"] for p in farm_live):
         st.warning(
             "Часть позиций вне диапазона: комиссии начисляются только внутри полосы, "
             "пока цена за её краем — доход нулевой."
         )
-    for p in farm_now["live"]:
+    for p in farm_live:
         if p["in_range"]:
+            _claim = (f" Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
+                      if p.get("claim_fee_bps") else "")
             st.caption(
-                f"{p['pair']} в диапазоне: до нижней границы {p['ticks_to_lower']} тиков, "
-                f"до верхней {p['ticks_to_upper']}; в позиции {p['amount0']:.6f} "
-                f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}. "
-                f"Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
+                f"{p['pair']} · {venue_label(p)} в диапазоне: до нижней границы "
+                f"{p['ticks_to_lower']} тиков, до верхней {p['ticks_to_upper']}; в позиции "
+                f"{p['amount0']:.6f} {p['base_symbol']} и {p['amount1']:,.2f} "
+                f"{p['quote_symbol']}.{_claim}"
             )
 
 # История доходности по дням: пишет суточная задача scripts/farm_track.py.
-if farm_now["live"]:
-    _hist_pair = farm_now["live"][0]["pair"]
-    _trend = farm_trend(load_farm_history(), _hist_pair)
-    if _trend["count"] >= 1:
-        if _trend["count"] == 1:
-            st.caption(
-                f"Доходность по дням ({_hist_pair}): пока один замер — {_trend['last']['date']} "
-                f"({_trend['last']['apr_pct']:.2f}%). Ряд будет расти каждый день: задача "
-                "пишет замер в 09:00."
-            )
-        else:
-            st.caption(
-                f"Доходность по дням ({_hist_pair}): замеров {_trend['count']}, средняя "
-                f"{_trend['mean_apr']:.2f}%. Первый — {_trend['first']['date']} "
-                f"({_trend['first']['apr_pct']:.2f}%), последний — {_trend['last']['date']} "
-                f"({_trend['last']['apr_pct']:.2f}%). Один замер в сутки, 09:00."
-            )
-        _hist_df = pd.DataFrame([
-            {"День": f"{r['date'][8:10]}.{r['date'][5:7]}",
-             "Дата": r["date"],
-             "Годовых": r["apr_pct"]}
-            for r in _trend["points"]
-        ])
-        st.altair_chart(
-            alt.Chart(_hist_df)
-            .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, color="#4F8BF9", size=28)
-            .encode(
-                x=alt.X("День:O", axis=alt.Axis(labelAngle=0, title=None, labelOverlap=True)),
-                y=alt.Y("Годовых:Q", axis=alt.Axis(title="% годовых", grid=True)),
-                tooltip=[alt.Tooltip("Дата:O", title="День"),
-                         alt.Tooltip("Годовых:Q", title="% годовых", format=".2f")],
-            )
-            .properties(height=200),
-            use_container_width=True,
+_hist_records = load_farm_history()
+_hist_rows = [
+    {
+        "День": f"{str(r.get('date'))[8:10]}.{str(r.get('date'))[5:7]}",
+        "Дата": r.get("date"),
+        "Позиция": r.get("label") or r.get("pair") or "позиция",
+        "Годовых": float(r["apr_pct"]),
+    }
+    for r in _hist_records if r.get("apr_pct") is not None
+]
+if _hist_rows:
+    _hist_df = pd.DataFrame(_hist_rows)
+    _series = sorted({r["Позиция"] for r in _hist_rows})
+    _summary = []
+    for name in _series:
+        values = [r["Годовых"] for r in _hist_rows if r["Позиция"] == name]
+        _summary.append(f"{name} — {sum(values) / len(values):.2f}% (замеров {len(values)})")
+    st.caption(
+        "Доходность по дням, % годовых, средняя за историю: " + "; ".join(_summary)
+        + ". Один замер в сутки, 09:00 — по всем позициям сразу."
+    )
+    st.altair_chart(
+        alt.Chart(_hist_df)
+        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, size=18)
+        .encode(
+            x=alt.X("День:O", axis=alt.Axis(labelAngle=0, title=None, labelOverlap=True)),
+            xOffset=alt.XOffset("Позиция:N", sort=_series),
+            y=alt.Y("Годовых:Q", axis=alt.Axis(title="% годовых", grid=True)),
+            color=alt.Color("Позиция:N", sort=_series,
+                            legend=alt.Legend(title=None, orient="top", columns=2)),
+            tooltip=[alt.Tooltip("Позиция:N", title="Позиция"),
+                     alt.Tooltip("Дата:O", title="День"),
+                     alt.Tooltip("Годовых:Q", title="% годовых", format=".2f")],
         )
-    else:
-        st.caption(
-            "Истории доходности нет: суточная задача (09:00) запишет первый замер, и ряд "
-            "появится здесь."
-        )
+        .properties(height=220),
+        use_container_width=True,
+    )
+else:
+    st.caption(
+        "Истории доходности нет: суточная задача (09:00) запишет первый замер по всем "
+        "позициям, и ряд появится здесь."
+    )
 
 # ------------------------------------------------------------------ сравнение пулов
 anchor("nav-pools")

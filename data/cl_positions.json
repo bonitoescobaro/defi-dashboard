@@ -1,0 +1,10 @@
+{
+  "arbitrum:5805591": {
+    "opened_at": "2026-12-16T06:15:03+00:00",
+    "source": "Zerion: операция deposit в NonfungiblePositionManager Uniswap V3 на Arbitrum"
+  },
+  "base:8368680": {
+    "opened_at": "2026-12-16T06:24:32+00:00",
+    "source": "Zerion: операция mint в Slipstream Position NFT v1 на Base"
+  }
+}

@@ -1,12 +1,14 @@
-"""Суточный замер фактической доходности позиций в Fables.
+"""Суточный замер фактической доходности LP-позиций.
 
 Запускается планировщиком Hermes раз в сутки в режиме «без агента»: сам читает
-позиции с цепи, дописывает замер в data/farm_history.json, коммитит и пушит —
-чтобы график тренда был виден и в облачном дашборде. Печатает одну строку, она
-же и уходит в Telegram.
+позиции с цепи (Fables — своей линзой, Uniswap V3 и Aerodrome Slipstream — как
+NFT-позиции), дописывает по каждой замер в data/farm_history.json, коммитит и
+пушит — чтобы график тренда был виден и в облачном дашборде. Печатает одну
+строку, она же и уходит в Telegram.
 
 Зачем: доходность за неполные сутки — шум, суточные комиссии пула гуляют в разы.
-Один замер в день даёт тренд, по которому уже видно, стоит ли что-то менять.
+Один замер в день по всем позициям даёт тренд, по которому видно, какая площадка
+на одной и той же полосе платит лучше.
 
 Запуск вручную:
     ./.venv/Scripts/python scripts/farm_track.py            # записать, без отправки
@@ -24,11 +26,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src import env, fables, farm_history  # noqa: E402
+from src import cl, env, fables, farm_history  # noqa: E402
 
 DATA_FILE = "data/farm_history.json"
 PUSH_TRIES = 3
 PUSH_SLEEP_S = 5
+
+# Короткие подписи площадок для столбиков: в легенде длинные названия не читаются.
+VENUE_LABELS = {"uniswap v3": "Uniswap v3 (Arbitrum)",
+                "aerodrome slipstream": "Aerodrome CL (Base)"}
 
 
 def addresses() -> list[str]:
@@ -36,16 +42,29 @@ def addresses() -> list[str]:
     return [a.strip() for a in raw.replace(";", ",").split(",") if a.strip()]
 
 
+def label_of(position: dict) -> str:
+    """Подпись позиции для графика: площадка + пара."""
+    venue = str(position.get("venue") or "")
+    if not venue:
+        return f"Fables {position['pair']}"
+    return f"{VENUE_LABELS.get(venue.lower(), venue)} {position['pair']}"
+
+
 def record_of(position: dict, now: datetime) -> dict:
     """Запись дневного замера по одной позиции."""
     return {
         "date": now.strftime("%Y-%m-%d"),
         "read_at": now.isoformat(timespec="seconds"),
+        "label": label_of(position),
+        "key": (position.get("key")
+                or f"{position.get('chain') or 'robinhood'}:{position.get('range_id', '')}").lower(),
+        "venue": position.get("venue") or "Fables",
+        "chain": position.get("chain") or "robinhood",
         "pair": position["pair"],
         "range_id": position["range_id"],
         "status": position["status"],
         "in_range": position["in_range"],
-        "days_open": round(position["days"], 4),
+        "days_open": round(position["days"], 4) if position["days"] else None,
         "capital_usd": round(position["capital_usd"], 4),
         "fees_usd": round(position["fees_usd"], 6),
         "claimed_usd": round(position["claimed_usd"], 6),
@@ -86,13 +105,22 @@ def main() -> int:
     args = parser.parse_args()
 
     now = datetime.now().astimezone()
-    snapshot = fables.portfolio(addresses())
-    live = snapshot["live"]
+    records = farm_history.load()
+    snapshots = (
+        ("Fables", fables.portfolio(addresses())),
+        ("Uniswap v3 / Aerodrome", cl.portfolio(addresses(),
+                                                first_seen=cl.first_seen_map(records))),
+    )
+    live: list[dict] = []
+    problems: list[str] = []
+    for name, snapshot in snapshots:
+        live.extend(snapshot["live"])
+        if snapshot.get("reason"):
+            problems.append(f"{name}: {snapshot['reason']}")
     if not live:
-        print(f"Fables: активных позиций нет ({snapshot['reason'] or 'все диапазоны закрыты'}).")
+        print("LP-позиций нет: " + ("; ".join(problems) or "все диапазоны закрыты") + ".")
         return 1
 
-    records = farm_history.load()
     written = []
     for position in live:
         entry = record_of(position, now)
@@ -105,20 +133,24 @@ def main() -> int:
     parts = []
     for entry in written:
         apr = "—" if entry["apr_pct"] is None else f"{entry['apr_pct']:.2f}%"
+        age = ("—" if entry["days_open"] is None
+               else (f"{entry['days_open'] * 24:.1f} ч" if entry["days_open"] < 1
+                     else f"{entry['days_open']:.1f} дн"))
         parts.append(
-            f"{entry['pair']}: ${entry['capital_usd']:,.2f}, комиссий ${entry['fees_usd']:.4f} "
-            f"за {entry['days_open']:.1f} дн → {apr} годовых "
-            f"({entry['status']}, доля активной ликв. {entry['share_of_active_pct']:.4f}%)"
+            f"{entry['label']}: ${entry['capital_usd']:,.2f}, комиссий ${entry['fees_usd']:.4f} "
+            f"за {age} → {apr} годовых ({entry['status']})"
         )
 
-    summary = "Fables. " + " | ".join(parts)
+    summary = "Фарм. " + " | ".join(parts)
     trends = []
-    for entry in written:
-        trend = farm_history.trend(records, entry["pair"])
-        if trend["count"] > 1 and trend["mean_apr"] is not None:
-            trends.append(f"{entry['pair']}: замеров {trend['count']}, средняя {trend['mean_apr']:.2f}%")
+    for name in sorted({e["label"] for e in written}):
+        values = [r["apr_pct"] for r in records if r.get("label") == name and r.get("apr_pct") is not None]
+        if len(values) > 1:
+            trends.append(f"{name}: замеров {len(values)}, средняя {sum(values) / len(values):.2f}%")
     if trends:
         summary += ". История — " + ", ".join(trends) + "."
+    if problems:
+        summary += " Не прочиталось — " + "; ".join(problems) + "."
 
     if args.dry:
         print(summary + " (сухой прогон, файл не тронут)")
