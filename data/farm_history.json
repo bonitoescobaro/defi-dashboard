@@ -12,7 +12,11 @@
     "claimed_usd": 0.0,
     "unclaimed_usd": 0.06113,
     "apr_pct": 9.7314,
-    "share_of_active_pct": 0.004127
+    "share_of_active_pct": 0.004127,
+    "label": "Fables ETH/USDG",
+    "venue": "Fables",
+    "chain": "robinhood",
+    "key": "robinhood:0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d"
   },
   {
     "date": "2026-12-14",
@@ -27,7 +31,11 @@
     "claimed_usd": 0.0,
     "unclaimed_usd": 0.145873,
     "apr_pct": 13.182,
-    "share_of_active_pct": 0.003425
+    "share_of_active_pct": 0.003425,
+    "label": "Fables ETH/USDG",
+    "venue": "Fables",
+    "chain": "robinhood",
+    "key": "robinhood:0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d"
   },
   {
     "date": "2026-12-15",
@@ -42,7 +50,11 @@
     "claimed_usd": 0.0,
     "unclaimed_usd": 0.376956,
     "apr_pct": 20.7619,
-    "share_of_active_pct": 0.008848
+    "share_of_active_pct": 0.008848,
+    "label": "Fables ETH/USDG",
+    "venue": "Fables",
+    "chain": "robinhood",
+    "key": "robinhood:0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d"
   },
   {
     "date": "2026-12-16",
@@ -57,6 +69,67 @@
     "claimed_usd": 0.0,
     "unclaimed_usd": 0.641264,
     "apr_pct": 25.3175,
-    "share_of_active_pct": 0.005921
+    "share_of_active_pct": 0.005921,
+    "label": "Fables ETH/USDG",
+    "venue": "Fables",
+    "chain": "robinhood",
+    "key": "robinhood:0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d"
+  },
+  {
+    "date": "2026-12-16",
+    "read_at": "2026-12-16T10:01:05+03:00",
+    "label": "Fables ETH/USDG",
+    "key": ":0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d",
+    "venue": "Fables",
+    "chain": "robinhood",
+    "pair": "ETH/USDG",
+    "range_id": "0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d",
+    "status": "в диапазоне",
+    "in_range": true,
+    "days_open": 3.5745,
+    "capital_usd": 261.7175,
+    "fees_usd": 0.644856,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 0.644856,
+    "apr_pct": 25.1601,
+    "share_of_active_pct": 0.00419
+  },
+  {
+    "date": "2026-12-16",
+    "read_at": "2026-12-16T10:01:05+03:00",
+    "label": "Aerodrome CL (Base) WETH/USDC",
+    "key": "base:8368680",
+    "venue": "Aerodrome Slipstream",
+    "chain": "base",
+    "pair": "WETH/USDC",
+    "range_id": "8368680",
+    "status": "в диапазоне",
+    "in_range": true,
+    "days_open": 0.0254,
+    "capital_usd": 5.4274,
+    "fees_usd": 9.3e-05,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 9.3e-05,
+    "apr_pct": 24.5796,
+    "share_of_active_pct": 8e-06
+  },
+  {
+    "date": "2026-12-16",
+    "read_at": "2026-12-16T10:01:05+03:00",
+    "label": "Uniswap v3 (Arbitrum) WETH/USDC",
+    "key": "arbitrum:5805591",
+    "venue": "Uniswap v3",
+    "chain": "arbitrum",
+    "pair": "WETH/USDC",
+    "range_id": "5805591",
+    "status": "в диапазоне",
+    "in_range": true,
+    "days_open": 0.032,
+    "capital_usd": 3.9277,
+    "fees_usd": 0.00015,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 0.00015,
+    "apr_pct": 43.6234,
+    "share_of_active_pct": 0.000683
   }
 ]
