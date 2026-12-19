@@ -38,6 +38,7 @@ from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
+from src.goals import money_usd, portfolio_progress
 from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.levels import history as levels_history
@@ -254,7 +255,7 @@ NAV_ITEMS = (
     ("Портфель", "nav-portfolio"),
     ("Valuations", "nav-valuations"),
     ("Отчёт", "nav-report"),
-    ("Отпуск", "nav-trip"),
+    ("Мои цели", "nav-trip"),
 )
 
 # id монет для цен ключевых точек — берём из портфеля, чтобы не дублировать таблицу.
@@ -1888,18 +1889,26 @@ if len(hist) >= 2:
 else:
     st.info(f"Нужно минимум два снимка истории — сейчас {len(hist)}.")
 
-# ------------------------------------------------------------------ отпуск
+# ------------------------------------------------------------------ мои цели
 anchor("nav-trip")
-st.subheader("Отпуск: прогресс к цели")
+st.subheader("Мои цели")
 st.caption(
-    "Отдельная копилка, не связанная с крипто-портфелем. Купоны и проценты по вкладу "
-    "сюда не разношу по месяцам — на дату цели они влияют в пределах нескольких дней."
+    "Целей две, и они в разных единицах. Отпуск — рублёвая копилка на отдельном счёте: "
+    "крипта сюда не заходит, прогресс задают взносы. Портфель — доллары: прогресс считает "
+    "рынок, и стоимость берётся ровно та же, что в разделе «Портфель»."
 )
 
 
 def rub(value: float) -> str:
     return f"{value:,.0f}".replace(",", " ") + " ₽"
 
+
+# --- цель 1: отпуск (рубли) --------------------------------------------------
+st.markdown("#### Отпуск")
+st.caption(
+    "Купоны и проценты по вкладу по месяцам не разношу — на дату цели они влияют "
+    "в пределах нескольких дней."
+)
 
 sav = load_savings()
 prog = savings_progress(sav)
@@ -1943,6 +1952,40 @@ if len(hist_rows) >= 2:
     st.dataframe(hist_df, hide_index=True, width="stretch")
 else:
     st.caption("История только начата — движение будет видно после следующих взносов.")
+
+# --- цель 2: портфель (доллары) ----------------------------------------------
+st.markdown("#### Портфель")
+goal_state = None
+goal_err = None
+_goal_stamp = None
+try:
+    _goal_raw, _goal_total, _goal_stamp, goal_err = cached_portfolio()
+    _goal_df, _goal_total = allocations(_goal_raw)
+    goal_state = portfolio_progress(_goal_total)
+except Exception as exc:  # noqa: BLE001 — цель не должна ронять страницу
+    goal_err = f"{type(exc).__name__}: {exc}"
+
+if goal_state:
+    st.progress(
+        min(goal_state["share"] / 100, 1.0),
+        text=f"{money_usd(goal_state['current'])} из {money_usd(goal_state['goal'])} — "
+             f"{goal_state['share']:.1f}%",
+    )
+    g1, g2, g3 = st.columns(3)
+    g1.metric("Стоимость портфеля", money_usd(goal_state["current"]))
+    g2.metric("Осталось до цели", money_usd(goal_state["remaining"]))
+    g3.metric("Пройдено", f"{goal_state['share']:.1f}%")
+    if goal_state["reached"]:
+        st.success(
+            f"Цель {money_usd(goal_state['goal'])} достигнута — пора поднимать планку."
+        )
+    st.caption(
+        f"Цель — {money_usd(goal_state['goal'])}; считается по рыночной стоимости "
+        f"(цены CMC, данные на {_msk_stamp(_goal_stamp)}), долг Aave не вычитается. "
+        "Дату закрытия не показываю: планового взноса в портфель нет, темп задаёт рынок."
+    )
+else:
+    st.warning(f"Стоимость портфеля сейчас не прочитать: {goal_err}")
 
 st.divider()
 st.caption(

@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.data import portfolio_snapshot  # noqa: E402
+from src.goals import money_usd as goal_money_usd  # noqa: E402
+from src.goals import portfolio_progress  # noqa: E402
 from src.history import add_snapshot, load, monthly_report, summary  # noqa: E402
 
 MSK = timezone(timedelta(hours=3))
@@ -41,10 +43,24 @@ def build_text(day: str, total: float, deposits: float) -> str:
     summ = summary(rows, months)
 
     year, month = int(day[:4]), int(day[5:7])
+    goal = portfolio_progress(total)
+    if goal["reached"]:
+        goal_line = (
+            f"🎯 Цель «Портфель» {goal_money_usd(goal['goal'])}: достигнута "
+            f"({goal_money_usd(goal['current'])})"
+        )
+    else:
+        goal_line = (
+            f"🎯 Цель «Портфель»: {goal_money_usd(goal['current'])} из "
+            f"{goal_money_usd(goal['goal'])} — {goal['share']:.1f}%, "
+            f"осталось {goal_money_usd(goal['remaining'])}"
+        )
+
     lines = [
         f"📊 Отчёт за {MONTHS_RU[month - 1]} {year}",
         "",
         f"Портфель: {money(total)}",
+        goal_line,
     ]
 
     if months:
