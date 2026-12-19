@@ -90,6 +90,12 @@ class BlueChipFilterTest(unittest.TestCase):
     def test_exotic_token_is_rejected(self):
         self.assertFalse(blue_chips.is_blue_chip(blue_chips._norm_pool(pool(symbol="PEPE-USDC"))))
 
+    def test_non_evm_chain_is_rejected(self):
+        """Solana исключена: витрина только по EVM-сетям."""
+        self.assertFalse(blue_chips.is_blue_chip(
+            blue_chips._norm_pool(pool(chain="Solana", symbol="SOL-USDC"))))
+        self.assertNotIn("Solana", blue_chips.CHAINS)
+
     def test_unknown_chain_is_rejected(self):
         self.assertFalse(blue_chips.is_blue_chip(blue_chips._norm_pool(pool(chain="Gnosis"))))
 

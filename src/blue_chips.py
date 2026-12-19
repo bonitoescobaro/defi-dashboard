@@ -57,9 +57,11 @@ STOCK_BASES = {"AAPL", "AMZN", "GOOGL", "GOOG", "META", "MSFT", "NVDA", "TSLA",
 STOCK_PREFIXES = ("W", "SUPER", "Y")
 STOCK_SUFFIXES = ("C", "X", "B", "ON", "F")
 
-# Крупные сети: где вообще имеет смысл открывать позицию с капиталом ~$5к.
+# Сети: только EVM. Solana и прочие не-EVM исключены сознательно — Сергей там не
+# работает, и «возможность», которую нельзя взять теми же кошельками и мостами,
+# в витрине только шумит.
 CHAINS = (
-    "Ethereum", "Base", "Arbitrum", "Optimism", "Polygon", "Solana",
+    "Ethereum", "Base", "Arbitrum", "Optimism", "Polygon",
     "BSC", "Avalanche", "Unichain", "Sonic", "Hyperliquid L1", "Linea", "Scroll",
     "Robinhood Chain",
 )
