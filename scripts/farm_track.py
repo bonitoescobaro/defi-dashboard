@@ -56,8 +56,7 @@ def record_of(position: dict, now: datetime) -> dict:
         "date": now.strftime("%Y-%m-%d"),
         "read_at": now.isoformat(timespec="seconds"),
         "label": label_of(position),
-        "key": (position.get("key")
-                or f"{position.get('chain') or 'robinhood'}:{position.get('range_id', '')}").lower(),
+        "key": farm_history.position_key(position),
         "venue": position.get("venue") or "Fables",
         "chain": position.get("chain") or "robinhood",
         "pair": position["pair"],

@@ -64,6 +64,18 @@ def append(records: list[dict], record: dict) -> list[dict]:
     return kept[-KEEP:]
 
 
+def position_key(position: dict) -> str:
+    """Ключ позиции для истории и наблюдателя: «сеть:id», в нижнем регистре.
+
+    Одна формула на всех, кто пишет и читает замеры: суточная задача, наблюдатель
+    за диапазоном и график. Разойдись они — замеры просто перестали бы находиться.
+    """
+    key = position.get("key")
+    if key:
+        return str(key).lower()
+    return f"{position.get('chain') or 'robinhood'}:{position.get('range_id', '')}".lower()
+
+
 def for_pair(records: list[dict], pair: str) -> list[dict]:
     """Замеры по паре, старые впереди — в порядке, удобном для графика."""
     rows = [r for r in records if r.get("pair") == pair and r.get("apr_pct") is not None]

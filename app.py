@@ -15,11 +15,17 @@ import streamlit as st
 
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
+from src.blue_chips import fetch_pools as blue_fetch_pools
+from src.blue_chips import load_snapshot as blue_load_snapshot
+from src.blue_chips import save_snapshot as blue_save_snapshot
+from src.blue_chips import select as blue_select
+from src.blue_chips import SORTS as BLUE_SORTS
 from src.chains import hyperliquid_totals, native_balances
 from src.config import (
     AAVE_PARAMS,
     APP_VERSION,
     BALANCES_MAX_AGE_H,
+    BLUE_CHIPS,
     COST_BASIS,
     KEY_LEVELS,
     POOL_COMPARE,
@@ -73,6 +79,8 @@ from src.valueverse import load as valueverse_load
 from src.valueverse import save as valueverse_save
 from src.valueverse import snapshot as valueverse_snapshot
 from src.wallet import RPC, aave_account, is_address
+from src.watch import all_positions as watch_positions
+from src.watch import load_state as watch_load_state
 from src.zerion import age_hours as zerion_age_hours
 from src.zerion import load as zerion_load
 from src.zerion import save as zerion_save
@@ -246,6 +254,7 @@ NAV_CSS = """
 NAV_ITEMS = (
     ("Лендинг", "nav-lending"),
     ("Фарм", "nav-farm"),
+    ("Витрина", "nav-blue"),
     ("Сравнение пулов", "nav-pools"),
     ("Сценарий", "nav-scenario"),
     ("DCA", "nav-dca"),
@@ -635,11 +644,68 @@ else:
             _claim = (f" Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
                       if p.get("claim_fee_bps") else "")
             st.caption(
-                f"{p['pair']} · {venue_label(p)} в диапазоне: до нижней границы "
-                f"{p['ticks_to_lower']} тиков, до верхней {p['ticks_to_upper']}; в позиции "
-                f"{p['amount0']:.6f} {p['base_symbol']} и {p['amount1']:,.2f} "
-                f"{p['quote_symbol']}.{_claim}"
+                f"{p['pair']} · {venue_label(p)}: в позиции {p['amount0']:.6f} "
+                f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}.{_claim}"
             )
+
+    # --- наблюдатель за диапазоном: границы, расстояние и цена простоя ---------
+    def _since_msk(value: str | None) -> str:
+        """Когда позиция вышла из диапазона, по МСК: час это или сутки — важно."""
+        if not value:
+            return "—"
+        try:
+            return (datetime.fromisoformat(str(value))
+                    .astimezone(timezone(timedelta(hours=3))).strftime("%d.%m %H:%M МСК"))
+        except ValueError:
+            return str(value)
+
+    st.markdown("**Наблюдатель за диапазоном**")
+    _w_states = watch_positions(farm_live, load_farm_history())
+    _w_prev = (watch_load_state().get("positions") or {})
+    _near = [s for s in _w_states if s["status"] == "у границы"]
+    _out = [s for s in _w_states if s["status"] == "вне диапазона"]
+
+    if _out:
+        _where = "; ".join(f"{s['label']} (вне с {_since_msk((_w_prev.get(s['key']) or {}).get('since'))})"
+                           for s in _out)
+        st.error(
+            f"Вне диапазона: {_where}. Комиссии не начисляются — решение за тобой: "
+            "ждать возврата цены или переставить полосу."
+        )
+    elif _near:
+        _first = min(_near, key=lambda s: s["nearest_pct"])
+        st.warning(
+            f"У границы: {_first['label']} — до {_first['nearest']} границы "
+            f"{_first['nearest_pct']:.1f}%. За границей комиссии встанут."
+        )
+    else:
+        st.caption("Все позиции в диапазоне, ни одна не подошла к границе ближе 5%.")
+
+    _w_table = pd.DataFrame([
+        {
+            "Пул": s["label"],
+            "Статус": s["status"],
+            "Цена": (f"${s['price']:,.2f}" if s["price"] and s["price"] >= 1
+                     else (f"${s['price']:.4f}" if s["price"] else "—")),
+            "Полоса": (f"${s['lower']:,.0f}–${s['upper']:,.0f}".replace(",", " ")
+                       if s["lower"] and s["upper"] else "—"),
+            "До нижней": f"{s['to_lower']:+.1f}%" if s["to_lower"] is not None else "—",
+            "До верхней": f"{s['to_upper']:+.1f}%" if s["to_upper"] is not None else "—",
+            "Теряешь в день": (f"${s['rate_per_day']:,.4f}" if s["rate_per_day"]
+                               else "—"),
+        }
+        for s in _w_states
+    ])
+    st.dataframe(_w_table, hide_index=True, width="stretch")
+    st.caption(
+        "Отрицательное расстояние — цена уже за границей на столько процентов. "
+        "«Теряешь в день» — темп комиссий по истории замеров: столько позиция "
+        "перестаёт зарабатывать, пока стоит вне полосы. Проверка идёт на сервере "
+        "каждый час, в Telegram приходит одна строка при выходе из диапазона, "
+        "подходе к границе (ближе 5%) и возврате внутрь; пока позиция вне "
+        "диапазона, напоминание повторяется не чаще раза в 12 часов. "
+        "Диапазоны выставляешь ты — исполнения сделок здесь нет."
+    )
 
 # История доходности по дням: пишет суточная задача scripts/farm_track.py.
 _hist_records = load_farm_history()
@@ -684,6 +750,96 @@ else:
         "Истории доходности нет: суточная задача (09:00) запишет первый замер по всем "
         "позициям, и ряд появится здесь."
     )
+
+# ------------------------------------------------------------------ витрина блючип-пулов
+@st.cache_data(ttl=21600, show_spinner=False)
+def cached_blue_chips(limit: int, sort_by: str = "apyBase") -> dict:
+    """Витрина: DefiLlama (список ~11 МБ), кэш 6 часов.
+
+    При сбое сети отдаём последний снимок с диска: блок не должен пустеть из-за
+    недоступности источника, а на этой машине она штатно отваливается.
+    """
+    try:
+        rows = blue_select(blue_fetch_pools(), floors=BLUE_CHIPS["floors"],
+                           limit=limit, sort_by=sort_by)
+        if sort_by == "apyBase":  # снимок храним в основном режиме, остальное — вид
+            blue_save_snapshot(rows)
+        return {"rows": rows, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "error": None}
+    except Exception as exc:  # noqa: BLE001 — источник внешний, сбой штатен
+        snap = blue_load_snapshot()
+        return {"rows": snap["rows"][:limit], "read_at": snap.get("read_at"),
+                "stale": True, "error": f"{type(exc).__name__}: {exc}"[:160]}
+
+
+anchor("nav-blue")
+st.subheader("Витрина: лучшие блючип-пулы по реальному доходу")
+st.caption(
+    "Десятка лучших пулов, отобранных так, чтобы в списке не было приманок. "
+    "Условия: оба токена пары — блючипы (BTC, ETH, HYPE, золото, токенизированные "
+    "акции, стейблы), сеть крупная, TVL не меньше $10 млн — а для золота и акций "
+    "$1 млн, для HYPE $5 млн, потому что там рынок ещё маленький и общий порог "
+    "выкинул бы эти классы целиком. Плюс у пула должна быть торговля за сутки и "
+    "данные о доходе от комиссий. На одну пару — один пул, лучший по выбранной "
+    "метрике: иначе десятка строк уйдёт под ETH/USDC в разных тирах комиссии. "
+    "Ранжирую по доходу от комиссий (apyBase), а не по эмиссии: награды токенами "
+    "конечны и кончаются ровно тогда, когда ты только занёс деньги, поэтому они "
+    "идут отдельной колонкой. Источник — DefiLlama (yields), кэш 6 часов."
+)
+
+_blue_cols = st.columns([2, 2, 1])
+_blue_rows_n = _blue_cols[0].selectbox("Сколько строк", BLUE_CHIPS["rows"],
+                                       index=BLUE_CHIPS["rows"].index(BLUE_CHIPS["default_rows"]))
+_blue_sort_label = _blue_cols[1].selectbox("Ранжировать по", tuple(BLUE_SORTS.values()),
+                                           index=0)
+_blue_sort = next(k for k, v in BLUE_SORTS.items() if v == _blue_sort_label)
+_blue = cached_blue_chips(int(_blue_rows_n), _blue_sort)
+if _blue["error"]:
+    _blue_read = str(_blue.get("read_at") or "")
+    _blue_when = (f"{_blue_read[8:10]}.{_blue_read[5:7]} {_blue_read[11:16]} UTC"
+                  if len(_blue_read) >= 16 else "время неизвестно")
+    st.warning(
+        f"Свежие данные не пришли ({_blue['error']}) — показываю последний снимок "
+        f"({_blue_when})."
+        if _blue.get("rows") else
+        f"Данные DefiLlama не пришли: {_blue['error']}"
+    )
+
+if _blue.get("rows"):
+    _own_pairs = {str(p.get("pair") or "").replace("/", "-").upper() for p in farm_live}
+    _blue_df = pd.DataFrame([
+        {
+            "Пара": r["pair"],
+            "Инструмент": r["instrument"],
+            "Сеть": r["chain"],
+            "Протокол": r["project"],
+            "TVL": f"${r['tvl'] / 1e6:,.1f} млн".replace(",", " ") if r["tvl"] >= 1e6 else f"${r['tvl']:,.0f}",
+            "Доход от комиссий": f"{r['apy_base']:,.2f}%".replace(",", " ") if r["apy_base"] is not None else "—",
+            "Награды": f"{r['apy_reward']:,.2f}%" if r["apy_reward"] else "нет",
+            "Средняя 30 дней": f"{r['apy_mean30d']:,.1f}%" if r["apy_mean30d"] is not None else "—",
+            "Пометка": "аномальные данные" if r.get("flagged") else "",
+            "Объём 24ч": f"${r['volume_24h'] / 1e6:,.1f} млн".replace(",", " ") if r["volume_24h"] >= 1e6 else f"${r['volume_24h']:,.0f}",
+            "Моя пара": "да" if str(r["instrument"]).split(" · ")[0].upper() in _own_pairs else "",
+            "Разбор": r["url"],
+        }
+        for r in _blue["rows"]
+    ])
+    st.dataframe(
+        _blue_df, hide_index=True, width="stretch",
+        column_config={"Разбор": st.column_config.LinkColumn("Разбор", display_text="DefiLlama")},
+    )
+    st.caption(
+        "«Доход от комиссий» — то, что пул действительно платит с оборота. "
+        "«Средняя 30 дней» показывает устойчивость: если она в разы ниже текущей, "
+        "сегодняшняя цифра — всплеск, а не режим. «Пометка» — источник считает "
+        "данные пула аномальными: такие строки я не выбрасываю, потому что среди "
+        "них как раз твои пары (Base и Arbitrum WETH/USDC), но относиться к их "
+        "процентам надо как к заявке, а не как к факту: проверять на месте. "
+        "Узкий диапазон даст больше процентов, но и чаще будет выходить из полосы: "
+        "у концентрированной ликвидности доходность и риск простоя — одно и то же число."
+    )
+else:
+    st.caption("Витрина пуста: данных нет ни в сети, ни в последнем снимке.")
 
 # ------------------------------------------------------------------ сравнение пулов
 anchor("nav-pools")
