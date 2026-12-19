@@ -1,5 +1,5 @@
 {
-  "read_at": "2026-12-19T18:27:10+00:00",
+  "read_at": "2026-12-19T18:35:19+00:00",
   "rows": [
     {
       "pair": "ETH–NVDA",
@@ -190,44 +190,6 @@
       "tier": "0.01%",
       "pool_id": "c0bbcf6c-9454-4773-a19f-c6486484c287",
       "url": "https://defillama.com/yields/pool/c0bbcf6c-9454-4773-a19f-c6486484c287"
-    },
-    {
-      "pair": "ETH–STETH",
-      "instrument": "ETH-STETH",
-      "chain": "Ethereum",
-      "project": "curve dex",
-      "tvl": 10298196.0,
-      "apy_base": 1.95,
-      "apy_reward": 0.17062,
-      "apy_total": 2.12062,
-      "apy_mean30d": 2.76378,
-      "apy_base7d": null,
-      "il7d": null,
-      "volume_24h": 1334714.06,
-      "stable": false,
-      "flagged": false,
-      "tier": null,
-      "pool_id": "08eaf098-4957-4922-bfca-cc0c46505a43",
-      "url": "https://defillama.com/yields/pool/08eaf098-4957-4922-bfca-cc0c46505a43"
-    },
-    {
-      "pair": "QQQ–SPY",
-      "instrument": "SPY-QQQ · 0.02%",
-      "chain": "Robinhood Chain",
-      "project": "uniswap v4",
-      "tvl": 1178348.0,
-      "apy_base": 1.82441,
-      "apy_reward": null,
-      "apy_total": 1.82441,
-      "apy_mean30d": 1.82349,
-      "apy_base7d": null,
-      "il7d": null,
-      "volume_24h": 294491.80574,
-      "stable": false,
-      "flagged": false,
-      "tier": "0.02%",
-      "pool_id": "4cf7c972-4704-562a-adfe-704031720f37",
-      "url": "https://defillama.com/yields/pool/4cf7c972-4704-562a-adfe-704031720f37"
     }
   ]
 }

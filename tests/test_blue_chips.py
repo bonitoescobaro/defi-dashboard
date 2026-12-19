@@ -200,5 +200,19 @@ class SnapshotTest(unittest.TestCase):
                 self.assertEqual(blue_chips.load_snapshot()["rows"], [])
 
 
+class CommittedSnapshotTest(unittest.TestCase):
+    def test_committed_snapshot_has_no_non_evm_chains(self):
+        """Снимок в репозитории — то, что увидит облако при сбое сети.
+
+        Если правила отбора поменялись, а снимок пересобрать забыли, витрина
+        покажет старый список: Solana так и оставалась на экране после удаления.
+        """
+        snap = blue_chips.load_snapshot()
+        if not snap["rows"]:
+            self.skipTest("снимка витрины ещё нет")
+        for row in snap["rows"]:
+            self.assertIn(row["chain"], blue_chips.CHAINS, row["chain"])
+
+
 if __name__ == "__main__":
     unittest.main()

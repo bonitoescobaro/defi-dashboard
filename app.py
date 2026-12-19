@@ -15,10 +15,12 @@ import streamlit as st
 
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
+from src.blue_chips import CHAINS as BLUE_CHAINS
 from src.blue_chips import fetch_pools as blue_fetch_pools
 from src.blue_chips import load_snapshot as blue_load_snapshot
 from src.blue_chips import save_snapshot as blue_save_snapshot
 from src.blue_chips import select as blue_select
+from src.blue_chips import SELECTION_VERSION as BLUE_SELECTION_VERSION
 from src.blue_chips import SORTS as BLUE_SORTS
 from src.chains import hyperliquid_totals, native_balances
 from src.config import (
@@ -753,8 +755,13 @@ else:
 
 # ------------------------------------------------------------------ витрина блючип-пулов
 @st.cache_data(ttl=21600, show_spinner=False)
-def cached_blue_chips(limit: int, sort_by: str = "apyBase") -> dict:
+def cached_blue_chips(limit: int, sort_by: str, selection: int = BLUE_SELECTION_VERSION) -> dict:
     """Витрина: DefiLlama (список ~11 МБ), кэш 6 часов.
+
+    Параметр `selection` — версия правил отбора. Кэш Streamlit инвалидируется по
+    аргументам и по коду самой функции, но не по коду вызванных модулей: без этой
+    версии правка фильтра (например, удаление Solana) не меняла бы ключ кэша, и
+    старый список показывался бы ещё 6 часов.
 
     При сбое сети отдаём последний снимок с диска: блок не должен пустеть из-за
     недоступности источника, а на этой машине она штатно отваливается.
@@ -768,7 +775,8 @@ def cached_blue_chips(limit: int, sort_by: str = "apyBase") -> dict:
                 "error": None}
     except Exception as exc:  # noqa: BLE001 — источник внешний, сбой штатен
         snap = blue_load_snapshot()
-        return {"rows": snap["rows"][:limit], "read_at": snap.get("read_at"),
+        rows = [r for r in snap["rows"] if r.get("chain") in BLUE_CHAINS]
+        return {"rows": rows[:limit], "read_at": snap.get("read_at"),
                 "stale": True, "error": f"{type(exc).__name__}: {exc}"[:160]}
 
 
@@ -793,6 +801,10 @@ _blue_rows_n = _blue_cols[0].selectbox("Сколько строк", BLUE_CHIPS["
 _blue_sort_label = _blue_cols[1].selectbox("Ранжировать по", tuple(BLUE_SORTS.values()),
                                            index=0)
 _blue_sort = next(k for k, v in BLUE_SORTS.items() if v == _blue_sort_label)
+if _blue_cols[2].button("Перечитать", use_container_width=True,
+                        help="Забыть кэш витрины и собрать список заново из источника"):
+    cached_blue_chips.clear()
+    st.rerun()
 _blue = cached_blue_chips(int(_blue_rows_n), _blue_sort)
 if _blue["error"]:
     _blue_read = str(_blue.get("read_at") or "")
