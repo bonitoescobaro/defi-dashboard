@@ -22,6 +22,15 @@ from src.blue_chips import save_snapshot as blue_save_snapshot
 from src.blue_chips import select as blue_select
 from src.blue_chips import SELECTION_VERSION as BLUE_SELECTION_VERSION
 from src.blue_chips import SORTS as BLUE_SORTS
+from src.merkl import ACTION_LABELS as MERKL_ACTION_LABELS_RAW
+from src.merkl import by_asset as merkl_by_asset
+from src.merkl import fetch_live as merkl_fetch_live
+from src.merkl import holdings_by_class as merkl_holdings_by_class
+from src.merkl import load_snapshot as merkl_load_snapshot
+from src.merkl import save_snapshot as merkl_save_snapshot
+from src.merkl import select as merkl_select
+from src.merkl import SELECTION_VERSION as MERKL_SELECTION_VERSION
+from src.merkl import SORTS as MERKL_SORTS
 from src.chains import hyperliquid_totals, native_balances
 from src.config import (
     AAVE_PARAMS,
@@ -30,6 +39,7 @@ from src.config import (
     BLUE_CHIPS,
     COST_BASIS,
     KEY_LEVELS,
+    MERKL,
     POOL_COMPARE,
     PORTFOLIO,
     RATES,
@@ -180,6 +190,12 @@ def cached_cl(addresses: tuple[str, ...]) -> dict:
     return cl_portfolio(list(addresses), first_seen=first_seen_map(load_farm_history()))
 
 
+@st.cache_data(ttl=10800, show_spinner=False)
+def cached_portfolio() -> tuple[pd.DataFrame, float, str | None, str | None]:
+    """Портфель с ценами CoinMarketCap. Кэш 3 часа: несколько обновлений в сутки."""
+    return portfolio_snapshot()
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def cached_pools(price: float, low: float, high: float,
                  position_key: tuple | None = None) -> dict:
@@ -257,6 +273,7 @@ NAV_ITEMS = (
     ("Лендинг", "nav-lending"),
     ("Фарм", "nav-farm"),
     ("Витрина", "nav-blue"),
+    ("Merkl", "nav-merkl"),
     ("Сравнение пулов", "nav-pools"),
     ("Сценарий", "nav-scenario"),
     ("DCA", "nav-dca"),
@@ -268,6 +285,10 @@ NAV_ITEMS = (
     ("Отчёт", "nav-report"),
     ("Мои цели", "nav-trip"),
 )
+
+# Merkl: подписи действий → коды API. «все» — без фильтра по действию; порядок
+# как у Merkl, чтобы «держать» не уезжало вниз списка.
+MERKL_ACTION_LABELS = {"все": None, **{label: code for code, label in MERKL_ACTION_LABELS_RAW.items()}}
 
 # id монет для цен ключевых точек — берём из портфеля, чтобы не дублировать таблицу.
 LEVEL_ASSET_IDS = {row["token"]: row["cmc_id"] for row in PORTFOLIO}
@@ -853,6 +874,141 @@ if _blue.get("rows"):
 else:
     st.caption("Витрина пуста: данных нет ни в сети, ни в последнем снимке.")
 
+
+# ------------------------------------------------------------------ Merkl: где платят
+@st.cache_data(ttl=3600, show_spinner=False)
+def cached_merkl(amount: float, action: str, floor: float, affordable: bool,
+                 sort_by: str, rows_n: int,
+                 selection: int = MERKL_SELECTION_VERSION) -> dict:
+    """Кампании Merkl по активам Сергея. Кэш час, версия правил — в ключе.
+
+    `selection` — версия правил отбора: кэш Streamlit не видит правок в модуле
+    merkl.py, и без этого аргумента список жил бы по старым правилам (так Solana
+    оставалась в витрине после удаления).
+
+    При сбое сети отдаём последний снимок: пустой блок читается как «не платят
+    нигде», и это неверный вывод из недоступности источника.
+    """
+    try:
+        opps = merkl_fetch_live()
+        _df, _total, _stamp, _err = cached_portfolio()
+        hold = merkl_holdings_by_class(_df.to_dict("records"))
+        _code = MERKL_ACTION_LABELS.get(action)
+        actions = (_code,) if _code else None
+        rows = merkl_select(opps, hold, actions=actions, amount=amount, min_tvl=floor,
+                            affordable_only=affordable, limit=rows_n)
+        counts = merkl_by_asset(opps, min_tvl=floor)
+        result = {"rows": rows, "counts": counts, "holdings": hold,
+                  "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                  "error": None}
+        if sort_by == "campaign":
+            merkl_save_snapshot(rows)
+        return result
+    except Exception as exc:  # noqa: BLE001 — источник внешний, сбой штатен
+        snap = merkl_load_snapshot()
+        return {"rows": snap["rows"][:rows_n], "counts": {}, "holdings": {},
+                "read_at": snap.get("read_at"), "stale": True,
+                "error": f"{type(exc).__name__}: {exc}"[:160]}
+
+
+anchor("nav-merkl")
+st.subheader("Где платят за то, что у тебя уже есть (Merkl)")
+
+_merkl_cols = st.columns([2, 2, 1, 1])
+_merkl_action = _merkl_cols[0].selectbox("Что нужно сделать", tuple(MERKL_ACTION_LABELS))
+_merkl_floor = _merkl_cols[1].selectbox(
+    "Минимальный TVL пула", MERKL["floors"],
+    format_func=lambda v: f"${v / 1e3:,.0f} тыс".replace(",", " "),
+    index=MERKL["floors"].index(MERKL["min_tvl"]))
+_merkl_affordable = _merkl_cols[2].checkbox(
+    "Только своё", value=True,
+    help="Оставить кампании, куда можно зайти тем, что уже лежит на кошельке, — без покупок")
+_merkl_sort_label = _merkl_cols[3].selectbox("Считать", tuple(MERKL_SORTS.values()))
+_merkl_sort = next(k for k, v in MERKL_SORTS.items() if v == _merkl_sort_label)
+
+_merkl_amounts = st.columns([2, 2, 1, 1])
+_merkl_amount = _merkl_amounts[0].select_slider(
+    "Сколько заношу, $", options=list(MERKL["amounts"]),
+    value=float(MERKL["amount_default"]))
+_merkl_rows_n = _merkl_amounts[1].selectbox("Сколько строк", MERKL["rows"],
+                                            index=MERKL["rows"].index(MERKL["default_rows"]))
+if _merkl_amounts[2].button("Перечитать", use_container_width=True,
+                            help="Забыть кэш и спросить Merkl заново"):
+    cached_merkl.clear()
+    st.rerun()
+
+_merkl = cached_merkl(float(_merkl_amount), _merkl_action, float(_merkl_floor),
+                      bool(_merkl_affordable), _merkl_sort, int(_merkl_rows_n))
+if _merkl.get("error"):
+    _merkl_when = str(_merkl.get("read_at") or "")[:16].replace("T", " ")
+    st.warning(
+        f"Merkl не ответил ({_merkl['error']}) — показываю последний снимок ({_merkl_when} UTC)."
+        if _merkl.get("rows") else f"Merkl не ответил: {_merkl['error']}"
+    )
+
+if _merkl.get("rows"):
+    _merkl_df = pd.DataFrame([
+        {
+            "Что делать": r["need"],
+            "Сеть": r["chain"],
+            "Протокол": r["protocol"] or "—",
+            "Что требуется": r["what"],
+            "Платят": r["pays"],
+            "APR": f"{r['apr']:,.1f}%".replace(",", " "),
+            "TVL": f"${r['tvl'] / 1e6:,.1f} млн".replace(",", " ") if r["tvl"] >= 1e6 else f"${r['tvl'] / 1e3:,.0f} тыс".replace(",", " "),
+            "До конца": f"{r['ends_label']} ({r['days_left']:.0f} дн)" if r["ends_label"] else "—",
+            "За кампанию": f"${r['per_campaign']:,.2f}",
+            "В пересчёте на год": f"${r['per_year']:,.0f}".replace(",", " "),
+            "Мои $": f"${r['mine_usd']:,.0f}".replace(",", " ") if r["mine_usd"] > 0 else "—",
+            "Разбор": r["url"],
+        }
+        for r in _merkl["rows"]
+    ])
+    st.dataframe(
+        _merkl_df, hide_index=True, width="stretch",
+        column_config={
+            "Разбор": st.column_config.LinkColumn("Разбор", display_text="Merkl"),
+            "APR": st.column_config.TextColumn("APR", help="Награды кампании, приведённые к её TVL"),
+            "За кампанию": st.column_config.TextColumn(
+                "За кампанию", help="Что реально дойдёт до конца кампании на указанную сумму"),
+            "В пересчёте на год": st.column_config.TextColumn(
+                "В пересчёте на год", help="Тот же доход, растянутый на год: сравнивать с другими строками"),
+        },
+    )
+    st.caption(
+        "Годовые проценты у кампаний обманчивы, поэтому в таблице два числа: «За кампанию» — "
+        "сколько дойдёт на указанную сумму до её конца, и «В пересчёте на год» — та же скорость, "
+        "растянутая на год. Пример из живых данных: Looputo на Ethereum даёт 110% годовых, но "
+        "кампания кончается через 10 дней, поэтому на $250 это ~$8, а не $275. "
+        "Доход считается на твой размер, а не на TVL пула: награды делятся пропорционально "
+        "депозиту, поэтому в пул на $3 000 сумма в $500 входит с заметным размытием (колонка «APR» — "
+        "до твоего входа). «Платят» — разбор награды в долях: у того же Looputo Merkl пишет «LOP + wETH», "
+        "а в деньгах это чистый wETH, потому что 2,5 млн LOP стоят ноль; поэтому рядом с тикером — "
+        "доля в сумме, и «держать» означает именно баланс в кошельке (токен в лендинге не считается). "
+        "Если у кампании TVL меньше порога, её просто нет в списке: 200% на пуле в $50 тыс — "
+        "это не доходность, а невозможность выйти."
+    )
+elif not _merkl.get("error"):
+    _merkl_hold = _merkl.get("holdings") or {}
+    _merkl_zero = [c for c, usd in _merkl_hold.items()
+                   if usd >= 5 and not (_merkl.get("counts") or {}).get(c, 0)]
+    st.info(
+        "Сейчас за это не платят: под фильтр не подошла ни одна кампания. "
+        + (f"По активам {', '.join(sorted(_merkl_zero))} кампаний нет вообще. " if _merkl_zero else "")
+        + "Попробуй снять «Только своё» или опустить порог TVL."
+    )
+else:
+    st.caption("Данных нет ни в сети, ни в последнем снимке.")
+
+if _merkl.get("counts"):
+    _merkl_mine = {c: n for c, n in _merkl["counts"].items()
+                   if (_merkl.get("holdings") or {}).get(c, 0) >= 5}
+    _merkl_line = " · ".join(
+        f"{c} {n}" if n else f"{c} — ничего"
+        for c, n in sorted(_merkl_mine.items(), key=lambda kv: -(kv[1] or 0))
+    )
+    st.caption(f"Кампаний по моим активам: {_merkl_line}.")
+
 # ------------------------------------------------------------------ сравнение пулов
 anchor("nav-pools")
 st.subheader("Где та же полоса даёт больше: доходность на единицу ликвидности")
@@ -1377,12 +1533,8 @@ with mc2:
         st.error(f"Не посчитать месячный режим: {exc}")
 
 # ------------------------------------------------------------------ портфель (живые цены CMC)
-@st.cache_data(ttl=10800, show_spinner=False)
-def cached_portfolio() -> tuple[pd.DataFrame, float, str | None, str | None]:
-    """Портфель с ценами CoinMarketCap. Кэш 3 часа: несколько обновлений в сутки."""
-    return portfolio_snapshot()
-
-
+# (cached_portfolio объявлена выше, рядом с прочими кэшами: её вызывают и витрина
+#  наград Merkl, а объявление ниже по файлу не видно из более раннего блока.)
 def _msk_stamp(value: str | None) -> str:
     """Время CMC (UTC) → «25.11 14:20 МСК»."""
     if not value:

@@ -1,0 +1,26 @@
+{
+  "positions": {
+    "robinhood:0xffd0aecd6b9387c43ce2275743f22246e32d3bd5e1e7e6802ea11c6e61b97b0d": {
+      "since": "2026-12-20T05:57:57+00:00",
+      "status": "в диапазоне",
+      "label": "Fables ETH/USDG",
+      "nearest_pct": 14.2591001490931,
+      "checked_at": "2026-12-20T05:57:57+00:00"
+    },
+    "arbitrum:5805591": {
+      "since": "2026-12-20T05:57:57+00:00",
+      "status": "в диапазоне",
+      "label": "Uniswap v3 WETH/USDC",
+      "nearest_pct": 14.340689278840335,
+      "checked_at": "2026-12-20T05:57:57+00:00"
+    },
+    "base:8368680": {
+      "since": "2026-12-20T05:57:57+00:00",
+      "status": "в диапазоне",
+      "label": "Aerodrome Slipstream WETH/USDC",
+      "nearest_pct": 14.272137840858898,
+      "checked_at": "2026-12-20T05:57:57+00:00"
+    }
+  },
+  "updated_at": "2026-12-20T05:57:57+00:00"
+}
