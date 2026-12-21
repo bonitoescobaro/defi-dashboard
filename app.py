@@ -621,10 +621,16 @@ CHAIN_LABELS = {"arbitrum": "Arbitrum", "base": "Base", "ethereum": "Ethereum",
 
 
 def venue_label(row: dict) -> str:
+    """«Площадка (сеть)». Если площадка уже несёт скобку — сеть через точку.
+
+    Второй вид нужен для LP, который держит протокол: там площадка записана как
+    «Aerodrome (LP в протоколе)», и дописать «(Base)» дало бы две скобки подряд.
+    """
     venue = str(row.get("venue") or "")
+    chain = CHAIN_LABELS.get(str(row.get("chain")), row.get("chain"))
     if not venue:
         return "Fables (Robinhood Chain)"
-    return f"{venue} ({CHAIN_LABELS.get(str(row.get('chain')), row.get('chain'))})"
+    return f"{venue} · {chain}" if venue.endswith(")") else f"{venue} ({chain})"
 
 
 farm_read, farm_btn = st.columns([3, 1], vertical_alignment="bottom")
