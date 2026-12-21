@@ -30,9 +30,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src import cl, config, env, fables, farm_history  # noqa: E402
+from src import amm, cl, config, env, fables, farm_history  # noqa: E402
 
 DATA_FILE = "data/farm_history.json"
+EXTRA_FILES = ("data/amm_positions.json",)   # якоря позиций, которые держит протокол
 PUSH_TRIES = 3
 PUSH_SLEEP_S = 5
 
@@ -84,10 +85,10 @@ def git(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess:
 
 def push_history() -> tuple[bool, str]:
     """Коммит и пуш одного файла истории. Возвращает (получилось, пояснение)."""
-    status = git(["status", "--porcelain", DATA_FILE]).stdout.strip()
+    status = git(["status", "--porcelain", DATA_FILE, *EXTRA_FILES]).stdout.strip()
     if not status:
         return True, "история не изменилась, коммит не нужен"
-    git(["add", DATA_FILE])
+    git(["add", DATA_FILE, *EXTRA_FILES])
     git(["commit", "-m", "Фарм: суточный замер доходности позиции"])
     last = ""
     for attempt in range(PUSH_TRIES):
@@ -113,6 +114,7 @@ def main() -> int:
         ("Fables", fables.portfolio(addresses())),
         ("Uniswap v3 / Aerodrome", cl.portfolio(addresses(),
                                                 first_seen=cl.first_seen_map(records))),
+        ("vfat / Aerodrome AMM", amm.positions(addresses())),
     )
     live: list[dict] = []
     problems: list[str] = []
@@ -135,6 +137,9 @@ def main() -> int:
 
     if not args.dry:
         farm_history.save(records)
+        # Якоря для позиций, чьи комиссии не читаются отдельным полем: прирост
+        # стоимости вклада считается от первого замера.
+        amm.save_anchors(amm.refresh_anchors(live))
 
     parts = []
     for entry in written:

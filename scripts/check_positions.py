@@ -62,6 +62,9 @@ def read_positions() -> tuple[list[dict], list[str]]:
     # Наблюдатель тоже смотрит только на площадки с капиталом: иначе он каждый час
     # проверяет закрытые позиции и присылает тревоги про пустоту.
     live = farm_history.active_positions(live, getattr(config, "FARM_VENUES", None))
+    # У классического AMM нет полосы: следить за границами там нечего, а полей
+    # тика/цены у такой позиции нет вовсе.
+    live = [p for p in live if p.get("kind") != "amm"]
     return live, problems
 
 

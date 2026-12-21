@@ -91,11 +91,16 @@ def venue_of(record: dict) -> str:
 
 
 def keep_venue(record: dict, venues=None) -> bool:
-    """Подходит ли площадка записи под список активных (пусто/None — подходят все)."""
+    """Подходит ли площадка записи под список активных (пусто/None — подходят все).
+
+    Сравнение по началу строки: у одной площадки бывает несколько видов позиций
+    («Aerodrome Slipstream» и «Aerodrome (LP в протоколе)»), и держать их в списке
+    по отдельности значит забыть одну из них при следующей правке.
+    """
     if not venues:
         return True
-    allowed = {str(v).lower() for v in venues}
-    return venue_of(record).lower() in allowed
+    venue = venue_of(record).lower()
+    return any(venue.startswith(str(v).lower()) for v in venues)
 
 
 def active_positions(positions: list[dict], venues=None) -> list[dict]:

@@ -13,6 +13,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.amm import positions as amm_positions
+from src.amm import refresh_anchors as amm_refresh_anchors
+from src.amm import save_anchors as amm_save_anchors
 from src.attribution import attribute, totals as attr_totals
 from src.benchmark import build_series, daily_closes
 from src.blue_chips import CHAINS as BLUE_CHAINS
@@ -56,6 +59,7 @@ from src.farm_history import active_positions as farm_active_positions
 from src.farm_history import daily_fees as farm_daily_fees
 from src.farm_history import fee_summary as farm_fee_summary
 from src.farm_history import load as load_farm_history
+from src.farm_history import position_key as farm_position_key
 from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
@@ -192,6 +196,16 @@ def cached_fables(addresses: tuple[str, ...]) -> dict:
 def cached_cl(addresses: tuple[str, ...]) -> dict:
     """Позиции в концентрированной ликвидности: Uniswap V3 и Aerodrome Slipstream."""
     return cl_portfolio(list(addresses), first_seen=first_seen_map(load_farm_history()))
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def cached_amm(addresses: tuple[str, ...], known_pools: tuple[str, ...] = ()) -> dict:
+    """LP-позиции, которые держит протокол (vfat → Aerodrome): NFT на кошельке нет.
+
+    `known_pools` — пулы, уже прочитанные из контракта (`cached_cl`): без этого
+    одна и та же позиция приходила бы дважды — как NFT и как вклад в протоколе.
+    """
+    return amm_positions(list(addresses), known_pools=known_pools)
 
 
 @st.cache_data(ttl=10800, show_spinner=False)
@@ -590,7 +604,13 @@ st.caption(
 
 farm_now = cached_fables(tuple(addresses))
 cl_now = cached_cl(tuple(addresses))
-farm_all = list(farm_now["live"]) + list(cl_now["live"])
+# Пулы, которые уже читаются из контракта: их не берём из индексатора второй раз.
+_known_pools = tuple(sorted({
+    str(r.get("pool") or r.get("range_id") or "").lower() for r in cl_now["live"]
+    if (r.get("pool") or r.get("range_id"))
+}))
+amm_now = cached_amm(tuple(addresses), _known_pools)
+farm_all = list(farm_now["live"]) + list(cl_now["live"]) + list(amm_now["live"])
 # Только площадки, где реально стоит капитал: всё остальное читается, но в
 # таблицу и наблюдатель не попадает (см. FARM_VENUES в config.py).
 farm_live = farm_active_positions(farm_all, FARM_VENUES)
@@ -621,6 +641,7 @@ with farm_btn:
                  help="Забыть кэш и заново прочитать позиции, комиссии и доходность"):
         cached_fables.clear()
         cached_cl.clear()
+        cached_amm.clear()
         st.rerun()
 
 if not farm_live:
@@ -662,9 +683,10 @@ else:
             "Собрано": f"${p['claimed_usd']:,.4f}",
             "Накоплено": f"${p['unclaimed_usd']:,.4f}",
             "Доходность": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
-            "Доля активной ликв.": (f"{p['share_of_active_pct']:.2f}%"
-                                    if p["share_of_active_pct"] >= 0.01
-                                    else f"{p['share_of_active_pct']:.6f}%"),
+                        "Доля активной ликв.": ("—" if p.get("kind") == "amm" else
+                                                (f"{p['share_of_active_pct']:.2f}%"
+                                                 if p["share_of_active_pct"] >= 0.01
+                                                 else f"{p['share_of_active_pct']:.6f}%")),
         }
         for p in farm_live
     ])
@@ -676,12 +698,35 @@ else:
             "пока цена за её краем — доход нулевой."
         )
     for p in farm_live:
+        if p.get("kind") == "amm":
+            st.caption(
+                f"{p['pair']} · {venue_label(p)}: {p.get('note', '')}. Комиссии и награды "
+                "vfat реинвестирует в тот же LP, поэтому отдельного «сколько собрано» у "
+                "такой позиции нет — доход виден как прирост стоимости вклада."
+            )
+            continue
         if p["in_range"]:
             _claim = (f" Сбор комиссий стоит {p['claim_fee_bps'] / 100:.2f}% от суммы."
                       if p.get("claim_fee_bps") else "")
             st.caption(
                 f"{p['pair']} · {venue_label(p)}: в позиции {p['amount0']:.6f} "
                 f"{p['base_symbol']} и {p['amount1']:,.2f} {p['quote_symbol']}.{_claim}"
+            )
+
+    # Долив капитала делает «доходность по факту» обманчиво низкой: она делит все
+    # комиссии за весь срок на новый, больший капитал. Пока новый слой не наберёт
+    # свои комиссии, честная цифра — комиссии за сутки в графике ниже.
+    _cap_hist = load_farm_history()
+    for p in farm_live:
+        _key = farm_position_key(p)
+        _caps = [float(r["capital_usd"]) for r in _cap_hist
+                 if str(r.get("key") or "").lower() == _key and r.get("capital_usd")]
+        if len(_caps) >= 2 and _caps[-2] > 0 and abs(_caps[-1] - _caps[-2]) / _caps[-2] > 0.2:
+            st.caption(
+                f"Капитал в позиции изменился с ${_caps[-2]:,.2f} на ${_caps[-1]:,.2f} "
+                "(долив или вывод). «Доходность по факту» делит комиссии за весь срок на "
+                "новый капитал, поэтому сразу после переноса она занижена — смотри на "
+                "комиссии за сутки и на «Теряешь в день»."
             )
 
     # --- наблюдатель за диапазоном: границы, расстояние и цена простоя ---------
@@ -696,7 +741,8 @@ else:
             return str(value)
 
     st.markdown("**Наблюдатель за диапазоном**")
-    _w_states = watch_positions(farm_live, load_farm_history())
+    _w_states = watch_positions([p for p in farm_live if p.get("kind") != "amm"],
+                                load_farm_history())
     _w_prev = (watch_load_state().get("positions") or {})
     _near = [s for s in _w_states if s["status"] == "у границы"]
     _out = [s for s in _w_states if s["status"] == "вне диапазона"]

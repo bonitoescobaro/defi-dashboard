@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-21T18:35:06+00:00",
+ "read_at": "2026-12-21T18:45:33+00:00",
  "rows": [
   {
    "id": "17965327281344435891",
@@ -25,10 +25,10 @@
    "pays": "wETH 100%",
    "major_pct": 100.0,
    "reward_major": true,
-   "apr": 104.36880063281173,
+   "apr": 104.41300063540898,
    "native_apr": 0.0,
    "tvl": 172337.87031292767,
-   "daily_usd": 492.7862144705017,
+   "daily_usd": 492.9949085613356,
    "tvl_dust": false,
    "ends": 1798642800,
    "ends_label": "30.12.26",
@@ -41,10 +41,10 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 260.54404628147876,
-   "days_left": 8.850621372762102,
-   "per_year_money": 260.54404628147876,
-   "per_campaign": 6.317744396067875,
+   "per_year": 260.65438622457015,
+   "days_left": 8.843363334136429,
+   "per_year_money": 260.65438622457015,
+   "per_campaign": 6.3152368274526,
    "apr_after": 99.8551462512709
   },
   {
@@ -71,10 +71,10 @@
    "pays": "wETH 100%",
    "major_pct": 100.0,
    "reward_major": true,
-   "apr": 71.66356722188175,
+   "apr": 71.69798291343164,
    "native_apr": 0.0,
-   "tvl": 276408.5734434536,
-   "daily_usd": 542.4317036253585,
+   "tvl": 276631.12417190935,
+   "daily_usd": 542.8707163078685,
    "tvl_dust": false,
    "ends": 1798642800,
    "ends_label": "30.12.26",
@@ -87,11 +87,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 178.90966594581485,
-   "days_left": 8.850621375069021,
-   "per_year_money": 178.90966594581485,
-   "per_campaign": 4.338251270209554,
-   "apr_after": 99.90963591083104
+   "per_year": 178.91054513465716,
+   "days_left": 8.84336333931872,
+   "per_year_money": 178.91054513465716,
+   "per_campaign": 4.334714947565354,
+   "apr_after": 99.90970854342358
   },
   {
    "id": "6609521675456928679",
@@ -135,9 +135,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 7.388569157618017,
-   "days_left": 16.808954607041347,
+   "days_left": 16.801696575319877,
    "per_year_money": 0.0,
-   "per_campaign": 0.34025787282571773,
+   "per_campaign": 0.3401109509919581,
    "apr_after": 99.97439941017547
   },
   {
@@ -165,9 +165,9 @@
    "pays": "WLD 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 4.422304487070753,
-   "native_apr": 0.056145743714118304,
-   "tvl": 1840454.320178696,
+   "apr": 4.420871790634795,
+   "native_apr": 0.05615627097764552,
+   "tvl": 1841050.7664159855,
    "daily_usd": 222.98765475,
    "tvl_dust": false,
    "ends": 1798779540,
@@ -180,11 +180,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 11.054259650980853,
-   "days_left": 10.433260211274028,
+   "per_year": 11.05067888259412,
+   "days_left": 10.42600218359519,
    "per_year_money": 0.0,
-   "per_campaign": 0.3159779928264944,
-   "apr_after": 99.9864182423402
+   "per_campaign": 0.3156558963291385,
+   "apr_after": 99.98642264183235
   },
   {
    "id": "9244265805839781330",
@@ -225,9 +225,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 3.749609909046223,
-   "days_left": 24.850621283131616,
+   "days_left": 24.843363253946105,
    "per_year_money": 0.0,
-   "per_campaign": 0.2552880433128364,
+   "per_campaign": 0.25521348227679763,
    "apr_after": 99.98959757456598
   },
   {
@@ -255,8 +255,8 @@
    "reward_major": false,
    "apr": 1.5,
    "native_apr": 0.0,
-   "tvl": 493223.19584104815,
-   "daily_usd": 20.269446404426635,
+   "tvl": 493474.15437136503,
+   "daily_usd": 20.279759768686233,
    "tvl_dust": false,
    "ends": 1800025200,
    "ends_label": "15.01.27",
@@ -268,11 +268,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7481002007649025,
-   "days_left": 24.85062121618401,
+   "per_year": 3.748101166427246,
+   "days_left": 24.843363180924896,
    "per_year_money": 0.0,
-   "per_campaign": 0.25518525580688173,
-   "apr_after": 99.94933868706406
+   "per_campaign": 0.25511079045589125,
+   "apr_after": 99.94936443805989
   },
   {
    "id": "6896891625812842941",
@@ -297,12 +297,12 @@
     "USDG"
    ],
    "pays": "USDG 100%",
-   "major_pct": 100.0,
+   "major_pct": 99.99999999999999,
    "reward_major": true,
-   "apr": 2.3133625773552406,
+   "apr": 2.3134112052587756,
    "native_apr": 0.0,
    "tvl": 874528.1277280289,
-   "daily_usd": 55.42741489124839,
+   "daily_usd": 55.42858,
    "tvl_dust": false,
    "ends": 1799046900,
    "ends_label": "04.01.27",
@@ -315,10 +315,10 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 5.7817536224441195,
-   "days_left": 13.527704588365223,
-   "per_year_money": 5.7817536224441195,
-   "per_campaign": 0.21428453426612207,
+   "per_year": 5.781875157459929,
+   "days_left": 13.52044655561999,
+   "per_year_money": 5.781875157459929,
+   "per_campaign": 0.21417406591151752,
    "apr_after": 99.97142132478217
   },
   {
@@ -363,9 +363,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 8.268674021439054,
-   "days_left": 9.225621249913065,
+   "days_left": 9.218363216900164,
    "per_year_money": 8.268674021439054,
-   "per_campaign": 0.20899631441312946,
+   "per_campaign": 0.20883189164868968,
    "apr_after": 99.95468264305664
   },
   {
@@ -406,14 +406,14 @@
     "On the same page, delegate balance viewing to Merkl. Your position stays confidential. Without this delegation you are not eligible.",
     "Hold csteakUSDT in a self-custodied wallet for the whole campaign. Zama sends the rewards directly."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 1.706125859289546,
-   "days_left": 24.18395460207429,
+   "deposit": 34.126264899526035,
+   "per_year": 1.706207275766701,
+   "days_left": 24.176696567698208,
    "per_year_money": 0.0,
-   "per_campaign": 0.11304348034652978,
-   "apr_after": 99.99378987690017
+   "per_campaign": 0.11301494681591921,
+   "apr_after": 99.99378958055253
   },
   {
    "id": "5580417677066035275",
@@ -456,9 +456,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 6.597607656359754,
-   "days_left": 5.892287877133048,
+   "days_left": 5.885029841815983,
    "per_year_money": 0.0,
-   "per_campaign": 0.1065068592099966,
+   "per_campaign": 0.10637566559526238,
    "apr_after": 99.88731925398216
   },
   {
@@ -499,14 +499,14 @@
     "On the same page, delegate balance viewing to Merkl. Your position stays confidential. Without this delegation you are not eligible.",
     "Hold cfcUSDT in a self-custodied wallet for the whole campaign. Zama sends the rewards directly."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 1.4489322066516295,
-   "days_left": 26.183954733684658,
+   "deposit": 34.126264899526035,
+   "per_year": 1.4490013539335165,
+   "days_left": 26.17669671283276,
    "per_year_money": 0.0,
-   "per_campaign": 0.10394185016751806,
-   "apr_after": 99.99973141820023
+   "per_campaign": 0.10391799720110056,
+   "apr_after": 99.99973140538272
   },
   {
    "id": "18203034910114491392",
@@ -533,10 +533,10 @@
    "pays": "ZAMA 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 4.212400578043521,
-   "native_apr": 8.4011793047888,
+   "apr": 4.219836233260895,
+   "native_apr": 9.183590977595912,
    "tvl": 12806835.245708246,
-   "daily_usd": 1478.0142518336866,
+   "daily_usd": 1480.6232165271874,
    "tvl_dust": false,
    "ends": 1800140400,
    "ends_label": "16.01.27",
@@ -546,14 +546,14 @@
     "Keep the deposit active. Withdrawals reduce your accrual in real time.",
     "Check each campaign's rules for minimum supply amounts or address restrictions."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 1.4374625493975155,
-   "days_left": 26.183954734264148,
+   "deposit": 34.126264899526035,
+   "per_year": 1.4400686539501064,
+   "days_left": 26.17669671341501,
    "per_year_money": 0.0,
-   "per_campaign": 0.10311905294691641,
-   "apr_after": 99.99973354427706
+   "per_campaign": 0.10327737096150062,
+   "apr_after": 99.999733531561
   },
   {
    "id": "1074559067708086232",
@@ -597,9 +597,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 2.748468911714299,
-   "days_left": 9.808954603316055,
+   "days_left": 9.801696569036555,
    "per_year_money": 0.0,
-   "per_campaign": 0.0738619363935097,
+   "per_campaign": 0.07380728301932514,
    "apr_after": 99.99025684457882
   },
   {
@@ -641,9 +641,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 3.7499152042850037,
-   "days_left": 6.933954701796174,
+   "days_left": 6.926696661994965,
    "per_year_money": 0.0,
-   "per_campaign": 0.07123764975914784,
+   "per_campaign": 0.07116308254324687,
    "apr_after": 99.99773878093343
   },
   {
@@ -671,10 +671,10 @@
    "pays": "WMON 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 1.4999979015779628,
-   "native_apr": 1.003055447410587,
+   "apr": 1.4956854770552732,
+   "native_apr": 1.002813021578,
    "tvl": 3788267.959699456,
-   "daily_usd": 155.6820271277867,
+   "daily_usd": 155.23444850729555,
    "tvl_dust": false,
    "ends": 1798477200,
    "ends_label": "28.12.26",
@@ -686,10 +686,10 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7497472960475293,
-   "days_left": 6.933954642014923,
+   "per_year": 3.7389669461708035,
+   "days_left": 6.92669661252311,
    "per_year_money": 0.0,
-   "per_campaign": 0.07123445936934704,
+   "per_campaign": 0.07095531419281419,
    "apr_after": 99.99340111350509
   },
   {
@@ -717,10 +717,10 @@
    "pays": "GHO 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 4.082183921380682,
+   "apr": 4.082176993797114,
    "native_apr": 0.0,
-   "tvl": 864794.955647218,
-   "daily_usd": 96.71923460915599,
+   "tvl": 864705.4822161612,
+   "daily_usd": 96.70906372364529,
    "tvl_dust": false,
    "ends": 1799334000,
    "ends_label": "07.01.27",
@@ -729,14 +729,14 @@
     "Borrow assets on Fluid.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 1.3929754524991895,
-   "days_left": 16.850621280924038,
+   "deposit": 34.126264899526035,
+   "per_year": 1.393039557196424,
+   "days_left": 16.84336325176336,
    "per_year_money": 0.0,
-   "per_campaign": 0.06430822411969214,
-   "apr_after": 99.99605417565787
+   "per_campaign": 0.06428348297516424,
+   "apr_after": 99.99605357906995
   },
   {
    "id": "1682296689571099010",
@@ -775,14 +775,14 @@
     "Lend assets on Fluid.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 1.2759001810371144,
-   "days_left": 16.850621281514567,
+   "deposit": 34.126264899526035,
+   "per_year": 1.2759610686875236,
+   "days_left": 16.843363252337333,
    "per_year_money": 0.0,
-   "per_campaign": 0.05890331710595148,
-   "apr_after": 99.99638580997
+   "per_campaign": 0.058880755549984946,
+   "apr_after": 99.99638563749605
   },
   {
    "id": "5118152575138075167",
@@ -824,9 +824,9 @@
    "missing": "",
    "deposit": 250.0,
    "per_year": 10.97906594579243,
-   "days_left": 0.9756212086064948,
+   "days_left": 0.9683631738937564,
    "per_year_money": 10.97906594579243,
-   "per_campaign": 0.029346327636724436,
+   "per_campaign": 0.02912800861823675,
    "apr_after": 99.80969041629481
   },
   {
@@ -859,9 +859,9 @@
    "major_pct": 0.0,
    "reward_major": false,
    "apr": 5.36,
-   "native_apr": 2.5426477312618694,
+   "native_apr": 2.5426489084539243,
    "tvl": 22794974.96754382,
-   "daily_usd": 1759.4924504284518,
+   "daily_usd": 1759.491715248632,
    "tvl_dust": false,
    "ends": 1798725600,
    "ends_label": "31.12.26",
@@ -871,14 +871,14 @@
     "Your accrual is based on your net position: frxUSD supply minus frxUSD, USDT, USDC, GHO borrows. Borrowing frxUSD, USDT, USDC, GHO reduces your rewards.",
     "Check each campaign's rules for minimum supply amounts or address restrictions."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 0.9614097776504976,
-   "days_left": 9.808954734843638,
+   "deposit": 34.126264899526035,
+   "per_year": 0.9614552572599222,
+   "days_left": 9.801696714027612,
    "per_year_money": 0.0,
-   "per_campaign": 0.02583678079619128,
-   "apr_after": 99.99985029777251
+   "per_campaign": 0.02581888448155932,
+   "apr_after": 99.99985029062827
   },
   {
    "id": "16254589895618563187",
@@ -917,14 +917,14 @@
     "Lend assets on Aave.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.12463636771673,
+   "mine_usd": 34.126264899526035,
    "missing": "",
-   "deposit": 34.12463636771673,
-   "per_year": 0.769237804483643,
-   "days_left": 9.808954712055899,
+   "deposit": 34.126264899526035,
+   "per_year": 0.7692745147261015,
+   "days_left": 9.80169667887467,
    "per_year_money": 0.0,
-   "per_campaign": 0.020672380238305105,
-   "apr_after": 99.9996361196054
+   "per_campaign": 0.020658069742832203,
+   "apr_after": 99.99963610223996
   }
  ]
 }
