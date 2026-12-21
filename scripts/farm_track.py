@@ -1,14 +1,18 @@
 """Суточный замер фактической доходности LP-позиций.
 
 Запускается планировщиком Hermes раз в сутки в режиме «без агента»: сам читает
-позиции с цепи (Fables — своей линзой, Uniswap V3 и Aerodrome Slipstream — как
-NFT-позиции), дописывает по каждой замер в data/farm_history.json, коммитит и
-пушит — чтобы график тренда был виден и в облачном дашборде. Печатает одну
-строку, она же и уходит в Telegram.
+активные позиции с цепи (Fables — своей линзой, Uniswap V3 и Aerodrome
+Slipstream — как NFT-позиции), дописывает по каждой замер в
+data/farm_history.json, коммитит и пушит — чтобы график комиссий был виден и в
+облачном дашборде. Печатает одну строку, она же и уходит в Telegram.
+
+Мерятся только площадки из FARM_VENUES (src/config.py): у Сергея капитал стоит в
+одном пуле, и закрытые позиции не должны писать нули в историю — по этим средним
+он выбирает, где держать деньги.
 
 Зачем: доходность за неполные сутки — шум, суточные комиссии пула гуляют в разы.
-Один замер в день по всем позициям даёт тренд, по которому видно, какая площадка
-на одной и той же полосе платит лучше.
+Один замер в день по всем позициям даёт тренд, а дашборд показывает разницу между
+соседними замерами как «комиссии за сутки» в долларах.
 
 Запуск вручную:
     ./.venv/Scripts/python scripts/farm_track.py            # записать, без отправки
@@ -26,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src import cl, env, fables, farm_history  # noqa: E402
+from src import cl, config, env, fables, farm_history  # noqa: E402
 
 DATA_FILE = "data/farm_history.json"
 PUSH_TRIES = 3
@@ -116,6 +120,9 @@ def main() -> int:
         live.extend(snapshot["live"])
         if snapshot.get("reason"):
             problems.append(f"{name}: {snapshot['reason']}")
+    # Мерим только площадки, где реально стоит капитал: закрытая позиция иначе
+    # пишет нули в историю и портит средние, по которым выбирается пул.
+    live = farm_history.active_positions(live, getattr(config, "FARM_VENUES", None))
     if not live:
         print("LP-позиций нет: " + ("; ".join(problems) or "все диапазоны закрыты") + ".")
         return 1

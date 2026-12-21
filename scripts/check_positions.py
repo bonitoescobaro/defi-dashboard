@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src import cl, env, fables, farm_history, watch  # noqa: E402
+from src import cl, config, env, fables, farm_history, watch  # noqa: E402
 
 STATE = ROOT / "data" / "positions_state.json"
 PUSH_TRIES = 3
@@ -59,6 +59,9 @@ def read_positions() -> tuple[list[dict], list[str]]:
         live.extend(snapshot["live"])
         if snapshot.get("reason"):
             problems.append(f"{name}: {snapshot['reason']}")
+    # Наблюдатель тоже смотрит только на площадки с капиталом: иначе он каждый час
+    # проверяет закрытые позиции и присылает тревоги про пустоту.
+    live = farm_history.active_positions(live, getattr(config, "FARM_VENUES", None))
     return live, problems
 
 

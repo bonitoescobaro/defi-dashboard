@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-20T06:23:10+00:00",
+ "read_at": "2026-12-21T18:35:06+00:00",
  "rows": [
   {
    "id": "17965327281344435891",
@@ -25,10 +25,10 @@
    "pays": "wETH 100%",
    "major_pct": 100.0,
    "reward_major": true,
-   "apr": 110.34700586187667,
+   "apr": 104.36880063281173,
    "native_apr": 0.0,
-   "tvl": 168614.2623645927,
-   "daily_usd": 509.7555889737458,
+   "tvl": 172337.87031292767,
+   "daily_usd": 492.7862144705017,
    "tvl_dust": false,
    "ends": 1798642800,
    "ends_label": "30.12.26",
@@ -41,11 +41,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 275.4590985831207,
-   "days_left": 10.358909849759053,
-   "per_year_money": 275.4590985831207,
-   "per_campaign": 7.817687587721751,
-   "apr_after": 99.85195209661342
+   "per_year": 260.54404628147876,
+   "days_left": 8.850621372762102,
+   "per_year_money": 260.54404628147876,
+   "per_campaign": 6.317744396067875,
+   "apr_after": 99.8551462512709
   },
   {
    "id": "13448773447404336653",
@@ -71,10 +71,10 @@
    "pays": "wETH 100%",
    "major_pct": 100.0,
    "reward_major": true,
-   "apr": 71.3018631135409,
+   "apr": 71.66356722188175,
    "native_apr": 0.0,
-   "tvl": 290863.5851534377,
-   "daily_usd": 567.852144387834,
+   "tvl": 276408.5734434536,
+   "daily_usd": 542.4317036253585,
    "tvl_dust": false,
    "ends": 1798642800,
    "ends_label": "30.12.26",
@@ -87,57 +87,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 177.9941260662186,
-   "days_left": 10.358909854458439,
-   "per_year_money": 177.9941260662186,
-   "per_campaign": 5.051575634364574,
-   "apr_after": 99.91412286724159
-  },
-  {
-   "id": "9630603095813036804",
-   "action": "LEND",
-   "need": "внести в лендинг",
-   "chain": "World Chain",
-   "chain_id": 480,
-   "evm": true,
-   "protocol": "Morpho",
-   "detail": "Supply to the Re7 WETH vault on Morpho on World Chain",
-   "tokens": [
-    "WETH",
-    "Re7WETH"
-   ],
-   "classes": [
-    "ETH",
-    null
-   ],
-   "lp": false,
-   "what": "WETH/Re7WETH",
-   "rewards": [
-    "WLD"
-   ],
-   "pays": "WLD 100%",
-   "major_pct": 0.0,
-   "reward_major": false,
-   "apr": 4.7140415672522895,
-   "native_apr": 0.055009950212476386,
-   "tvl": 1924644.0227611405,
-   "daily_usd": 248.57128562903225,
-   "tvl_dust": false,
-   "ends": 1798779540,
-   "ends_label": "01.01.27",
-   "url": "https://lite.morpho.org/world chain/earn",
-   "steps": [
-    "Lend assets on Morpho.",
-    "Rewards accumulate automatically."
-   ],
-   "mine_usd": 2820.32,
-   "missing": "",
-   "deposit": 250.0,
-   "per_year": 11.7835733008891,
-   "days_left": 11.941548702796853,
-   "per_year_money": 0.0,
-   "per_campaign": 0.38551812182340783,
-   "apr_after": 99.98701227199815
+   "per_year": 178.90966594581485,
+   "days_left": 8.850621375069021,
+   "per_year_money": 178.90966594581485,
+   "per_campaign": 4.338251270209554,
+   "apr_after": 99.90963591083104
   },
   {
    "id": "6609521675456928679",
@@ -164,10 +118,10 @@
    "pays": "aCelUSDT 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 2.828405247272098,
-   "native_apr": 0.005271171685191691,
-   "tvl": 1020671.7637686176,
-   "daily_usd": 79.09242116125,
+   "apr": 2.9561844637062165,
+   "native_apr": 0.0052654309081436815,
+   "tvl": 976290.0004981786,
+   "daily_usd": 79.0710501793,
    "tvl_dust": false,
    "ends": 1799330400,
    "ends_label": "07.01.27",
@@ -180,11 +134,57 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 7.0692815914930085,
-   "days_left": 18.317243085909222,
+   "per_year": 7.388569157618017,
+   "days_left": 16.808954607041347,
    "per_year_money": 0.0,
-   "per_campaign": 0.35476643658663193,
-   "apr_after": 99.97551232534438
+   "per_campaign": 0.34025787282571773,
+   "apr_after": 99.97439941017547
+  },
+  {
+   "id": "9630603095813036804",
+   "action": "LEND",
+   "need": "внести в лендинг",
+   "chain": "World Chain",
+   "chain_id": 480,
+   "evm": true,
+   "protocol": "Morpho",
+   "detail": "Supply to the Re7 WETH vault on Morpho on World Chain",
+   "tokens": [
+    "WETH",
+    "Re7WETH"
+   ],
+   "classes": [
+    "ETH",
+    null
+   ],
+   "lp": false,
+   "what": "WETH/Re7WETH",
+   "rewards": [
+    "WLD"
+   ],
+   "pays": "WLD 100%",
+   "major_pct": 0.0,
+   "reward_major": false,
+   "apr": 4.422304487070753,
+   "native_apr": 0.056145743714118304,
+   "tvl": 1840454.320178696,
+   "daily_usd": 222.98765475,
+   "tvl_dust": false,
+   "ends": 1798779540,
+   "ends_label": "01.01.27",
+   "url": "https://lite.morpho.org/world chain/earn",
+   "steps": [
+    "Lend assets on Morpho.",
+    "Rewards accumulate automatically."
+   ],
+   "mine_usd": 2820.32,
+   "missing": "",
+   "deposit": 250.0,
+   "per_year": 11.054259650980853,
+   "days_left": 10.433260211274028,
+   "per_year_money": 0.0,
+   "per_campaign": 0.3159779928264944,
+   "apr_after": 99.9864182423402
   },
   {
    "id": "9244265805839781330",
@@ -211,8 +211,8 @@
    "reward_major": false,
    "apr": 1.4999999999999998,
    "native_apr": 0.0,
-   "tvl": 2487956.0685497886,
-   "daily_usd": 102.24476994040226,
+   "tvl": 2403035.672034525,
+   "daily_usd": 98.7548906315558,
    "tvl_dust": false,
    "ends": 1800025200,
    "ends_label": "15.01.27",
@@ -224,11 +224,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7496232225249146,
-   "days_left": 26.358909771348593,
+   "per_year": 3.749609909046223,
+   "days_left": 24.850621283131616,
    "per_year_money": 0.0,
-   "per_campaign": 0.2707835073947605,
-   "apr_after": 99.9899526006644
+   "per_campaign": 0.2552880433128364,
+   "apr_after": 99.98959757456598
   },
   {
    "id": "2247635842062377188",
@@ -253,10 +253,10 @@
    "pays": "YO 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 1.4999999999999998,
+   "apr": 1.5,
    "native_apr": 0.0,
-   "tvl": 514109.8993191413,
-   "daily_usd": 21.127804081608545,
+   "tvl": 493223.19584104815,
+   "daily_usd": 20.269446404426635,
    "tvl_dust": false,
    "ends": 1800025200,
    "ends_label": "15.01.27",
@@ -268,58 +268,11 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7481773462487236,
-   "days_left": 26.358909682992984,
+   "per_year": 3.7481002007649025,
+   "days_left": 24.85062121618401,
    "per_year_money": 0.0,
-   "per_campaign": 0.27067909080989155,
-   "apr_after": 99.95139589996597
-  },
-  {
-   "id": "3953054872876779872",
-   "action": "POOL",
-   "need": "LP-пул",
-   "chain": "Ethereum",
-   "chain_id": 1,
-   "evm": true,
-   "protocol": "Ekubo",
-   "detail": "Ekubo ETH-wstETH 0.0050%",
-   "tokens": [
-    "wstETH",
-    "ETH"
-   ],
-   "classes": [
-    "ETH",
-    "ETH"
-   ],
-   "lp": true,
-   "what": "wstETH/ETH",
-   "rewards": [
-    "USDC"
-   ],
-   "pays": "USDC 100%",
-   "major_pct": 100.0,
-   "reward_major": true,
-   "apr": 3.1722990616834026,
-   "native_apr": 8.036321102688616,
-   "tvl": 575191.5768253485,
-   "daily_usd": 49.9912246425,
-   "tvl_dust": false,
-   "ends": 1798675200,
-   "ends_label": "31.12.26",
-   "url": "https://app.ekubo.org/positions/new?baseCurrency=ETH&quoteCurrency=wstETH",
-   "steps": [
-    "Go to Ekubo and deposit ETH / wstETH.",
-    "Rewards accrue proportionally to your share of qualifying liquidity.",
-    "Check each campaign's rules: in-range or out-of-range requirements, hooks, and eligible price ranges vary per campaign."
-   ],
-   "mine_usd": 2820.32,
-   "missing": "",
-   "deposit": 250.0,
-   "per_year": 7.927302149063588,
-   "days_left": 10.733909730215867,
-   "per_year_money": 7.927302149063588,
-   "per_campaign": 0.23312587855395836,
-   "apr_after": 99.95655510306028
+   "per_campaign": 0.25518525580688173,
+   "apr_after": 99.94933868706406
   },
   {
    "id": "6896891625812842941",
@@ -346,10 +299,10 @@
    "pays": "USDG 100%",
    "major_pct": 100.0,
    "reward_major": true,
-   "apr": 1.5007140140376236,
+   "apr": 2.3133625773552406,
    "native_apr": 0.0,
-   "tvl": 1348112.7379740987,
-   "daily_usd": 55.42826516110577,
+   "tvl": 874528.1277280289,
+   "daily_usd": 55.42741489124839,
    "tvl_dust": false,
    "ends": 1799046900,
    "ends_label": "04.01.27",
@@ -362,152 +315,58 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7510894164505304,
-   "days_left": 15.035993068005752,
-   "per_year_money": 3.7510894164505304,
-   "per_campaign": 0.15452425880334222,
-   "apr_after": 99.98145899519771
+   "per_year": 5.7817536224441195,
+   "days_left": 13.527704588365223,
+   "per_year_money": 5.7817536224441195,
+   "per_campaign": 0.21428453426612207,
+   "apr_after": 99.97142132478217
   },
   {
-   "id": "5580417677066035275",
-   "action": "HOLD",
-   "need": "держать",
+   "id": "3953054872876779872",
+   "action": "POOL",
+   "need": "LP-пул",
    "chain": "Ethereum",
    "chain_id": 1,
    "evm": true,
-   "protocol": "Pendle",
-   "detail": "Hold Pendle YT or LP of wETH from the SY Flagship WETH SuperVault market",
+   "protocol": "Ekubo",
+   "detail": "Ekubo ETH-wstETH 0.0050%",
    "tokens": [
-    "wETH",
-    "SY-superWETH"
+    "wstETH",
+    "ETH"
    ],
    "classes": [
     "ETH",
-    null
+    "ETH"
    ],
-   "lp": false,
-   "what": "wETH/SY-superWETH",
+   "lp": true,
+   "what": "wstETH/ETH",
    "rewards": [
-    "sUP"
+    "USDC"
    ],
-   "pays": "sUP 100%",
-   "major_pct": 0.0,
-   "reward_major": false,
-   "apr": 2.710945387389101,
-   "native_apr": 3.679571268655614,
-   "tvl": 232932.7295613067,
-   "daily_usd": 17.300490651402118,
+   "pays": "USDC 100%",
+   "major_pct": 100.0,
+   "reward_major": true,
+   "apr": 3.3089691459346304,
+   "native_apr": 4.810180311199591,
+   "tvl": 551415.0062192951,
+   "daily_usd": 49.98945869,
    "tvl_dust": false,
-   "ends": 1798387200,
-   "ends_label": "27.12.26",
-   "url": "https://app.pendle.finance/trade/markets/",
+   "ends": 1798675200,
+   "ends_label": "31.12.26",
+   "url": "https://app.ekubo.org/positions/new?baseCurrency=ETH&quoteCurrency=wstETH",
    "steps": [
-    "Deposit wETH into Pendle, and get the YT or LP associated to SY Flagship WETH SuperVault.",
-    "Rewards accumulate automatically."
+    "Go to Ekubo and deposit ETH / wstETH.",
+    "Rewards accrue proportionally to your share of qualifying liquidity.",
+    "Check each campaign's rules: in-range or out-of-range requirements, hooks, and eligible price ranges vary per campaign."
    ],
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 6.7700973177149075,
-   "days_left": 7.40057634404688,
-   "per_year_money": 0.0,
-   "per_campaign": 0.13726745768870185,
-   "apr_after": 99.89278794339944
-  },
-  {
-   "id": "3569444016434189860",
-   "action": "HOLD",
-   "need": "держать",
-   "chain": "Ethereum",
-   "chain_id": 1,
-   "evm": true,
-   "protocol": "Zama",
-   "detail": "Deposit into Zama Flowdesk High Yield USDT",
-   "tokens": [
-    "cfcUSDT",
-    "USDT"
-   ],
-   "classes": [
-    null,
-    "USDT"
-   ],
-   "lp": false,
-   "what": "cfcUSDT/USDT",
-   "rewards": [
-    "ZAMA"
-   ],
-   "pays": "ZAMA 100%",
-   "major_pct": 0.0,
-   "reward_major": false,
-   "apr": 4.863123348235811,
-   "native_apr": 0.0,
-   "tvl": 12756157.024784854,
-   "daily_usd": 1699.58260441078,
-   "tvl_dust": false,
-   "ends": 1800140400,
-   "ends_label": "16.01.27",
-   "url": "https://app.zama.org/earn/ethereum/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e/flowdesk-usdt-high-yield",
-   "steps": [
-    "Deposit USDT into the Flowdesk Confidential High Yield USDT vault on Zama: https://app.zama.org/earn/ethereum/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e/flowdesk-usdt-high-yield",
-    "On the same page, delegate balance viewing to Merkl. Your position stays confidential. Without this delegation you are not eligible.",
-    "Hold cfcUSDT in a self-custodied wallet for the whole campaign. Zama sends the rewards directly."
-   ],
-   "mine_usd": 34.13393038262214,
-   "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 1.6599706962274297,
-   "days_left": 27.69224320952815,
-   "per_year_money": 0.0,
-   "per_campaign": 0.12594058148115,
-   "apr_after": 99.99973241283422
-  },
-  {
-   "id": "18203034910114491392",
-   "action": "LEND",
-   "need": "внести в лендинг",
-   "chain": "Ethereum",
-   "chain_id": 1,
-   "evm": true,
-   "protocol": "Morpho",
-   "detail": "Supply to Flowdesk Confidential High Yield USDT V2 vault on Morpho on Ethereum",
-   "tokens": [
-    "fcUSDT",
-    "USDT"
-   ],
-   "classes": [
-    null,
-    "USDT"
-   ],
-   "lp": false,
-   "what": "fcUSDT/USDT",
-   "rewards": [
-    "ZAMA",
-    "PENDLE"
-   ],
-   "pays": "ZAMA 100%",
-   "major_pct": 0.0,
-   "reward_major": false,
-   "apr": 4.8252379875815725,
-   "native_apr": 6.183761943301883,
-   "tvl": 12856419.95375043,
-   "daily_usd": 1699.5826338917718,
-   "tvl_dust": false,
-   "ends": 1800140400,
-   "ends_label": "16.01.27",
-   "url": "https://app.morpho.org/ethereum/vault/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e",
-   "steps": [
-    "Go to Morpho and supply fcUSDT.",
-    "Keep the deposit active. Withdrawals reduce your accrual in real time.",
-    "Check each campaign's rules for minimum supply amounts or address restrictions."
-   ],
-   "mine_usd": 34.13393038262214,
-   "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 1.6470252016481746,
-   "days_left": 27.692243210110398,
-   "per_year_money": 0.0,
-   "per_campaign": 0.12495841769102019,
-   "apr_after": 99.99973449965168
+   "per_year": 8.268674021439054,
+   "days_left": 9.225621249913065,
+   "per_year_money": 8.268674021439054,
+   "per_campaign": 0.20899631441312946,
+   "apr_after": 99.95468264305664
   },
   {
    "id": "9530982449565569664",
@@ -536,8 +395,8 @@
    "reward_major": false,
    "apr": 5.0,
    "native_apr": 0.0,
-   "tvl": 549541.99005792,
-   "daily_usd": 75.27972466546849,
+   "tvl": 549466.0353288518,
+   "daily_usd": 75.26931990806189,
    "tvl_dust": false,
    "ends": 1799967600,
    "ends_label": "14.01.27",
@@ -547,104 +406,154 @@
     "On the same page, delegate balance viewing to Merkl. Your position stays confidential. Without this delegation you are not eligible.",
     "Hold csteakUSDT in a self-custodied wallet for the whole campaign. Zama sends the rewards directly."
    ],
-   "mine_usd": 34.13393038262214,
+   "mine_usd": 34.12463636771673,
    "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 1.7065905169639357,
-   "days_left": 25.692243079970833,
+   "deposit": 34.12463636771673,
+   "per_year": 1.706125859289546,
+   "days_left": 24.18395460207429,
    "per_year_money": 0.0,
-   "per_campaign": 0.12012640657482336,
-   "apr_after": 99.99378904415735
+   "per_campaign": 0.11304348034652978,
+   "apr_after": 99.99378987690017
   },
   {
-   "id": "4340029897496309800",
-   "action": "LEND",
-   "need": "внести в лендинг",
-   "chain": "Monad",
-   "chain_id": 143,
+   "id": "5580417677066035275",
+   "action": "HOLD",
+   "need": "держать",
+   "chain": "Ethereum",
+   "chain_id": 1,
    "evm": true,
-   "protocol": "Morpho",
-   "detail": "Supply WETH on any Morpho Market",
+   "protocol": "Pendle",
+   "detail": "Hold Pendle YT or LP of wETH from the SY Flagship WETH SuperVault market",
    "tokens": [
-    "WETH"
-   ],
-   "classes": [
-    "ETH"
-   ],
-   "lp": false,
-   "what": "WETH",
-   "rewards": [
-    "WMON"
-   ],
-   "pays": "WMON 100%",
-   "major_pct": 0.0,
-   "reward_major": false,
-   "apr": 1.5,
-   "native_apr": 1.1741470189323957,
-   "tvl": 11944563.793515852,
-   "daily_usd": 490.87248466503496,
-   "tvl_dust": false,
-   "ends": 1798477200,
-   "ends_label": "28.12.26",
-   "url": "https://app.morpho.org/monad/earn",
-   "steps": [
-    "Lend assets on Morpho.",
-    "Rewards accumulate automatically."
-   ],
-   "mine_usd": 2820.32,
-   "missing": "",
-   "deposit": 250.0,
-   "per_year": 3.7499215140548685,
-   "days_left": 8.44224318102554,
-   "per_year_money": 0.0,
-   "per_campaign": 0.08673355981208407,
-   "apr_after": 99.99790704146317
-  },
-  {
-   "id": "8688416782939362395",
-   "action": "LEND",
-   "need": "внести в лендинг",
-   "chain": "Monad",
-   "chain_id": 143,
-   "evm": true,
-   "protocol": "Morpho",
-   "detail": "Supply to Steakhouse Prime ETH V2 vault on Morpho on Monad",
-   "tokens": [
-    "WETH",
-    "steakETH"
+    "wETH",
+    "SY-superWETH"
    ],
    "classes": [
     "ETH",
     null
    ],
    "lp": false,
-   "what": "WETH/steakETH",
+   "what": "wETH/SY-superWETH",
    "rewards": [
-    "WMON"
+    "sUP"
    ],
-   "pays": "WMON 100%",
+   "pays": "sUP 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 1.4967538684791724,
-   "native_apr": 1.0561751142300524,
-   "tvl": 4390366.303005692,
-   "daily_usd": 180.03555474148962,
+   "apr": 2.642020110514371,
+   "native_apr": 3.7149037682352017,
+   "tvl": 221615.7657452924,
+   "daily_usd": 16.041460545372722,
    "tvl_dust": false,
-   "ends": 1798477200,
-   "ends_label": "28.12.26",
-   "url": "https://app.morpho.org/monad/vault/0xbeef04b01e0275D4ac2e2986256BB14E3Ff6ef42",
+   "ends": 1798387200,
+   "ends_label": "27.12.26",
+   "url": "https://app.pendle.finance/trade/markets/",
    "steps": [
-    "Lend assets on Morpho.",
+    "Deposit wETH into Pendle, and get the YT or LP associated to SY Flagship WETH SuperVault.",
     "Rewards accumulate automatically."
    ],
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 3.7416716097270024,
-   "days_left": 8.442243135049939,
+   "per_year": 6.597607656359754,
+   "days_left": 5.892287877133048,
    "per_year_money": 0.0,
-   "per_campaign": 0.08654274372829873,
-   "apr_after": 99.99430603854341
+   "per_campaign": 0.1065068592099966,
+   "apr_after": 99.88731925398216
+  },
+  {
+   "id": "3569444016434189860",
+   "action": "HOLD",
+   "need": "держать",
+   "chain": "Ethereum",
+   "chain_id": 1,
+   "evm": true,
+   "protocol": "Zama",
+   "detail": "Deposit into Zama Flowdesk High Yield USDT",
+   "tokens": [
+    "cfcUSDT",
+    "USDT"
+   ],
+   "classes": [
+    null,
+    "USDT"
+   ],
+   "lp": false,
+   "what": "cfcUSDT/USDT",
+   "rewards": [
+    "ZAMA"
+   ],
+   "pays": "ZAMA 100%",
+   "major_pct": 0.0,
+   "reward_major": false,
+   "apr": 4.24601183326024,
+   "native_apr": 0.0,
+   "tvl": 12705456.864096096,
+   "daily_usd": 1478.0142518336866,
+   "tvl_dust": false,
+   "ends": 1800140400,
+   "ends_label": "16.01.27",
+   "url": "https://app.zama.org/earn/ethereum/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e/flowdesk-usdt-high-yield",
+   "steps": [
+    "Deposit USDT into the Flowdesk Confidential High Yield USDT vault on Zama: https://app.zama.org/earn/ethereum/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e/flowdesk-usdt-high-yield",
+    "On the same page, delegate balance viewing to Merkl. Your position stays confidential. Without this delegation you are not eligible.",
+    "Hold cfcUSDT in a self-custodied wallet for the whole campaign. Zama sends the rewards directly."
+   ],
+   "mine_usd": 34.12463636771673,
+   "missing": "",
+   "deposit": 34.12463636771673,
+   "per_year": 1.4489322066516295,
+   "days_left": 26.183954733684658,
+   "per_year_money": 0.0,
+   "per_campaign": 0.10394185016751806,
+   "apr_after": 99.99973141820023
+  },
+  {
+   "id": "18203034910114491392",
+   "action": "LEND",
+   "need": "внести в лендинг",
+   "chain": "Ethereum",
+   "chain_id": 1,
+   "evm": true,
+   "protocol": "Morpho",
+   "detail": "Supply to Flowdesk Confidential High Yield USDT V2 vault on Morpho on Ethereum",
+   "tokens": [
+    "fcUSDT",
+    "USDT"
+   ],
+   "classes": [
+    null,
+    "USDT"
+   ],
+   "lp": false,
+   "what": "fcUSDT/USDT",
+   "rewards": [
+    "ZAMA"
+   ],
+   "pays": "ZAMA 100%",
+   "major_pct": 0.0,
+   "reward_major": false,
+   "apr": 4.212400578043521,
+   "native_apr": 8.4011793047888,
+   "tvl": 12806835.245708246,
+   "daily_usd": 1478.0142518336866,
+   "tvl_dust": false,
+   "ends": 1800140400,
+   "ends_label": "16.01.27",
+   "url": "https://app.morpho.org/ethereum/vault/0xb48C056C5608bA2Ee4cD94AF2bF4b1F25295Bd7e",
+   "steps": [
+    "Go to Morpho and supply fcUSDT.",
+    "Keep the deposit active. Withdrawals reduce your accrual in real time.",
+    "Check each campaign's rules for minimum supply amounts or address restrictions."
+   ],
+   "mine_usd": 34.12463636771673,
+   "missing": "",
+   "deposit": 34.12463636771673,
+   "per_year": 1.4374625493975155,
+   "days_left": 26.183954734264148,
+   "per_year_money": 0.0,
+   "per_campaign": 0.10311905294691641,
+   "apr_after": 99.99973354427706
   },
   {
    "id": "1074559067708086232",
@@ -672,9 +581,9 @@
    "major_pct": 0.0,
    "reward_major": false,
    "apr": 2.5,
-   "native_apr": 1.3981200416094561,
-   "tvl": 2679370.906198451,
-   "daily_usd": 80.88616719547352,
+   "native_apr": 1.4005053098377702,
+   "tvl": 2565653.8493472533,
+   "daily_usd": 77.28555573018056,
    "tvl_dust": false,
    "ends": 1798725600,
    "ends_label": "31.12.26",
@@ -687,56 +596,101 @@
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 2.754442891348429,
-   "days_left": 11.317243091453005,
+   "per_year": 2.748468911714299,
+   "days_left": 9.808954603316055,
    "per_year_money": 0.0,
-   "per_campaign": 0.08540465693949273,
-   "apr_after": 99.99067032208094
+   "per_campaign": 0.0738619363935097,
+   "apr_after": 99.99025684457882
   },
   {
-   "id": "5118152575138075167",
+   "id": "4340029897496309800",
    "action": "LEND",
    "need": "внести в лендинг",
-   "chain": "Base",
-   "chain_id": 8453,
+   "chain": "Monad",
+   "chain_id": 143,
    "evm": true,
-   "protocol": "",
-   "detail": "Deposit wETH in TAU WETH Base Lending Optimizer",
+   "protocol": "Morpho",
+   "detail": "Supply WETH on any Morpho Market",
    "tokens": [
-    "wETH"
+    "WETH"
    ],
    "classes": [
     "ETH"
    ],
    "lp": false,
-   "what": "wETH",
+   "what": "WETH",
    "rewards": [
-    "wETH"
+    "WMON"
    ],
-   "pays": "wETH 100%",
-   "major_pct": 100.0,
-   "reward_major": true,
-   "apr": 4.3999999999999995,
-   "native_apr": 0.0,
-   "tvl": 136753.59111864198,
-   "daily_usd": 16.485364408822594,
+   "pays": "WMON 100%",
+   "major_pct": 0.0,
+   "reward_major": false,
+   "apr": 1.4999999999999998,
+   "native_apr": 1.1150566679571603,
+   "tvl": 11055733.194934841,
+   "daily_usd": 454.3451997918428,
    "tvl_dust": false,
-   "ends": 1797962400,
-   "ends_label": "22.12.26",
-   "url": "https://app.taler.finance/vault/base/0x19ba57ba620a94d57b0d408d5eadb94bcdb8c69c",
+   "ends": 1798477200,
+   "ends_label": "28.12.26",
+   "url": "https://app.morpho.org/monad/earn",
    "steps": [
-    "Go to the protocol and supply TAUWETHBASE.",
-    "Keep the deposit active. Withdrawals reduce your accrual in real time.",
-    "Check each campaign's rules for minimum supply amounts or address restrictions."
+    "Lend assets on Morpho.",
+    "Rewards accumulate automatically."
    ],
    "mine_usd": 2820.32,
    "missing": "",
    "deposit": 250.0,
-   "per_year": 10.979927533449697,
-   "days_left": 2.48390967576868,
-   "per_year_money": 10.979927533449697,
-   "per_campaign": 0.0747209540810264,
-   "apr_after": 99.8175230313609
+   "per_year": 3.7499152042850037,
+   "days_left": 6.933954701796174,
+   "per_year_money": 0.0,
+   "per_campaign": 0.07123764975914784,
+   "apr_after": 99.99773878093343
+  },
+  {
+   "id": "8688416782939362395",
+   "action": "LEND",
+   "need": "внести в лендинг",
+   "chain": "Monad",
+   "chain_id": 143,
+   "evm": true,
+   "protocol": "Morpho",
+   "detail": "Supply to Steakhouse Prime ETH V2 vault on Morpho on Monad",
+   "tokens": [
+    "WETH",
+    "steakETH"
+   ],
+   "classes": [
+    "ETH",
+    null
+   ],
+   "lp": false,
+   "what": "WETH/steakETH",
+   "rewards": [
+    "WMON"
+   ],
+   "pays": "WMON 100%",
+   "major_pct": 0.0,
+   "reward_major": false,
+   "apr": 1.4999979015779628,
+   "native_apr": 1.003055447410587,
+   "tvl": 3788267.959699456,
+   "daily_usd": 155.6820271277867,
+   "tvl_dust": false,
+   "ends": 1798477200,
+   "ends_label": "28.12.26",
+   "url": "https://app.morpho.org/monad/vault/0xbeef04b01e0275D4ac2e2986256BB14E3Ff6ef42",
+   "steps": [
+    "Lend assets on Morpho.",
+    "Rewards accumulate automatically."
+   ],
+   "mine_usd": 2820.32,
+   "missing": "",
+   "deposit": 250.0,
+   "per_year": 3.7497472960475293,
+   "days_left": 6.933954642014923,
+   "per_year_money": 0.0,
+   "per_campaign": 0.07123445936934704,
+   "apr_after": 99.99340111350509
   },
   {
    "id": "17442523260684284660",
@@ -763,10 +717,10 @@
    "pays": "GHO 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 4.083818056194581,
+   "apr": 4.082183921380682,
    "native_apr": 0.0,
-   "tvl": 864258.2373239376,
-   "daily_usd": 96.69790122735337,
+   "tvl": 864794.955647218,
+   "daily_usd": 96.71923460915599,
    "tvl_dust": false,
    "ends": 1799334000,
    "ends_label": "07.01.27",
@@ -775,14 +729,14 @@
     "Borrow assets on Fluid.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.13393038262214,
+   "mine_usd": 34.12463636771673,
    "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 1.3939125595951316,
-   "days_left": 18.35890976605868,
+   "deposit": 34.12463636771673,
+   "per_year": 1.3929754524991895,
+   "days_left": 16.850621280924038,
    "per_year_money": 0.0,
-   "per_campaign": 0.07011154768050114,
-   "apr_after": 99.99605065004414
+   "per_campaign": 0.06430822411969214,
+   "apr_after": 99.99605417565787
   },
   {
    "id": "1682296689571099010",
@@ -809,10 +763,10 @@
    "pays": "GHO 100%",
    "major_pct": 0.0,
    "reward_major": false,
-   "apr": 3.738287013395423,
-   "native_apr": 5.699999999416011,
-   "tvl": 944141.8976529137,
-   "daily_usd": 96.69790122735337,
+   "apr": 3.7390766084998774,
+   "native_apr": 5.499999999508958,
+   "tvl": 944150.7711313075,
+   "daily_usd": 96.71923460915599,
    "tvl_dust": false,
    "ends": 1799334000,
    "ends_label": "07.01.27",
@@ -821,14 +775,59 @@
     "Lend assets on Fluid.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.13393038262214,
+   "mine_usd": 34.12463636771673,
    "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 1.2759781557189116,
-   "days_left": 18.358909768006868,
+   "deposit": 34.12463636771673,
+   "per_year": 1.2759001810371144,
+   "days_left": 16.850621281514567,
    "per_year_money": 0.0,
-   "per_campaign": 0.06417963788162004,
-   "apr_after": 99.99638479168705
+   "per_campaign": 0.05890331710595148,
+   "apr_after": 99.99638580997
+  },
+  {
+   "id": "5118152575138075167",
+   "action": "LEND",
+   "need": "внести в лендинг",
+   "chain": "Base",
+   "chain_id": 8453,
+   "evm": true,
+   "protocol": "",
+   "detail": "Deposit wETH in TAU WETH Base Lending Optimizer",
+   "tokens": [
+    "wETH"
+   ],
+   "classes": [
+    "ETH"
+   ],
+   "lp": false,
+   "what": "wETH",
+   "rewards": [
+    "wETH"
+   ],
+   "pays": "wETH 100%",
+   "major_pct": 100.0,
+   "reward_major": true,
+   "apr": 4.3999999999999995,
+   "native_apr": 0.0,
+   "tvl": 131114.9029821236,
+   "daily_usd": 15.805632140310788,
+   "tvl_dust": false,
+   "ends": 1797962400,
+   "ends_label": "22.12.26",
+   "url": "https://app.taler.finance/vault/base/0x19ba57ba620a94d57b0d408d5eadb94bcdb8c69c",
+   "steps": [
+    "Go to the protocol and supply TAUWETHBASE.",
+    "Keep the deposit active. Withdrawals reduce your accrual in real time.",
+    "Check each campaign's rules for minimum supply amounts or address restrictions."
+   ],
+   "mine_usd": 2820.32,
+   "missing": "",
+   "deposit": 250.0,
+   "per_year": 10.97906594579243,
+   "days_left": 0.9756212086064948,
+   "per_year_money": 10.97906594579243,
+   "per_campaign": 0.029346327636724436,
+   "apr_after": 99.80969041629481
   },
   {
    "id": "9366020857309787227",
@@ -860,9 +859,9 @@
    "major_pct": 0.0,
    "reward_major": false,
    "apr": 5.36,
-   "native_apr": 2.5422641222535938,
-   "tvl": 22793165.18125415,
-   "daily_usd": 1759.5926568290577,
+   "native_apr": 2.5426477312618694,
+   "tvl": 22794974.96754382,
+   "daily_usd": 1759.4924504284518,
    "tvl_dust": false,
    "ends": 1798725600,
    "ends_label": "31.12.26",
@@ -872,14 +871,14 @@
     "Your accrual is based on your net position: frxUSD supply minus frxUSD, USDT, USDC, GHO borrows. Borrowing frxUSD, USDT, USDC, GHO reduces your rewards.",
     "Check each campaign's rules for minimum supply amounts or address restrictions."
    ],
-   "mine_usd": 34.13393038262214,
+   "mine_usd": 34.12463636771673,
    "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 0.9618027523515219,
-   "days_left": 11.317243210761635,
+   "deposit": 34.12463636771673,
+   "per_year": 0.9614097776504976,
+   "days_left": 9.808954734843638,
    "per_year_money": 0.0,
-   "per_campaign": 0.029821796353814017,
-   "apr_after": 99.99985024511079
+   "per_campaign": 0.02583678079619128,
+   "apr_after": 99.99985029777251
   },
   {
    "id": "16254589895618563187",
@@ -907,9 +906,9 @@
    "major_pct": 0.0,
    "reward_major": false,
    "apr": 4.5,
-   "native_apr": 2.585267449292257,
-   "tvl": 8734199.269476147,
-   "daily_usd": 458.18234631925003,
+   "native_apr": 2.2457910617930548,
+   "tvl": 9377947.451961435,
+   "daily_usd": 579.1740542767,
    "tvl_dust": false,
    "ends": 1798725600,
    "ends_label": "31.12.26",
@@ -918,14 +917,14 @@
     "Lend assets on Aave.",
     "Rewards accumulate automatically."
    ],
-   "mine_usd": 34.13393038262214,
+   "mine_usd": 34.12463636771673,
    "missing": "",
-   "deposit": 34.13393038262214,
-   "per_year": 0.6535709214713015,
-   "days_left": 11.317243176958076,
+   "deposit": 34.12463636771673,
+   "per_year": 0.769237804483643,
+   "days_left": 9.808954712055899,
    "per_year_money": 0.0,
-   "per_campaign": 0.020264715210080244,
-   "apr_after": 99.99960919374597
+   "per_campaign": 0.020672380238305105,
+   "apr_after": 99.9996361196054
   }
  ]
 }

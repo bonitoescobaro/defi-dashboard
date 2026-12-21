@@ -12,11 +12,14 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent.parent / "data" / "farm_history.json"
 # Хватает года с запасом: файл маленький, а история не должна обрезаться незаметно.
 KEEP = 400
+# Площадка по умолчанию: у записей Fables поля `venue` нет и не было.
+DEFAULT_VENUE = "Fables"
 
 
 def load() -> list[dict]:
@@ -80,6 +83,116 @@ def for_pair(records: list[dict], pair: str) -> list[dict]:
     """Замеры по паре, старые впереди — в порядке, удобном для графика."""
     rows = [r for r in records if r.get("pair") == pair and r.get("apr_pct") is not None]
     return sorted(rows, key=lambda r: str(r.get("date") or ""))
+
+
+def venue_of(record: dict) -> str:
+    """Площадка записи или позиции: у Fables поля нет, поэтому «Fables»."""
+    return str(record.get("venue") or DEFAULT_VENUE)
+
+
+def keep_venue(record: dict, venues=None) -> bool:
+    """Подходит ли площадка записи под список активных (пусто/None — подходят все)."""
+    if not venues:
+        return True
+    allowed = {str(v).lower() for v in venues}
+    return venue_of(record).lower() in allowed
+
+
+def active_positions(positions: list[dict], venues=None) -> list[dict]:
+    """Только позиции тех площадок, где реально стоит капитал.
+
+    Нужна одна формула на всех: таблицу, наблюдателя, суточный замер и график
+    питает один и тот же список. Иначе закрытая позиция продолжает мерить ноль и
+    засоряет историю, а у Сергея после переноса всех денег в один пул в таблице
+    остаются строки, которых уже нет.
+    """
+    return [p for p in positions if keep_venue(p, venues)]
+
+
+def _moment(record: dict) -> datetime | None:
+    """Момент замера без таймзоны: пара «date» + «read_at», иначе только дата."""
+    raw = record.get("read_at")
+    if raw:
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            return dt.replace(tzinfo=None)
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(str(record.get("date")))
+    except (TypeError, ValueError):
+        return None
+
+
+def daily_fees(records: list[dict], venues=None) -> list[dict]:
+    """Сколько комиссий заработала позиция за сутки: [{date, per_day, …}].
+
+    Считается разницей между соседними замерами, делённой на число дней между
+    ними: суточная задача пишет один замер в день, поэтому обычно это и есть
+    «комиссии за сутки». Пропущенный день (задача не отработала) не превращается
+    в двойной заработок — делится на фактический интервал, а интервал пишется в
+    поле `days`, чтобы это было видно.
+
+    Отрицательная разница отбрасывается: комиссии у нас «собранные + накопленные»
+    и только растут, а падение означает пересоздание позиции или сброс якоря
+    собранного — это не убыток и не заработок.
+    """
+    series: dict[str, list[dict]] = {}
+    for record in records:
+        if record.get("fees_usd") is None or not keep_venue(record, venues):
+            continue
+        series.setdefault(_identity(record)[0], []).append(record)
+
+    out: list[dict] = []
+    for key, rows in series.items():
+        rows.sort(key=lambda r: (str(r.get("date") or ""), str(r.get("read_at") or "")))
+        for prev, cur in zip(rows, rows[1:]):
+            first, last = _moment(prev), _moment(cur)
+            if first is None or last is None:
+                continue
+            days = (last - first).total_seconds() / 86400.0
+            if days <= 0:
+                continue
+            delta = float(cur["fees_usd"]) - float(prev["fees_usd"])
+            if delta < 0:
+                continue
+            out.append({
+                "date": str(cur.get("date") or ""),
+                "key": key,
+                "label": str(cur.get("label") or cur.get("pair") or "позиция"),
+                "per_day": delta / days,
+                "delta": delta,
+                "days": days,
+                "capital_usd": float(cur.get("capital_usd") or 0.0),
+            })
+    out.sort(key=lambda r: (r["date"], r["label"]))
+    return out
+
+
+def fee_summary(rows: list[dict]) -> list[dict]:
+    """Сводка по позициям: средние комиссии в сутки, капитал и доходность по ним."""
+    by_label: dict[str, list[dict]] = {}
+    for row in rows:
+        by_label.setdefault(row["label"], []).append(row)
+
+    out = []
+    for label, items in by_label.items():
+        per_day = sum(i["per_day"] for i in items) / len(items)
+        capitals = [i["capital_usd"] for i in items if i["capital_usd"] > 0]
+        capital = sum(capitals) / len(capitals) if capitals else 0.0
+        out.append({
+            "label": label,
+            "per_day": per_day,
+            "days": sum(i["days"] for i in items),
+            "fees": sum(i["delta"] for i in items),
+            "measures": len(items),
+            "capital_usd": capital,
+            "capital_min": min(capitals) if capitals else 0.0,
+            "capital_max": max(capitals) if capitals else 0.0,
+            "apr_pct": (per_day * 365 / capital * 100) if capital > 0 else None,
+        })
+    out.sort(key=lambda r: -(r["fees"]))
+    return out
 
 
 def trend(records: list[dict], pair: str) -> dict:

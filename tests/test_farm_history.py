@@ -87,5 +87,105 @@ class TrendTest(unittest.TestCase):
         self.assertIsNone(result["first"])
 
 
+class VenueFilterTest(unittest.TestCase):
+    """Только площадки, где реально стоит капитал."""
+
+    def test_fables_counts_as_its_own_venue(self):
+        self.assertEqual(farm_history.venue_of({"pair": "ETH/USDG"}), "Fables")
+        self.assertEqual(farm_history.venue_of({"venue": "Aerodrome Slipstream"}), "Aerodrome Slipstream")
+
+    def test_prefix_and_case_do_not_matter(self):
+        position = {"venue": "aerodrome slipstream", "pair": "WETH/USDC"}
+        self.assertTrue(farm_history.keep_venue(position, ("Aerodrome Slipstream",)))
+
+    def test_last_closed_venues_are_dropped(self):
+        positions = [
+            {"venue": "Aerodrome Slipstream", "pair": "WETH/USDC"},
+            {"venue": "Uniswap v3", "pair": "WETH/USDC"},
+            {"pair": "ETH/USDG"},   # Fables
+        ]
+        kept = farm_history.active_positions(positions, ("Aerodrome Slipstream",))
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["venue"], "Aerodrome Slipstream")
+
+    def test_empty_list_keeps_everything(self):
+        positions = [{"venue": "Uniswap v3"}, {"pair": "ETH/USDG"}]
+        self.assertEqual(len(farm_history.active_positions(positions)), 2)
+        self.assertEqual(len(farm_history.active_positions(positions, ())), 2)
+
+
+class DailyFeesTest(unittest.TestCase):
+    """Комиссии за сутки — разница между замерами, а не накопленный итог."""
+
+    @staticmethod
+    def measure(day: str, fees: float, *, key: str = "base:1", label: str = "Aerodrome",
+                capital: float = 5.0, read_at: str | None = None) -> dict:
+        return {"date": day, "key": key, "label": label, "fees_usd": fees,
+                "capital_usd": capital, "read_at": read_at or f"{day}T09:00:00+03:00"}
+
+    def test_difference_between_measurements(self):
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-20", 0.0200),
+            self.measure("2026-12-21", 0.0304),
+        ])
+        self.assertEqual(len(rows), 1)
+        self.assertAlmostEqual(rows[0]["per_day"], 0.0104, places=6)
+        self.assertAlmostEqual(rows[0]["days"], 1.0, places=3)
+        self.assertEqual(rows[0]["date"], "2026-12-21")
+
+    def test_missed_day_is_divided_by_the_interval(self):
+        """Задача не отработала день — заработок не удваивается, а делится."""
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-18", 0.0),
+            self.measure("2026-12-21", 0.0300),
+        ])
+        self.assertAlmostEqual(rows[0]["days"], 3.0, places=3)
+        self.assertAlmostEqual(rows[0]["per_day"], 0.01, places=6)
+
+    def test_negative_difference_is_skipped(self):
+        """Сбор комиссий не делает заработок отрицательным."""
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-20", 0.5),
+            self.measure("2026-12-21", 0.1),
+        ])
+        self.assertEqual(rows, [])
+
+    def test_positions_do_not_mix(self):
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-20", 0.0, key="base:1", label="Aero"),
+            self.measure("2026-12-21", 0.01, key="base:1", label="Aero"),
+            self.measure("2026-12-20", 1.0, key="robinhood:2", label="Fables"),
+            self.measure("2026-12-21", 1.2, key="robinhood:2", label="Fables"),
+        ])
+        self.assertEqual({r["label"] for r in rows}, {"Aero", "Fables"})
+        aero = [r for r in rows if r["label"] == "Aero"][0]
+        fables = [r for r in rows if r["label"] == "Fables"][0]
+        self.assertAlmostEqual(aero["per_day"], 0.01, places=6)
+        self.assertAlmostEqual(fables["per_day"], 0.2, places=6)
+
+    def test_venue_filter_applies_to_records(self):
+        records = [
+            {"date": "2026-12-20", "venue": "Fables", "fees_usd": 1.0, "key": "robinhood:1"},
+            {"date": "2026-12-21", "venue": "Fables", "fees_usd": 1.2, "key": "robinhood:1"},
+            {"date": "2026-12-20", "venue": "Aerodrome Slipstream", "fees_usd": 0.0, "key": "base:1"},
+            {"date": "2026-12-21", "venue": "Aerodrome Slipstream", "fees_usd": 0.01, "key": "base:1"},
+        ]
+        rows = farm_history.daily_fees(records, ("Aerodrome Slipstream",))
+        self.assertEqual([r["label"] for r in rows], ["позиция"])  # метки в записях нет
+        self.assertAlmostEqual(rows[0]["per_day"], 0.01, places=6)
+
+    def test_summary_counts_days_capital_and_apr(self):
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-20", 0.0, capital=100.0),
+            self.measure("2026-12-21", 0.01, capital=100.0),
+            self.measure("2026-12-22", 0.03, capital=100.0),
+        ])
+        summary = farm_history.fee_summary(rows)
+        self.assertEqual(len(summary), 1)
+        self.assertAlmostEqual(summary[0]["per_day"], 0.015, places=6)
+        self.assertAlmostEqual(summary[0]["fees"], 0.03, places=6)
+        self.assertAlmostEqual(summary[0]["apr_pct"], 0.015 * 365 / 100 * 100, places=4)
+
+
 if __name__ == "__main__":
     unittest.main()

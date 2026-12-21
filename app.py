@@ -38,7 +38,8 @@ from src.config import (
     BALANCES_MAX_AGE_H,
     BLUE_CHIPS,
     COST_BASIS,
-    KEY_LEVELS,
+        FARM_VENUES,
+        KEY_LEVELS,
     MERKL,
     POOL_COMPARE,
     PORTFOLIO,
@@ -51,6 +52,9 @@ from src.data import portfolio_snapshot
 from src.dca import SCHEMES, dca_plan, monthly_plan, parse_levels
 from src.env import get
 from src.fables import portfolio as fables_portfolio
+from src.farm_history import active_positions as farm_active_positions
+from src.farm_history import daily_fees as farm_daily_fees
+from src.farm_history import fee_summary as farm_fee_summary
 from src.farm_history import load as load_farm_history
 from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
@@ -586,7 +590,10 @@ st.caption(
 
 farm_now = cached_fables(tuple(addresses))
 cl_now = cached_cl(tuple(addresses))
-farm_live = list(farm_now["live"]) + list(cl_now["live"])
+farm_all = list(farm_now["live"]) + list(cl_now["live"])
+# Только площадки, где реально стоит капитал: всё остальное читается, но в
+# таблицу и наблюдатель не попадает (см. FARM_VENUES в config.py).
+farm_live = farm_active_positions(farm_all, FARM_VENUES)
 
 # Подписи площадок: у Fables её в данных нет, у NFT-позиций она из реестра.
 CHAIN_LABELS = {"arbitrum": "Arbitrum", "base": "Base", "ethereum": "Ethereum",
@@ -618,7 +625,13 @@ with farm_btn:
 
 if not farm_live:
     _reasons = [r for r in (farm_now.get("reason"), cl_now.get("reason")) if r]
-    st.caption("Активных позиций нет: " + ("; ".join(_reasons) or "все диапазоны закрыты") + ".")
+    if farm_all:
+        st.caption(
+            f"Позиции есть ({len(farm_all)}), но ни одна не на активной площадке: "
+            "в FARM_VENUES сейчас только " + ", ".join(FARM_VENUES) + "."
+        )
+    else:
+        st.caption("Активных позиций нет: " + ("; ".join(_reasons) or "все диапазоны закрыты") + ".")
 else:
     _capital = sum(float(p["capital_usd"]) for p in farm_live)
     _fees = sum(float(p["fees_usd"]) for p in farm_live)
@@ -730,48 +743,75 @@ else:
         "Диапазоны выставляешь ты — исполнения сделок здесь нет."
     )
 
-# История доходности по дням: пишет суточная задача scripts/farm_track.py.
+# Комиссии по дням: разница между замерами scripts/farm_track.py (09:00).
 _hist_records = load_farm_history()
-_hist_rows = [
-    {
-        "День": f"{str(r.get('date'))[8:10]}.{str(r.get('date'))[5:7]}",
-        "Дата": r.get("date"),
-        "Позиция": r.get("label") or r.get("pair") or "позиция",
-        "Годовых": float(r["apr_pct"]),
-    }
-    for r in _hist_records if r.get("apr_pct") is not None
-]
-if _hist_rows:
-    _hist_df = pd.DataFrame(_hist_rows)
-    _series = sorted({r["Позиция"] for r in _hist_rows})
-    _summary = []
-    for name in _series:
-        values = [r["Годовых"] for r in _hist_rows if r["Позиция"] == name]
-        _summary.append(f"{name} — {sum(values) / len(values):.2f}% (замеров {len(values)})")
-    st.caption(
-        "Доходность по дням, % годовых, средняя за историю: " + "; ".join(_summary)
-        + ". Один замер в сутки, 09:00 — по всем позициям сразу."
-    )
+_fee_rows = farm_daily_fees(_hist_records, FARM_VENUES)
+if _fee_rows:
+    _fee_df = pd.DataFrame([
+        {
+            "День": f"{r['date'][8:10]}.{r['date'][5:7]}",
+            "Дата": r["date"],
+            "Позиция": r["label"],
+            "Комиссии": r["per_day"],
+            "Интервал, дн": round(r["days"], 2),
+            "Всего за интервал": r["delta"],
+            "Капитал": round(r["capital_usd"], 2),
+        }
+        for r in _fee_rows
+    ])
+    _fee_series = sorted(set(_fee_df["Позиция"]))
+    _last_date = max(r["date"] for r in _fee_rows)
+    _last_per_day = sum(r["per_day"] for r in _fee_rows if r["date"] == _last_date)
+    _avg = sum(r["per_day"] for r in _fee_rows) / len(_fee_rows)
+    _week_edge = datetime.fromisoformat(_last_date)
+    _week = [r["per_day"] for r in _fee_rows
+             if (datetime.fromisoformat(r["date"]) - _week_edge).days > -7]
+    f1, f2, f3 = st.columns(3)
+    f1.metric("Комиссии за последние сутки", f"${_last_per_day:,.4f}",
+              f"{_last_date[8:10]}.{_last_date[5:7]}", delta_color="off")
+    f2.metric("В среднем в сутки", f"${_avg:,.4f}",
+              f"замеров: {len(_fee_rows)}", delta_color="off")
+    f3.metric("За последние 7 дней", f"${sum(_week):,.4f}",
+              f"позиций: {len(_fee_series)}", delta_color="off")
+
     st.altair_chart(
-        alt.Chart(_hist_df)
+        alt.Chart(_fee_df)
         .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, size=18)
         .encode(
             x=alt.X("День:O", axis=alt.Axis(labelAngle=0, title=None, labelOverlap=True)),
-            xOffset=alt.XOffset("Позиция:N", sort=_series),
-            y=alt.Y("Годовых:Q", axis=alt.Axis(title="% годовых", grid=True)),
-            color=alt.Color("Позиция:N", sort=_series,
+            xOffset=alt.XOffset("Позиция:N", sort=_fee_series),
+            y=alt.Y("Комиссии:Q", axis=alt.Axis(title="Комиссии, $ за сутки", grid=True)),
+            color=alt.Color("Позиция:N", sort=_fee_series,
                             legend=alt.Legend(title=None, orient="top", columns=2)),
             tooltip=[alt.Tooltip("Позиция:N", title="Позиция"),
                      alt.Tooltip("Дата:O", title="День"),
-                     alt.Tooltip("Годовых:Q", title="% годовых", format=".2f")],
+                     alt.Tooltip("Комиссии:Q", title="Комиссии за сутки, $", format=".5f"),
+                     alt.Tooltip("Всего за интервал:Q", title="Всего за интервал, $", format=".5f"),
+                     alt.Tooltip("Интервал, дн:Q", title="Интервал, дней"),
+                     alt.Tooltip("Капитал:Q", title="Капитал, $", format=".2f")],
         )
         .properties(height=220),
         use_container_width=True,
     )
+
+    _sums = farm_fee_summary(_fee_rows)
+    _sum_text = "; ".join(
+        f"{s['label']} — ${s['per_day']:,.4f} в сутки"
+        + (f" ({s['apr_pct']:.1f}% годовых на капитал ${s['capital_usd']:,.0f})" if s["apr_pct"] else "")
+        for s in _sums
+    )
+    st.caption(
+        "Комиссии по дням: разница между соседними замерами (09:00), делённая на число "
+        "дней между ними — пропущенный день не превращается в двойной заработок, интервал "
+        "виден в подсказке. Отрицательная разница отбрасывается: комиссии считаются как "
+        "«собранные + накопленные» и только растут, падение означает пересборку позиции. "
+        f"Средние: {_sum_text}. Первый замер после открытия позиции бара не даёт — "
+        "у него нет предыдущего, чтобы вычесть."
+    )
 else:
     st.caption(
-        "Истории доходности нет: суточная задача (09:00) запишет первый замер по всем "
-        "позициям, и ряд появится здесь."
+        "Истории комиссий нет: суточная задача (09:00) записывает замер раз в день, "
+        "и ряд появится здесь после второго замера."
     )
 
 # ------------------------------------------------------------------ витрина блючип-пулов
