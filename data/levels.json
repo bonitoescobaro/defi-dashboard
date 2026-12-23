@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T06:45:13+00:00",
+  "updated_at": "2026-12-23T10:30:35+00:00",
   "levels": [
     {
       "id": "dca-btc-1",
@@ -164,6 +164,8 @@
     "prices": {
       "ETH": 1359.8526,
       "BTC": 43843.4696
-    }
+    },
+    "last_warn_at": "2026-12-23T10:30:35+00:00",
+    "warn": "CoinMarketCap: HTTPSConnectionPool(host='pro-api.coinmarketcap.com', port=443): Max retries exceeded with url: /v3/cryptocurrency/quotes/latest?id=1027%2C1&convert=USD (Caused by NameResolutionError(\""
   }
 }
