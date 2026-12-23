@@ -688,7 +688,9 @@ else:
             "Капитал": f"${p['capital_usd']:,.2f}",
             "Собрано": f"${p['claimed_usd']:,.4f}",
             "Накоплено": f"${p['unclaimed_usd']:,.4f}",
-            "Доходность": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
+            # Это доходность с открытия позиции, а не та, что считают суточные замеры
+            # в блоке комиссий: числа законно разные, и колонка говорит, какая именно.
+            "Доходность с открытия": f"{p['apr_pct']:.2f}%" if p["apr_pct"] is not None else "—",
                         "Доля активной ликв.": ("—" if p.get("kind") == "amm" else
                                                 (f"{p['share_of_active_pct']:.2f}%"
                                                  if p["share_of_active_pct"] >= 0.01

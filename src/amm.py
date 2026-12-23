@@ -177,7 +177,10 @@ def positions(addresses: list[str], *, min_usd: float = 0.5,
             "fees_usd": fees,
             "claimed_usd": 0.0,
             "unclaimed_usd": round(slot["rewards_usd"], 6),
-            "apr_pct": (None if re_anchor else
+            # Ноль комиссий — это «ещё нечего считать» (якорь только поставлен),
+            # а не «доходность 0%»: показывать второе значит путать с отсутствием
+            # дохода у работающей позиции.
+            "apr_pct": (None if (re_anchor or fees <= 0) else
                         (fees / capital / days * 365 * 100)
                         if capital > 0 and days > 0 else None),
             "share_of_active_pct": 0.0,
