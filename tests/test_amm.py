@@ -132,6 +132,41 @@ class GrowthTest(unittest.TestCase):
         self.assertEqual(row["fees_usd"], 0.0)
 
 
+class DepositJumpTest(unittest.TestCase):
+    """Донесённые деньги — не доход, даже если вклад вырос в разы."""
+
+    KEY = "base:pool:0xc9fba11efd440c8e99b8cf9f24b99559e12bd178"
+
+    def run_with_anchor(self, value: float, capital: float = 5.12):
+        anchors = {self.KEY: {"seen_at": "2026-12-20T09:00:00+00:00", "value_usd": value}}
+        with mock.patch.object(amm.zerion, "_call",
+                               return_value={"data": pool_items(usd=capital)}):
+            return amm.positions(["0xabc"], anchors=anchors)["live"][0]
+
+    def test_big_jump_is_a_deposit_not_income(self):
+        row = self.run_with_anchor(5.0, capital=265.0)
+        self.assertEqual(row["fees_usd"], 0.0)
+        self.assertIsNone(row["apr_pct"])
+        self.assertIn("перенесён", row["note"])
+        self.assertAlmostEqual(row["re_anchor_usd"], 265.0, places=4)
+
+    def test_small_growth_is_still_income(self):
+        row = self.run_with_anchor(5.0, capital=5.02)
+        self.assertAlmostEqual(row["fees_usd"], 0.02, places=6)
+        self.assertNotIn("re_anchor_usd", row)
+
+    def test_withdrawal_is_not_negative_income(self):
+        row = self.run_with_anchor(5.0, capital=1.0)
+        self.assertEqual(row["fees_usd"], 0.0)
+        self.assertIn("перенесён", row["note"])
+
+    def test_anchor_moves_to_the_new_amount(self):
+        """Иначе следующий замер снова посчитает депозит доходом."""
+        row = self.run_with_anchor(5.0, capital=265.0)
+        moved = amm.refresh_anchors([row], {})
+        self.assertAlmostEqual(moved[self.KEY]["value_usd"], 265.0, places=4)
+
+
 class AnchorTest(unittest.TestCase):
     def test_anchor_is_set_once_and_never_overwritten(self):
         row = {"key": "base:pool:0xaa", "capital_usd": 5.0}

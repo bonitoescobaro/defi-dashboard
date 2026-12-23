@@ -114,6 +114,21 @@ class VenueFilterTest(unittest.TestCase):
         self.assertEqual(len(farm_history.active_positions(positions, ())), 2)
 
 
+class ContractPoolsTest(unittest.TestCase):
+    """Список пулов, уже прочитанных из контракта: без него позиция двоится."""
+
+    def test_pool_and_range_id_both_count(self):
+        pools = farm_history.pools_read_from_contract([
+            {"pool": "0x4A7AF46BC8ABC00048C6C7920A1488DAF568366C"},
+            {"range_id": "1147626"},
+            {},
+        ])
+        self.assertEqual(pools, ("0x4a7af46bc8abc00048c6c7920a1488daf568366c", "1147626"))
+
+    def test_empty_positions_give_empty(self):
+        self.assertEqual(farm_history.pools_read_from_contract([]), ())
+
+
 class DailyFeesTest(unittest.TestCase):
     """Комиссии за сутки — разница между замерами, а не накопленный итог."""
 
@@ -173,6 +188,32 @@ class DailyFeesTest(unittest.TestCase):
         rows = farm_history.daily_fees(records, ("Aerodrome Slipstream",))
         self.assertEqual([r["label"] for r in rows], ["позиция"])  # метки в записях нет
         self.assertAlmostEqual(rows[0]["per_day"], 0.01, places=6)
+
+    def test_since_skips_earlier_measurements(self):
+        """Период до переноса денег в пул в статистику не идёт."""
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-19", 0.0200),
+            self.measure("2026-12-20", 0.0304),
+            self.measure("2026-12-22", 0.3500),
+            self.measure("2026-12-23", 0.6612),
+        ], since="2026-12-22")
+        self.assertEqual([r["date"] for r in rows], ["2026-12-22", "2026-12-23"])
+        self.assertAlmostEqual(rows[0]["per_day"], 0.1598, places=6)
+
+    def test_measurement_before_the_period_is_still_the_baseline(self):
+        """Первый день периода должен получить столбик, а не пропуск."""
+        rows = farm_history.daily_fees([
+            self.measure("2026-12-21", 0.0100),
+            self.measure("2026-12-22", 0.0200),
+        ], since="2026-12-22")
+        self.assertEqual([r["date"] for r in rows], ["2026-12-22"])
+        self.assertAlmostEqual(rows[0]["per_day"], 0.0100, places=6)
+
+    def test_lone_measurement_inside_the_period_gives_nothing(self):
+        """Одного замера мало для разницы — предыдущего просто нет."""
+        rows = farm_history.daily_fees([self.measure("2026-12-23", 0.66)],
+                                       since="2026-12-22")
+        self.assertEqual(rows, [])
 
     def test_summary_counts_days_capital_and_apr(self):
         rows = farm_history.daily_fees([

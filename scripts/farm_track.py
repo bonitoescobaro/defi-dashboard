@@ -110,11 +110,15 @@ def main() -> int:
 
     now = datetime.now().astimezone()
     records = farm_history.load()
+    cl_snapshot = cl.portfolio(addresses(), first_seen=cl.first_seen_map(records))
+    # Позиции, которые держит протокол, читаем из индексатора — но только те пулы,
+    # которых нет среди уже прочитанных из контракта (см. pools_read_from_contract).
+    amm_snapshot = amm.positions(addresses(),
+                                 known_pools=farm_history.pools_read_from_contract(cl_snapshot["live"]))
     snapshots = (
         ("Fables", fables.portfolio(addresses())),
-        ("Uniswap v3 / Aerodrome", cl.portfolio(addresses(),
-                                                first_seen=cl.first_seen_map(records))),
-        ("vfat / Aerodrome AMM", amm.positions(addresses())),
+        ("Uniswap v3 / Aerodrome", cl_snapshot),
+        ("vfat / Aerodrome AMM", amm_snapshot),
     )
     live: list[dict] = []
     problems: list[str] = []
@@ -138,8 +142,9 @@ def main() -> int:
     if not args.dry:
         farm_history.save(records)
         # Якоря для позиций, чьи комиссии не читаются отдельным полем: прирост
-        # стоимости вклада считается от первого замера.
-        amm.save_anchors(amm.refresh_anchors(live))
+        # стоимости вклада считается от первого замера. Только для них — у NFT
+        # якорь не нужен, комиссии там читаются из состояния пула.
+        amm.save_anchors(amm.refresh_anchors([p for p in live if p.get("kind") == "amm"]))
 
     parts = []
     for entry in written:

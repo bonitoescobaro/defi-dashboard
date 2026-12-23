@@ -41,8 +41,9 @@ from src.config import (
     BALANCES_MAX_AGE_H,
     BLUE_CHIPS,
     COST_BASIS,
-        FARM_VENUES,
-        KEY_LEVELS,
+    FARM_STATS_SINCE,
+    FARM_VENUES,
+    KEY_LEVELS,
     MERKL,
     POOL_COMPARE,
     PORTFOLIO,
@@ -806,7 +807,7 @@ else:
 
 # Комиссии по дням: разница между замерами scripts/farm_track.py (09:00).
 _hist_records = load_farm_history()
-_fee_rows = farm_daily_fees(_hist_records, FARM_VENUES)
+_fee_rows = farm_daily_fees(_hist_records, FARM_VENUES, since=FARM_STATS_SINCE)
 if _fee_rows:
     _fee_df = pd.DataFrame([
         {
@@ -867,7 +868,10 @@ if _fee_rows:
         "виден в подсказке. Отрицательная разница отбрасывается: комиссии считаются как "
         "«собранные + накопленные» и только растут, падение означает пересборку позиции. "
         f"Средние: {_sum_text}. Первый замер после открытия позиции бара не даёт — "
-        "у него нет предыдущего, чтобы вычесть."
+        "у него нет предыдущего, чтобы вычесть. Учитываются замеры с "
+        f"{FARM_STATS_SINCE[8:10]}.{FARM_STATS_SINCE[5:7]}.{FARM_STATS_SINCE[:4]}: "
+        "до переноса денег в пул на позиции стояли единицы долларов, и доходность "
+        "того периода к текущей отношения не имеет (период меняется в config.py)."
     )
 else:
     st.caption(

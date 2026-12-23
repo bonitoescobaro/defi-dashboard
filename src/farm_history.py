@@ -103,6 +103,19 @@ def keep_venue(record: dict, venues=None) -> bool:
     return any(venue.startswith(str(v).lower()) for v in venues)
 
 
+def pools_read_from_contract(positions: list[dict]) -> tuple[str, ...]:
+    """Пулы, которые уже прочитаны из контракта (NFT-позиции).
+
+    Нужны, чтобы не взять ту же позицию второй раз из индексатора как «LP, который
+    держит протокол»: тогда в таблице и в истории появляется двойник — та же пара,
+    тот же капитал, а «комиссиями» становится изменение стоимости вклада.
+    """
+    return tuple(sorted({
+        str(p.get("pool") or p.get("range_id") or "").lower()
+        for p in positions if (p.get("pool") or p.get("range_id"))
+    }))
+
+
 def active_positions(positions: list[dict], venues=None) -> list[dict]:
     """Только позиции тех площадок, где реально стоит капитал.
 
@@ -129,8 +142,9 @@ def _moment(record: dict) -> datetime | None:
         return None
 
 
-def daily_fees(records: list[dict], venues=None) -> list[dict]:
+def daily_fees(records: list[dict], venues=None, since=None) -> list[dict]:
     """Сколько комиссий заработала позиция за сутки: [{date, per_day, …}].
+
 
     Считается разницей между соседними замерами, делённой на число дней между
     ними: суточная задача пишет один замер в день, поэтому обычно это и есть
@@ -141,11 +155,20 @@ def daily_fees(records: list[dict], venues=None) -> list[dict]:
     Отрицательная разница отбрасывается: комиссии у нас «собранные + накопленные»
     и только растут, а падение означает пересоздание позиции или сброс якоря
     собранного — это не убыток и не заработок.
+
+    `since` (ISO-дата) скрывает столбики раньше этой даты, но замер до неё
+    остаётся точкой отсчёта — иначе первый день периода остался бы без значения.
+    Нужно, когда условия позиции менялись: до переноса денег в пул на нём стояли
+    единицы долларов, и бары того периода — шум, который к текущей доходности
+    отношения не имеет. История при этом остаётся целой: отсекается только показ.
     """
     series: dict[str, list[dict]] = {}
     for record in records:
         if record.get("fees_usd") is None or not keep_venue(record, venues):
             continue
+        # Замеры до `since` остаются в ряду как точка отсчёта: без предыдущего
+        # значения первый день периода остался бы без столбика. Отсекается только
+        # показ, а не расчёт.
         series.setdefault(_identity(record)[0], []).append(record)
 
     out: list[dict] = []
@@ -157,6 +180,8 @@ def daily_fees(records: list[dict], venues=None) -> list[dict]:
                 continue
             days = (last - first).total_seconds() / 86400.0
             if days <= 0:
+                continue
+            if since and str(cur.get("date") or "") < str(since):
                 continue
             delta = float(cur["fees_usd"]) - float(prev["fees_usd"])
             if delta < 0:

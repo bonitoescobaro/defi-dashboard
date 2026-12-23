@@ -42,6 +42,11 @@ PAIR_RE = re.compile(r"([A-Z0-9]{2,10})\s*[/-]\s*([A-Z0-9]{2,10})")
 DEPOSIT_TYPES = ("deposit", "stake", "staked")
 REWARD_TYPES = ("reward",)
 
+# Насколько вклад может измениться между замерами и остаться «заработком».
+# Больше — значит депозит или вывод: у стейбл-пары доход за сутки не бывает 25%
+# от вклада, а вот донести четверть суммы — обычное дело.
+JUMP_LIMIT = 0.25
+
 # Модули Zerion, которые и есть LP. Всё прочее (`lending`, `locked`, `staked`,
 # `yield`, `vesting`, `rewards`) — не пул: лендинг, заблокированный токен, вклад
 # под управлением. Без этого фильтра в таблицу фарма попадали Aave, HyperLend,
@@ -150,6 +155,12 @@ def positions(addresses: list[str], *, min_usd: float = 0.5,
         # видны — они внутри LP, а vfat их ещё и реинвестирует.
         base_value = anchor.get("value_usd")
         growth = (capital - float(base_value)) if base_value is not None else 0.0
+        re_anchor = False
+        if base_value and abs(growth) > JUMP_LIMIT * abs(float(base_value)):
+            # Скачок вклада — это депозит или вывод, а не заработок. Считать его
+            # комиссиями значит показать «доход» в сотни процентов годовых там,
+            # где человек просто донёс денег. Якорь переносим на текущую сумму.
+            growth, re_anchor = 0.0, True
         fees = max(0.0, growth)
         rows.append({
             "key": key,
@@ -166,15 +177,21 @@ def positions(addresses: list[str], *, min_usd: float = 0.5,
             "fees_usd": fees,
             "claimed_usd": 0.0,
             "unclaimed_usd": round(slot["rewards_usd"], 6),
-            "apr_pct": (fees / capital / days * 365 * 100) if capital > 0 and days > 0 else None,
+            "apr_pct": (None if re_anchor else
+                        (fees / capital / days * 365 * 100)
+                        if capital > 0 and days > 0 else None),
             "share_of_active_pct": 0.0,
             "base_symbol": base,
             "quote_symbol": quote,
             "amount0": 0.0,
             "amount1": 0.0,
             "claim_fee_bps": 0,
-            "note": "LP держит протокол: комиссии внутри LP, отдельного счётчика нет",
+            "note": ("вклад изменился — якорь перенесён, этот интервал не считается доходом"
+                     if re_anchor else
+                     "LP держит протокол: комиссии внутри LP, отдельного счётчика нет"),
         })
+        if re_anchor:
+            rows[-1]["re_anchor_usd"] = capital
 
     rows.sort(key=lambda r: -r["capital_usd"])
     return {"live": rows, "reason": reason,
@@ -186,6 +203,8 @@ def refresh_anchors(rows: list[dict], anchors: dict | None = None) -> dict:
     anchors = load_anchors() if anchors is None else dict(anchors)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for row in rows:
-        if row["key"] not in anchors:
+        if row.get("re_anchor_usd") is not None:
+            anchors[row["key"]] = {"seen_at": stamp, "value_usd": row["re_anchor_usd"]}
+        elif row["key"] not in anchors:
             anchors[row["key"]] = {"seen_at": stamp, "value_usd": row["capital_usd"]}
     return anchors
