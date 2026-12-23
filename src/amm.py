@@ -42,6 +42,11 @@ PAIR_RE = re.compile(r"([A-Z0-9]{2,10})\s*[/-]\s*([A-Z0-9]{2,10})")
 DEPOSIT_TYPES = ("deposit", "stake", "staked")
 REWARD_TYPES = ("reward",)
 
+# Минимальный возраст позиции, с которого годовая доходность имеет смысл.
+# Замер делается раз в сутки, и делить суточный доход на 0,2 часа нельзя: на
+# свежем якоре это даёт «177% годовых» из-за одного цента комиссий.
+MIN_APR_DAYS = 1.0
+
 # Насколько вклад может измениться между замерами и остаться «заработком».
 # Больше — значит депозит или вывод: у стейбл-пары доход за сутки не бывает 25%
 # от вклада, а вот донести четверть суммы — обычное дело.
@@ -177,12 +182,11 @@ def positions(addresses: list[str], *, min_usd: float = 0.5,
             "fees_usd": fees,
             "claimed_usd": 0.0,
             "unclaimed_usd": round(slot["rewards_usd"], 6),
-            # Ноль комиссий — это «ещё нечего считать» (якорь только поставлен),
-            # а не «доходность 0%»: показывать второе значит путать с отсутствием
-            # дохода у работающей позиции.
-            "apr_pct": (None if (re_anchor or fees <= 0) else
-                        (fees / capital / days * 365 * 100)
-                        if capital > 0 and days > 0 else None),
+            # Прочерк вместо нуля или сотен процентов: «ещё нечего считать» — это
+            # не «доходность 0%», а свежий якорь — не «177% годовых».
+            "apr_pct": (None if (re_anchor or fees <= 0 or days < MIN_APR_DAYS)
+                        else fees / capital / days * 365 * 100
+                        if capital > 0 else None),
             "share_of_active_pct": 0.0,
             "base_symbol": base,
             "quote_symbol": quote,

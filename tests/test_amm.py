@@ -160,6 +160,26 @@ class DepositJumpTest(unittest.TestCase):
         self.assertEqual(row["fees_usd"], 0.0)
         self.assertIn("перенесён", row["note"])
 
+    def test_fresh_anchor_does_not_annualize_a_short_interval(self):
+        """Возраст меньше суток — годовая доходность не показывается вовсе.
+
+        Иначе один цент комиссий на свежем якоре превращается в «177% годовых».
+        """
+        stamp = amm.datetime.now(amm.timezone.utc).isoformat(timespec="seconds")
+        with mock.patch.object(amm.zerion, "_call",
+                               return_value={"data": pool_items(usd=5.0)}):
+            fresh = amm.positions(
+                ["0xabc"],
+                anchors={self.KEY: {"seen_at": stamp, "value_usd": 4.99}},
+            )["live"][0]
+        self.assertLess(fresh["days"], 1.0)
+        self.assertGreater(fresh["fees_usd"], 0)
+        self.assertIsNone(fresh["apr_pct"])
+
+    def test_anchor_older_than_a_day_gives_an_apr(self):
+        row = self.run_with_anchor(5.0, capital=5.02)
+        self.assertIsNotNone(row["apr_pct"])
+
     def test_anchor_moves_to_the_new_amount(self):
         """Иначе следующий замер снова посчитает депозит доходом."""
         row = self.run_with_anchor(5.0, capital=265.0)
