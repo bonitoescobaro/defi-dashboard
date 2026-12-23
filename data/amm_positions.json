@@ -10,5 +10,9 @@
   "base:pool:0xc9fba11efd440c8e99b8cf9f24b99559e12bd178": {
     "seen_at": "2026-12-22T06:01:27+00:00",
     "value_usd": 5.107423
+  },
+  "base:pool:0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598": {
+    "seen_at": "2026-12-23T06:12:45+00:00",
+    "value_usd": 5.008953
   }
 }
