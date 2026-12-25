@@ -710,7 +710,8 @@ else:
             st.caption(
                 f"{p['pair']} · {venue_label(p)}: {p.get('note', '')}. Комиссии и награды "
                 "vfat реинвестирует в тот же LP, поэтому отдельного «сколько собрано» у "
-                "такой позиции нет — доход виден как прирост стоимости вклада."
+                "такой позиции нет — доход считается по прибавке токенов, а не по "
+                "стоимости вклада: иначе курс второй валюты пула перебивает сами комиссии."
             )
             continue
         if p["in_range"]:
@@ -817,6 +818,10 @@ if _fee_rows:
             "Дата": r["date"],
             "Позиция": r["label"],
             "Комиссии": r["per_day"],
+            # Доля от вклада за сутки: у мелкой позиции столбик в долларах рядом с
+            # крупной визуально равен нулю, а в процентах видно, кто сколько даёт.
+            "Доля, %/день": (r["per_day"] / r["capital_usd"] * 100
+                             if r["capital_usd"] else None),
             "Интервал, дн": round(r["days"], 2),
             "Всего за интервал": r["delta"],
             "Капитал": round(r["capital_usd"], 2),
@@ -838,18 +843,26 @@ if _fee_rows:
     f3.metric("За последние 7 дней", f"${sum(_week):,.4f}",
               f"позиций: {len(_fee_series)}", delta_color="off")
 
+    # Доллары или доля от вклада: сравнивать позиции разного размера честнее в
+    # процентах, а абсолютные деньги нужны, когда смотришь, сколько капает всего.
+    _unit = st.radio("Что показывать на графике", ("$ за сутки", "% от вклада"),
+                     horizontal=True, label_visibility="collapsed", key="farm_fee_unit")
+    _by_share = _unit.startswith("%")
+    _field = "Доля, %/день" if _by_share else "Комиссии"
+    _axis = "Доля вклада, % за сутки" if _by_share else "Комиссии, $ за сутки"
     st.altair_chart(
         alt.Chart(_fee_df)
         .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, size=18)
         .encode(
             x=alt.X("День:O", axis=alt.Axis(labelAngle=0, title=None, labelOverlap=True)),
             xOffset=alt.XOffset("Позиция:N", sort=_fee_series),
-            y=alt.Y("Комиссии:Q", axis=alt.Axis(title="Комиссии, $ за сутки", grid=True)),
+            y=alt.Y(f"{_field}:Q", axis=alt.Axis(title=_axis, grid=True)),
             color=alt.Color("Позиция:N", sort=_fee_series,
                             legend=alt.Legend(title=None, orient="top", columns=2)),
             tooltip=[alt.Tooltip("Позиция:N", title="Позиция"),
                      alt.Tooltip("Дата:O", title="День"),
                      alt.Tooltip("Комиссии:Q", title="Комиссии за сутки, $", format=".5f"),
+                     alt.Tooltip("Доля, %/день:Q", title="Доля вклада за сутки, %", format=".4f"),
                      alt.Tooltip("Всего за интервал:Q", title="Всего за интервал, $", format=".5f"),
                      alt.Tooltip("Интервал, дн:Q", title="Интервал, дней"),
                      alt.Tooltip("Капитал:Q", title="Капитал, $", format=".2f")],
