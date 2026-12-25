@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+import time
 from decimal import Decimal
 
 import requests
@@ -45,6 +46,18 @@ AAVE_V3_POOL: dict[str, str] = {
 _SEL_BALANCE_OF = "0x70a08231"          # balanceOf(address)
 _SEL_ACCOUNT_DATA = "0xbf92857c"        # getUserAccountData(address)
 
+# Сколько секунд блок может отставать от наших часов, чтобы узлу можно было верить.
+# Отставший узел отдаёт состояние прошлого, и оно попадает в историю как замер за
+# сегодня: так однажды накопленные комиссии CL-позиции приехали вдвое меньше
+# настоящих, и это чуть не ушло в суточный замер. Проверка стоит на уровне
+# `_rpc`, то есть на всех чтениях цепи разом. 180 с — с запасом: Ethereum даёт
+# блок за 12 с, Base за 2 с, а лишний запрос делается раз в минуту на узел.
+MAX_BLOCK_AGE_S = 180
+# Кэш проверки: за один замер делаются десятки вызовов, дёргать узел каждый раз
+# незачем. Минуты хватает — за неё отставание не появится.
+_FRESH_TTL_S = 60
+_fresh_cache: dict[str, tuple[float, bool, str]] = {}
+
 _ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
 
@@ -52,23 +65,71 @@ def is_address(value: str) -> bool:
     return bool(_ADDRESS_RE.match((value or "").strip()))
 
 
+def _post(url: str, method: str, params: list, timeout: int) -> object:
+    resp = requests.post(
+        url,
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    if "error" in payload:
+        raise RuntimeError(payload["error"].get("message", "RPC error"))
+    return payload["result"]
+
+
+def node_tip_age(url: str, timeout: int = 10) -> float:
+    """Насколько последний блок узла отстаёт от наших часов, в секундах.
+
+    Отставание больше нуля всегда: блок появляется раньше, чем мы о нём спросим.
+    Поэтому сравнивать надо не с нулём, а с `MAX_BLOCK_AGE_S`.
+    """
+    head = _post(url, "eth_getBlockByNumber", ["latest", False], timeout)
+    if not isinstance(head, dict) or "timestamp" not in head:
+        raise RuntimeError("узел не отдал заголовок блока")
+    return time.time() - int(head["timestamp"], 16)
+
+
+def node_is_fresh(url: str, timeout: int = 10) -> tuple[bool, str]:
+    """Можно ли верить узлу. Возвращает (верить, пояснение для человека).
+
+    Не верим только при **доказанном** отставании. Если заголовок блока не
+    спросить (узел не поддерживает метод, таймаут, лимит запросов) — это не
+    доказательство старости состояния, и блокировать чтение нельзя: иначе цепочка
+    вроде Hyperliquid EVM, у которой запрос заголовка иногда отваливается, теряет
+    данные целиком. Отдельно: узел, который молчит, провалит и сам вызов.
+    """
+    now = time.time()
+    cached = _fresh_cache.get(url)
+    if cached and now - cached[0] < _FRESH_TTL_S:
+        return cached[1], cached[2]
+    try:
+        age = node_tip_age(url, timeout)
+        fresh = age <= MAX_BLOCK_AGE_S
+        note = "" if fresh else f"последний блок отстал на {age / 60:.0f} мин"
+    except Exception as exc:
+        fresh, note = True, f"свежесть не проверить ({type(exc).__name__})"
+    _fresh_cache[url] = (now, fresh, note)
+    return fresh, note
+
+
 def _rpc(urls, method: str, params: list, timeout: int = 10) -> str:
-    """Пробует RPC по очереди, пока один не ответит."""
+    """Пробует RPC по очереди, пока один не ответит свежими данными.
+
+    Узел, отставший больше `MAX_BLOCK_AGE_S`, пропускаем: его ответ — состояние
+    прошлого, и для суточного замера это хуже, чем отсутствие ответа, потому что
+    тихо превращается в «измерение за сегодня».
+    """
     if isinstance(urls, str):
         urls = [urls]
     last_error: Exception | None = None
     for url in urls:
+        fresh, note = node_is_fresh(url, timeout)
+        if not fresh:
+            last_error = RuntimeError(f"{url.split('/')[2]}: {note}")
+            continue
         try:
-            resp = requests.post(
-                url,
-                json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                timeout=timeout,
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            if "error" in payload:
-                raise RuntimeError(payload["error"].get("message", "RPC error"))
-            return payload["result"]
+            return _post(url, method, params, timeout)  # type: ignore[return-value]
         except Exception as exc:  # таймаут, 429, 5xx — идём к следующему RPC
             last_error = exc
             continue
