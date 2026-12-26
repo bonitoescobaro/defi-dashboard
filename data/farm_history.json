@@ -511,5 +511,43 @@
     "unclaimed_usd": 0.917077,
     "apr_pct": 12.9854,
     "share_of_active_pct": 0.00012
+  },
+  {
+    "date": "2026-12-26",
+    "read_at": "2026-12-26T09:00:23+03:00",
+    "label": "Aerodrome (LP в протоколе) EURC/USDC",
+    "key": "base:pool:0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598",
+    "venue": "Aerodrome (LP в протоколе)",
+    "chain": "base",
+    "pair": "EURC/USDC",
+    "range_id": "0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598",
+    "status": "полный диапазон",
+    "in_range": true,
+    "days_open": 0.4706,
+    "capital_usd": 4.9929,
+    "fees_usd": 0.0,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 0.001593,
+    "apr_pct": null,
+    "share_of_active_pct": 0.0
+  },
+  {
+    "date": "2026-12-26",
+    "read_at": "2026-12-26T09:00:23+03:00",
+    "label": "Aerodrome CL (Base) WETH/USDC",
+    "key": "base:8368680",
+    "venue": "Aerodrome Slipstream",
+    "chain": "base",
+    "pair": "WETH/USDC",
+    "range_id": "8368680",
+    "status": "в диапазоне",
+    "in_range": true,
+    "days_open": 9.9832,
+    "capital_usd": 270.4319,
+    "fees_usd": 0.979615,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 0.979615,
+    "apr_pct": 13.244,
+    "share_of_active_pct": 0.000144
   }
 ]
