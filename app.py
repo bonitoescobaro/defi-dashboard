@@ -2042,16 +2042,20 @@ months = monthly_report(hist)
 summ = summary(hist, months)
 
 rp1, rp2, rp3, rp4 = st.columns(4)
-rp1.metric("Портфель (рыночная)", f"${summ['total']:,.0f}", f"с {summ.get('start_date', '—')}", delta_color="off")
+rp1.metric("Портфель (рыночная)", money_usd(summ["total"]),
+           f"с {summ.get('start_date', '—')}", delta_color="off")
 if summ.get("net") is not None:
+    # Подпись обязана отличаться от живой цифры в «Моих целях»: здесь число берётся
+    # из последнего снимка истории, а доли в дни без замера расходятся на десятки
+    # долларов. Одинаковый ярлык на разные числа — это и есть «две правды» в дашборде.
     rp2.metric(
-        "Собственный капитал",
-        f"${summ['net']:,.0f}",
-        f"минус долг ${summ['net_debt']:,.0f}",
+        "Собственный капитал (снимок)",
+        money_usd(summ["net"]),
+        f"минус долг {money_usd(summ['net_debt'])}",
         delta_color="off",
     )
 else:
-    rp2.metric("Собственный капитал", "—", "в истории долга нет", delta_color="off")
+    rp2.metric("Собственный капитал (снимок)", "—", "в истории долга нет", delta_color="off")
 if months:
     cur = next((m for m in reversed(months) if m["points"] >= 2), months[-1])
     rp3.metric(
