@@ -22,7 +22,16 @@ from typing import Any
 
 
 def fresh(module: ModuleType, name: str) -> Any:
-    """Атрибут модуля; при отсутствии — после перечитывания модуля с диска."""
+    """Атрибут модуля; при отсутствии — после перечитывания модуля с диска.
+
+    Если имени нет и в перечитанном файле, поднимаем `AttributeError` — ровно так
+    же, как обычное обращение к несуществующему атрибуту. Молча вернуть None или
+    заглушку значило бы спрятать настоящую поломку.
+    """
     if hasattr(module, name):
         return getattr(module, name)
-    return getattr(importlib.reload(module), name)
+    try:
+        module = importlib.reload(module)
+    except ImportError as exc:      # нет ни в sys.modules, ни файла — перечитать нечего
+        raise AttributeError(f"{module.__name__}.{name}") from exc
+    return getattr(module, name)
