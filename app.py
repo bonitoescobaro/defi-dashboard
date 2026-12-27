@@ -2398,10 +2398,17 @@ st.markdown("#### Портфель")
 goal_state = None
 goal_err = None
 _goal_stamp = None
+_goal_total = 0.0   # рыночная стоимость; 0 — если портфель не прочитался
+_goal_debt = 0.0    # долг по всем займам
 try:
     _goal_raw, _goal_total, _goal_stamp, goal_err = cached_portfolio()
     _goal_df, _goal_total = allocations(_goal_raw)
-    goal_state = portfolio_progress(_goal_total)
+    # Цель считаем от СОБСТВЕННОГО капитала: рыночная стоимость минус весь долг по займам.
+    # Долг — не «строка рядом»: его гасят живыми деньгами. Считать цель от брутто значит
+    # показывать пройденный путь на треть больше, чем он есть (26.12.2026: $5 843 против $4 275).
+    _goal_debt = sum(float(r.get("usd") or 0) for r in (zerion_load().get("loans") or []))
+    _goal_net = max(_goal_total - _goal_debt, 0.0)
+    goal_state = portfolio_progress(_goal_net)
 except Exception as exc:  # noqa: BLE001 — цель не должна ронять страницу
     goal_err = f"{type(exc).__name__}: {exc}"
 
@@ -2412,7 +2419,7 @@ if goal_state:
              f"{goal_state['share']:.1f}%",
     )
     g1, g2, g3 = st.columns(3)
-    g1.metric("Стоимость портфеля", money_usd(goal_state["current"]))
+    g1.metric("Собственный капитал", money_usd(goal_state["current"]))
     g2.metric("Осталось до цели", money_usd(goal_state["remaining"]))
     g3.metric("Пройдено", f"{goal_state['share']:.1f}%")
     if goal_state["reached"]:
@@ -2420,8 +2427,9 @@ if goal_state:
             f"Цель {money_usd(goal_state['goal'])} достигнута — пора поднимать планку."
         )
     st.caption(
-        f"Цель — {money_usd(goal_state['goal'])}; считается по рыночной стоимости "
-        f"(цены CMC, данные на {_msk_stamp(_goal_stamp)}), долг Aave не вычитается. "
+        f"Цель — {money_usd(goal_state['goal'])}; считается от собственного капитала: "
+        f"рыночная стоимость {money_usd(_goal_total)} минус долг по займам {money_usd(_goal_debt)}. "
+        f"Цены CMC, данные на {_msk_stamp(_goal_stamp)}. "
         "Дату закрытия не показываю: планового взноса в портфель нет, темп задаёт рынок."
     )
 else:
