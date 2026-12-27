@@ -30,10 +30,40 @@ def save(rows: list[dict]) -> None:
     PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def add_snapshot(day: str, total: float, deposits: float = 0.0, note: str = "") -> list[dict]:
-    """Добавляет или обновляет снимок за дату (формат YYYY-MM-DD)."""
-    rows = [r for r in load() if r["date"] != day]
-    rows.append({"date": day, "total": float(total), "deposits": float(deposits), "note": note})
+def add_snapshot(
+    day: str,
+    total: float,
+    deposits: float = 0.0,
+    note: str = "",
+    debt: float | None = None,
+    adjustment: float | None = None,
+) -> list[dict]:
+    """Добавляет или обновляет снимок за дату (формат YYYY-MM-DD).
+
+    debt — суммарный долг по займам на дату. Если он передан, в снимок пишется и
+    собственный капитал (`net` = total − debt). Снимки до 27.12.2026 долга не знают
+    и остаются только с total: переписывать прошлые цифры нельзя, иначе линия на
+    графике покажет фальшивый обвал в момент смены учёта.
+
+    Прочие поля существующего снимка (adjustment, debt, net) при повторной записи
+    за ту же дату сохраняются — раньше правка базы терялась.
+    """
+    rows = load()
+    old = next((r for r in rows if r["date"] == day), {})
+    rows = [r for r in rows if r["date"] != day]
+
+    row: dict = {"date": day, "total": float(total), "deposits": float(deposits), "note": note}
+    if debt is not None:
+        row["debt"] = float(debt)
+        row["net"] = float(total) - float(debt)
+    elif old.get("debt") is not None:
+        row["debt"] = old["debt"]
+        row["net"] = old.get("net", float(total) - float(old["debt"]))
+    adj = adjustment if adjustment is not None else old.get("adjustment")
+    if adj:
+        row["adjustment"] = float(adj)
+
+    rows.append(row)
     save(rows)
     return sorted(rows, key=lambda r: r["date"])
 
@@ -73,11 +103,27 @@ def monthly_report(rows: list[dict]) -> list[dict]:
 
 
 def summary(rows: list[dict], months: list[dict]) -> dict:
-    """Итоги: сколько всего, суммарная доходность, лучший и худший месяц."""
+    """Итоги: сколько всего, суммарная доходность, лучший и худший месяц.
+
+    Кроме рыночной стоимости отдаёт собственный капитал (`net`) по последнему снимку,
+    где долг известен. Снимки до 27.12.2026 записаны без долга, поэтому `net` может
+    быть None — это отсутствие данных, а не ноль.
+    """
+    empty = {
+        "total": 0.0,
+        "cum_return_pct": 0.0,
+        "deposits": 0.0,
+        "best": None,
+        "worst": None,
+        "net": None,
+        "net_debt": None,
+        "net_date": None,
+    }
     if not rows or not months:
-        return {"total": 0.0, "cum_return_pct": 0.0, "deposits": 0.0, "best": None, "worst": None}
-    first = sorted(rows, key=lambda r: r["date"])[0]
-    last = sorted(rows, key=lambda r: r["date"])[-1]
+        return empty
+    rows_sorted = sorted(rows, key=lambda r: r["date"])
+    first = rows_sorted[0]
+    last = rows_sorted[-1]
     deposits = sum(r.get("deposits", 0.0) for r in rows)
     adjust = sum(r.get("adjustment", 0.0) for r in rows)
     cum = (
@@ -87,6 +133,8 @@ def summary(rows: list[dict], months: list[dict]) -> dict:
     )
     best = max(months, key=lambda m: m["return_pct"])
     worst = min(months, key=lambda m: m["return_pct"])
+    net_rows = [r for r in rows_sorted if r.get("net") is not None]
+    last_net = net_rows[-1] if net_rows else None
     return {
         "total": last["total"],
         "start": first["total"],
@@ -97,4 +145,7 @@ def summary(rows: list[dict], months: list[dict]) -> dict:
         "growth_usd": last["total"] - first["total"] - deposits,
         "best": best,
         "worst": worst,
+        "net": last_net["net"] if last_net else None,
+        "net_debt": last_net.get("debt") if last_net else None,
+        "net_date": last_net["date"] if last_net else None,
     }

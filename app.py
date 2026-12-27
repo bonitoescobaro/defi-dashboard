@@ -65,7 +65,7 @@ from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
-from src.goals import money_usd, portfolio_progress
+from src.goals import eta_line, money_usd, portfolio_progress
 from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.levels import history as levels_history
@@ -2041,16 +2041,25 @@ hist = load_history()
 months = monthly_report(hist)
 summ = summary(hist, months)
 
-rp1, rp2, rp3 = st.columns(3)
-rp1.metric("Портфель", f"${summ['total']:,.0f}", f"с {summ.get('start_date', '—')}", delta_color="off")
+rp1, rp2, rp3, rp4 = st.columns(4)
+rp1.metric("Портфель (рыночная)", f"${summ['total']:,.0f}", f"с {summ.get('start_date', '—')}", delta_color="off")
+if summ.get("net") is not None:
+    rp2.metric(
+        "Собственный капитал",
+        f"${summ['net']:,.0f}",
+        f"минус долг ${summ['net_debt']:,.0f}",
+        delta_color="off",
+    )
+else:
+    rp2.metric("Собственный капитал", "—", "в истории долга нет", delta_color="off")
 if months:
     cur = next((m for m in reversed(months) if m["points"] >= 2), months[-1])
-    rp2.metric(
+    rp3.metric(
         f"{cur['month']} — доходность",
         f"{cur['return_pct']:+.2f}%",
         f"рост ${cur['growth_usd']:+,.0f}",
     )
-rp3.metric(
+rp4.metric(
     "С начала учёта",
     f"{summ['cum_return_pct']:+.2f}%",
     f"взносы ${summ['deposits']:,.0f}",
@@ -2160,15 +2169,24 @@ else:
 
 if st.button("Снять снимок сейчас"):
     snap = cached_portfolio()
+    # Долг пишем в снимок: со 27.12.2026 оба числа («рыночная» и «собственный капитал»)
+    # фиксируются на дату, и разрыв между ними не приходится достраивать в голове.
+    _snap_debt = sum(float(r.get("usd") or 0) for r in (zerion_load().get("loans") or []))
     add_snapshot(
         datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%d"),
         float(snap[1]),
         deposits=0.0,
         note="снимок из дашборда",
+        debt=_snap_debt,
     )
     st.rerun()
 
-st.caption("Снимки копятся в data/history.json. Первый отчёт частичный — история с 23.11.")
+st.caption(
+    "Снимки копятся в data/history.json. Первый отчёт частичный — история с 23.11. "
+    "Снимки до 27.12.2026 записаны только рыночной стоимостью: долг в них не фиксировался, "
+    "и задним числом он не достраивается — иначе график показал бы обвал там, где просто "
+    "сменился способ учёта. Собственный капитал появляется в снимках с 27.12.2026."
+)
 
 # ------------------------------------------------------------------ бенчмарк
 anchor("nav-bench")
@@ -2429,9 +2447,18 @@ if goal_state:
     st.caption(
         f"Цель — {money_usd(goal_state['goal'])}; считается от собственного капитала: "
         f"рыночная стоимость {money_usd(_goal_total)} минус долг по займам {money_usd(_goal_debt)}. "
-        f"Цены CMC, данные на {_msk_stamp(_goal_stamp)}. "
-        "Дату закрытия не показываю: планового взноса в портфель нет, темп задаёт рынок."
+        f"Цены CMC, данные на {_msk_stamp(_goal_stamp)}."
     )
+    _eta = eta_line(goal_state["current"])
+    if _eta:
+        st.markdown(_eta)
+        st.caption(
+            "Первая дата — жёсткая: она не зависит ни от рынка, ни от доходности позиций, "
+            "только от взносов (взнос задан в `PORTFOLIO_MONTHLY`). Вторая — сценарий, "
+            "а не обещание: доходность рынка не прогнозируется. Доход считается на весь "
+            "портфель, включая новые взносы — если они будут лежать стейблами, "
+            "работает первая дата."
+        )
 else:
     st.warning(f"Стоимость портфеля сейчас не прочитать: {goal_err}")
 

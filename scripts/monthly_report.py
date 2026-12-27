@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.data import portfolio_snapshot  # noqa: E402
+from src.goals import eta_line  # noqa: E402
 from src.goals import money_usd as goal_money_usd  # noqa: E402
 from src.goals import portfolio_progress  # noqa: E402
 from src.history import add_snapshot, load, monthly_report, summary  # noqa: E402
@@ -37,13 +38,18 @@ def money(value: float) -> str:
     return f"${value:,.0f}"
 
 
-def build_text(day: str, total: float, deposits: float) -> str:
+def build_text(day: str, total: float, deposits: float,
+               debt: float | None = None) -> str:
     rows = load()
     months = monthly_report(rows)
     summ = summary(rows, months)
 
     year, month = int(day[:4]), int(day[5:7])
-    goal = portfolio_progress(total)
+    # Цель — от СОБСТВЕННОГО капитала, ровно как в дашборде: рыночная стоимость минус
+    # долг по займам. Пока отчёт брал брутто, он показывал пройденный путь больше
+    # дашборда на ту же долю долга — две цифры одного прогресса.
+    net = max(total - float(debt or 0.0), 0.0)
+    goal = portfolio_progress(net)
     if goal["reached"]:
         goal_line = (
             f"🎯 Цель «Портфель» {goal_money_usd(goal['goal'])}: достигнута "
@@ -62,6 +68,9 @@ def build_text(day: str, total: float, deposits: float) -> str:
         f"Портфель: {money(total)}",
         goal_line,
     ]
+    _eta = eta_line(net)
+    if _eta:
+        lines.append(_eta)
 
     if months:
         cur = next((m for m in reversed(months) if m["points"] >= 2), months[-1])
@@ -148,8 +157,22 @@ def main() -> int:
     if err:
         print(f"⚠️ Цены: {err}")
 
-    add_snapshot(day, total, deposits, note="автоснимок месячного отчёта")
-    print(build_text(day, total, deposits))
+    # Долг — в снимок: с 27.12.2026 в истории фиксируются оба числа (рыночная
+    # стоимость и собственный капитал), чтобы цель и график считались от одного.
+    try:
+        from src.zerion import load as _zerion_load
+
+        snap_debt = sum(
+            float(r.get("usd") or 0) for r in (_zerion_load().get("loans") or [])
+        )
+    except Exception as exc:  # noqa: BLE001 — снимок без долга лучше, чем без снимка
+        print(f"⚠️ Долг не прочитался, снимок будет без собственного капитала: {exc}")
+        snap_debt = None
+
+    add_snapshot(day, total, deposits, note="автоснимок месячного отчёта", debt=snap_debt)
+    print(build_text(day, total, deposits, debt=snap_debt))
+    if snap_debt is not None:
+        print(f"Собственный капитал: ${total - snap_debt:,.0f} (рыночная ${total:,.0f} − долг ${snap_debt:,.0f})")
 
     if args.push:
         push_err = git_push(f"Отчёт: снимок портфеля на {day}")
