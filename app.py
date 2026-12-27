@@ -65,7 +65,15 @@ from src.flows import load as load_flows
 from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
-from src.goals import eta_line, money_usd, portfolio_progress
+from src import goals as _goals_mod
+from src.modcache import fresh as _fresh
+
+# `fresh` вместо обычного импорта: облачный процесс держит в `sys.modules` модуль
+# из старой версии файла, и новая функция «не находится» до перезапуска контейнера
+# (так 27.12.2026 упало приложение: ImportError на импорте `eta_line`).
+eta_line = _fresh(_goals_mod, "eta_line")
+money_usd = _fresh(_goals_mod, "money_usd")
+portfolio_progress = _fresh(_goals_mod, "portfolio_progress")
 from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.levels import history as levels_history
