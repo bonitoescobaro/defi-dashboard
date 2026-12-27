@@ -35,8 +35,16 @@ class PortfolioProgressTest(unittest.TestCase):
         self.assertEqual(p["share"], 0.0)
 
     def test_title_uses_configured_goal(self):
-        self.assertIn("$5 900", goals.portfolio_progress(0)["title"])
-        self.assertIn("Портфель", goals.portfolio_progress(0)["title"])
+        """В заголовке — цель из config, а не число, вписанное в тест.
+
+        Число здесь уже однажды разошлось с `PORTFOLIO_GOAL` и уронило прогон:
+        цель поменяли на $10 000, а тест продолжал требовать $5 900.
+        """
+        from src.config import PORTFOLIO_GOAL
+
+        title = goals.portfolio_progress(0)["title"]
+        self.assertIn(goals.money_usd(PORTFOLIO_GOAL), title)
+        self.assertIn("Портфель", title)
 
 
 class MoneyTest(unittest.TestCase):
