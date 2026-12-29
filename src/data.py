@@ -12,6 +12,8 @@ from __future__ import annotations
 import pandas as pd
 
 from .config import PORTFOLIO
+from .reserve import STABLE_SYMBOLS
+from .reserve import reserve as stable_reserve
 from .prices import get_quotes_by_ids
 from .zerion import age_hours as balances_age_hours
 from .zerion import load as load_balances
@@ -67,9 +69,18 @@ def portfolio_snapshot() -> tuple[pd.DataFrame, float, str | None, str | None]:
     # --- он-чейн количества из Zerion -------------------------------------
     if balances_are_fresh():
         bal = load_balances()
+        stables = stable_reserve(bal)
         for idx, row in df.iterrows():
-            group = (bal.get("groups") or {}).get(str(row["token"]))
             price = float(row["price"])
+            if str(row["token"]) in STABLE_SYMBOLS:
+                # Стейблы берём не из всей группы, а из резерва: в группе USDC
+                # лежит ещё и капитал пула Aerodrome (~$218), который уже учтён
+                # фарм-позицией. Вторая строка на те же деньги — двойной счёт.
+                if stables["total_usd"] > 0 and price > 0:
+                    df.at[idx, "qty"] = stables["total_usd"] / price
+                    df.at[idx, "source"] = "он-чейн (резерв)"
+                continue
+            group = (bal.get("groups") or {}).get(str(row["token"]))
             # мелочь (пара долларов) не должна перебивать ручное количество:
             # Zerion может не видеть токен по этим адресам, но он у Сергея есть
             if not group or price <= 0 or float(group.get("usd") or 0) < 5:

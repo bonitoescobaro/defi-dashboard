@@ -48,6 +48,7 @@ from src.config import (
     POOL_COMPARE,
     PORTFOLIO,
     RATES,
+    RESERVE_NORM,
     THRESHOLDS,
 )
 from src.cl import first_seen_map
@@ -66,6 +67,7 @@ from src.gm import PRESETS as GM_PRESETS
 from src.gm import SCHEMES as GM_SCHEMES
 from src.gm import gm_ladder
 from src import goals as _goals_mod
+from src import reserve as _reserve_mod
 from src.modcache import fresh as _fresh
 
 # `fresh` вместо обычного импорта: облачный процесс держит в `sys.modules` модуль
@@ -74,6 +76,8 @@ from src.modcache import fresh as _fresh
 eta_line = _fresh(_goals_mod, "eta_line")
 money_usd = _fresh(_goals_mod, "money_usd")
 portfolio_progress = _fresh(_goals_mod, "portfolio_progress")
+stable_reserve = _fresh(_reserve_mod, "reserve")
+reserve_status = _fresh(_reserve_mod, "status")
 from src.growth import asset_growth, fmt_qty
 from src.history import add_snapshot, load as load_history, monthly_report, summary
 from src.levels import history as levels_history
@@ -2473,6 +2477,59 @@ if goal_state:
         )
 else:
     st.warning(f"Стоимость портфеля сейчас не прочитать: {goal_err}")
+
+# --- резерв (стейблы) ---------------------------------------------------------
+st.markdown("#### Резерв (стейблы)")
+res_err = None
+res_data = None
+try:
+    _bal_snap = zerion_load()
+    _res = stable_reserve(_bal_snap)
+    _equity = goal_state["current"] if goal_state else None
+    res_data = {"res": _res,
+                "st": reserve_status(_res["total_usd"], _equity, RESERVE_NORM),
+                "stamp": _bal_snap.get("updated_at")}
+except Exception as exc:  # noqa: BLE001 — резерв не должен ронять страницу
+    res_err = f"{type(exc).__name__}: {exc}"
+
+if res_data:
+    _res, _st = res_data["res"], res_data["st"]
+    if _st["share_pct"] is None:
+        st.metric("Резерв", money_usd(_res["total_usd"]))
+        st.caption("Собственный капитал не прочитан — долю и норму не считаю.")
+    else:
+        st.progress(
+            min(_st["share_pct"] / _st["high"], 1.0),
+            text=f"{money_usd(_res['total_usd'])} — {_st['share_pct']:.1f}% от собственного "
+                 f"капитала (норма {_st['low']:.0f}–{_st['high']:.0f}%)",
+        )
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Резерв", money_usd(_res["total_usd"]))
+        r2.metric("Из него в протоколах", money_usd(_res["protocol_usd"]),
+                  "вывод ослабит HF", delta_color="off")
+        r3.metric("До нижней нормы", money_usd(_st["shortfall_usd"])
+                  if _st["shortfall_usd"] else "набрана")
+    _shown = [i for i in _res["items"] if i["usd"] >= 1.0]
+    if _shown:
+        _rows = [
+            {"Где": f"{i['protocol']} · {i['chain']}", "Монета": i["symbol"],
+             "Количество": f"{i['qty']:,.4f}", "Стоимость": money_usd(i["usd"])}
+            for i in sorted(_shown, key=lambda x: -x["usd"])
+        ]
+        st.dataframe(pd.DataFrame(_rows), hide_index=True, width="stretch")
+    _dust = _res["total_usd"] - sum(i["usd"] for i in _shown)
+    _pool = sum(i["usd"] for i in _res["other_items"] if "aero" in i["protocol"].lower())
+    st.caption(
+        f"Резерв — свободные стейблы и поставленные в лендинг (Aave, HyperLend): их "
+        f"возвращают выводом. Не в резерве {money_usd(_res['other_usd'])} стейблов: "
+        f"капитал пула Aerodrome {money_usd(_pool)} (он уже учтён фарм-позицией), "
+        f"рынки предсказаний и незабранные награды. Стейбл-долг здесь не вычитается: "
+        f"он уже вычтен в собственном капитале, второй раз его считать нельзя. "
+        f"Мелочь меньше доллара — ${_dust:.2f}: в резерве учтена, в таблице не показана. "
+        f"Данные с цепи на {_msk_stamp(res_data['stamp'])}."
+    )
+else:
+    st.warning(f"Резерв сейчас не прочитать: {res_err}")
 
 st.divider()
 st.caption(
