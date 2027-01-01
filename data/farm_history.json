@@ -606,5 +606,24 @@
     "unclaimed_usd": 1.759602,
     "apr_pct": 15.462,
     "share_of_active_pct": 0.000239
+  },
+  {
+    "date": "2027-01-01",
+    "read_at": "2027-01-01T13:06:09+03:00",
+    "label": "Aerodrome CL (Base) WETH/USDC",
+    "key": "base:8368680",
+    "venue": "Aerodrome Slipstream",
+    "chain": "base",
+    "pair": "WETH/USDC",
+    "range_id": "8368680",
+    "status": "в диапазоне",
+    "in_range": true,
+    "days_open": 16.1539,
+    "capital_usd": 275.9999,
+    "fees_usd": 1.889462,
+    "claimed_usd": 0.0,
+    "unclaimed_usd": 1.889462,
+    "apr_pct": 15.4684,
+    "share_of_active_pct": 7.4e-05
   }
 ]
