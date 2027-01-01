@@ -102,7 +102,7 @@ class EtaTest(unittest.TestCase):
         self.assertEqual(goals.month_label(28, self.START), "апрель 2029")
 
     def test_line_is_shared_by_dashboard_and_report(self):
-        line = goals.eta_line(4410, monthly=200)
+        line = goals.eta_line(4410, monthly=200, start=self.START)
         self.assertIn("📅", line)
         self.assertIn("$200", line)
         self.assertIn("апрель 2029", line)

@@ -79,11 +79,16 @@ def rate_label(rate: float) -> str:
     return f"с рынком {rate * 100:.0f}% в год"
 
 
-def eta_line(current: float | None, monthly: float | None = None) -> str:
-    """Одна строка со сроком до цели — общая для дашборда и месячного отчёта."""
+def eta_line(current: float | None, monthly: float | None = None,
+             start: dt.date | None = None) -> str:
+    """Одна строка со сроком до цели — общая для дашборда и месячного отчёта.
+
+    `start` нужен тестам: без него срок считается от сегодняшнего дня, и любой
+    тест с зашитой датой падает при смене месяца (так и случилось 01.01.2027).
+    """
     step = float(PORTFOLIO_MONTHLY if monthly is None else monthly)
     parts = []
-    for scenario in portfolio_eta(current, monthly=step):
+    for scenario in portfolio_eta(current, monthly=step, start=start):
         if scenario["months"] == 0:
             continue
         if scenario["months"] is None:
